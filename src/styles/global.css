@@ -1,0 +1,44 @@
+/*
+ * ClayOS design tokens in Tailwind.
+ *
+ * Every value below points at a runtime --clay-* variable. Those variables are
+ * written onto the root element from the visual genome by toCssVariables
+ * (src/core/visual/css-variables.ts), so applying a theme only rewrites them
+ * and no class or component changes. The inline option makes each utility use
+ * the variable reference itself, not a copy of the value resolved here.
+ *
+ * Tokens with no Tailwind namespace (type scale, density, motion style and
+ * motion duration) stay as plain --clay-* variables. Reach them with
+ * arbitrary-value utilities such as duration-(--clay-motion-duration-ms).
+ *
+ * source("..") sets the base path for class detection to src/ (the path is
+ * relative to this file). Without it Tailwind scans the whole repository,
+ * including spec documents and test fixtures that mention cursor utilities,
+ * and would emit cursor rules into the production CSS. ClayOS never customizes
+ * the cursor, so only the code under src/ may add classes.
+ */
+@import "tailwindcss" source("..");
+
+@theme inline {
+  /* Colors: bg-ground, text-ink, border-border, bg-on-accent, and so on. */
+  --color-ground: var(--clay-color-ground);
+  --color-surface: var(--clay-color-surface);
+  --color-ink: var(--clay-color-ink);
+  --color-muted: var(--clay-color-muted);
+  --color-accent: var(--clay-color-accent);
+  --color-on-accent: var(--clay-color-on-accent);
+  --color-border: var(--clay-color-border);
+  --color-life: var(--clay-color-life);
+  --color-life-soft: var(--clay-color-life-soft);
+  --color-fossil: var(--clay-color-fossil);
+  --color-field: var(--clay-color-field);
+  --color-accent-soft: var(--clay-color-accent-soft);
+
+  /* Fonts: font-display, font-ui, font-mono. */
+  --font-display: var(--clay-type-display);
+  --font-ui: var(--clay-type-ui);
+  --font-mono: var(--clay-type-mono);
+
+  /* Radius: rounded-window. */
+  --radius-window: var(--clay-shape-radius);
+}

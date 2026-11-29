@@ -1,0 +1,29 @@
+---
+/**
+ * Boot page at /os (Requirements 10.1 to 10.5, 13.1).
+ *
+ * A static page with no interface of its own. At build time it turns the
+ * default visual genome (Arcilla viva) into CSS variables and inlines them as
+ * one :root rule. The Tailwind utilities from global.css read those variables,
+ * so the empty body is painted by the genome. No script, no island, no store.
+ */
+import "../../styles/global.css";
+import en from "../../i18n/en.json";
+import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables } from "../../core/visual";
+
+// Values are escaped by toCssVariables and checked again by cssVariablesToRootRule,
+// so the rule cannot hold a raw closing style tag or break out of its declarations.
+const rootRule = cssVariablesToRootRule(toCssVariables(DEFAULT_VISUAL_GENOME));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{en["os.title"]}</title>
+    <meta name="description" content={en["os.description"]} />
+    <style is:inline set:html={rootRule}></style>
+  </head>
+  <body class="bg-ground text-ink font-ui"></body>
+</html>
