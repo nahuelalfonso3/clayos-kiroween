@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "clayos-genome",
+  "version": "0.1.0",
+  "description": "Write app and visual genomes for ClayOS, the OS layer where apps evolve like living beings.",
+  "author": {
+    "name": "Nahuel Alfonso"
+  },
+  "keywords": ["clayos", "genome", "app genome", "visual genome", "design tokens", "mutation"],
+  "license": "MIT"
+}

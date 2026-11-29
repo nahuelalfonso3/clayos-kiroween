@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "visual-dusk",
+  "name": "Dusk",
+  "gen": 2,
+  "parents": ["visual-arcilla-viva"],
+  "colors": {
+    "ground": "#26221F",
+    "surface": "#322D29",
+    "ink": "#F1EAE0",
+    "muted": "#B8AEA1",
+    "accent": "#E0905F",
+    "onAccent": "#1C1A17",
+    "border": "#4A433C",
+    "life": "#A9B795",
+    "lifeSoft": "#3A3F33",
+    "fossil": "#7E776C",
+    "field": "#3B3530",
+    "accentSoft": "#4A362A"
+  },
+  "type": {
+    "display": "Instrument Serif",
+    "ui": "Geist",
+    "mono": "Geist Mono",
+    "scale": 1
+  },
+  "shape": {
+    "radius": 18,
+    "density": "comfortable"
+  },
+  "motion": {
+    "style": "organic",
+    "durationMs": 240
+  },
+  "locked": ["type", "shape.radius"],
+  "reason": "You dimmed the screen after 21:00 six nights in a row, so the night environment darkened."
+}

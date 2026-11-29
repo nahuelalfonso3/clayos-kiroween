@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests after each spec task",
+      "description": "Unit and property-based tests run when a spec task finishes, so a broken evolution rule is caught right away.",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "npm test" },
+      "timeout": 180
+    }
+  ]
+}

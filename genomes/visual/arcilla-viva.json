@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "visual-arcilla-viva",
+  "name": "Arcilla viva",
+  "gen": 1,
+  "parents": [],
+  "colors": {
+    "ground": "#F4EFE6",
+    "surface": "#FBF8F3",
+    "ink": "#1C1A17",
+    "muted": "#6B655C",
+    "accent": "#A85A33",
+    "onAccent": "#FFFFFF",
+    "border": "#E3DBCD",
+    "life": "#56624A",
+    "lifeSoft": "#E9EDE2",
+    "fossil": "#A39E93",
+    "field": "#FFFFFF",
+    "accentSoft": "#F1E1D3"
+  },
+  "type": {
+    "display": "Instrument Serif",
+    "ui": "Geist",
+    "mono": "Geist Mono",
+    "scale": 1
+  },
+  "shape": {
+    "radius": 18,
+    "density": "comfortable"
+  },
+  "motion": {
+    "style": "organic",
+    "durationMs": 240
+  },
+  "locked": ["type", "shape.radius"],
+  "reason": "The species you installed. Clay, paper and ink."
+}

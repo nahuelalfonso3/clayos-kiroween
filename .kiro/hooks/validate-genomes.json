@@ -1,0 +1,20 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Validate genomes on save",
+      "description": "Every app or visual genome the agent writes must pass the schema, stay renderable and keep AA contrast. Also blocks custom cursors.",
+      "trigger": "PostFileSave",
+      "matcher": "(genomes/.*\\.json|src/demo/.*\\.json|src/core/(genome|visual)/.*\\.ts)$",
+      "action": { "type": "command", "command": "npm run validate" },
+      "timeout": 60
+    },
+    {
+      "name": "Validate new genomes",
+      "trigger": "PostFileCreate",
+      "matcher": "(genomes/.*\\.json|src/demo/.*\\.json)$",
+      "action": { "type": "command", "command": "npm run validate" },
+      "timeout": 60
+    }
+  ]
+}

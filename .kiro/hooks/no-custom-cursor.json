@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "No custom cursor",
+      "description": "ClayOS never replaces the system cursor. Fails if a saved UI file sets cursor: url(...) or cursor: none.",
+      "trigger": "PostFileSave",
+      "matcher": "src/.*\\.(tsx|ts|astro|css)$",
+      "action": { "type": "command", "command": "! grep -nE 'cursor:\\s*(url\\(|none)|cursor-none' \"{{filePath}}\" || (echo 'Custom cursor found. ClayOS keeps the system cursor (see design-language.md).' >&2; exit 1)" },
+      "timeout": 10
+    }
+  ]
+}

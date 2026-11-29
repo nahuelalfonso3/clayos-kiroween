@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "visual-library",
+  "name": "Library",
+  "gen": 3,
+  "parents": ["visual-dusk"],
+  "colors": {
+    "ground": "#1C2520",
+    "surface": "#25302A",
+    "ink": "#EFE6D2",
+    "muted": "#AEB5A6",
+    "accent": "#C9A45C",
+    "onAccent": "#1C1A17",
+    "border": "#3A4940",
+    "life": "#A8BF98",
+    "lifeSoft": "#2F3D33",
+    "fossil": "#6F7A70",
+    "field": "#2C3831",
+    "accentSoft": "#3D3A2A"
+  },
+  "type": {
+    "display": "Instrument Serif",
+    "ui": "Geist",
+    "mono": "Geist Mono",
+    "scale": 1
+  },
+  "shape": {
+    "radius": 18,
+    "density": "comfortable"
+  },
+  "motion": {
+    "style": "organic",
+    "durationMs": 240
+  },
+  "locked": ["type", "shape.radius"],
+  "reason": "You asked for \"a library at night\". Brass replaced clay, deep green replaced paper."
+}
