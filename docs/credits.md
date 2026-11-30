@@ -9,5 +9,7 @@ These numbers also feed the "How Kiro built ClayOS" section of the write-up.
 | 1 · core-foundation | 13 tasks, every optional test included: 49 test files, 1,140 tests passing | Claude Sonnet 5.5 | 413 | 518 |
 | 2 · desktop-shell | requirements, design and tasks (one review round, plus a design sync) | Claude Opus 5.5 | 159 | 677 |
 | 2 · desktop-shell | 18 tasks run in one pass (Run all tasks, 36 min): 78 test files, 1,407 tests passing | Claude Sonnet 5.5 (Medium effort) | 134 | 811 |
+| 2 · desktop-shell | three polish fixes found by opening the build in a browser | Claude Sonnet 5.5 (Medium effort) | 2 | 813 |
+| 3 · app-birth | requirements, design and tasks (one review round: honest recorded cache, demo daily ceiling) | Claude Opus 5.5 (High effort) | 79 | 892 |
 
-Remaining after Spec 2: about 3,189 for Specs 3–8 (about 530 per spec).
+Remaining before Spec 3 execution: about 3,108 for the Spec 3 tasks and Specs 4–8.
