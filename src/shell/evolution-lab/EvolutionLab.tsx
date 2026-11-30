@@ -1,0 +1,192 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { EvolutionState } from "../../core/evolution/types";
+import type { DataStore, StoreRecord } from "../../core/store";
+import type { Translator } from "../../i18n/translate";
+import type { RequestEvent } from "../request-bar/RequestBar";
+import { DividingPanel } from "./DividingPanel";
+import { FamilyTree } from "./FamilyTree";
+import { FossilRecord } from "./FossilRecord";
+import { buildLabModel } from "./lab-model";
+import { SpecimenCard } from "./SpecimenCard";
+import { UnbornList } from "./UnbornList";
+
+/** Work_Area width below which the lab stacks into one column (Requirement 16.7). */
+export const LAB_ONE_COLUMN_BELOW = 640;
+const UNBORN_COLLECTION = "unborn";
+
+export interface EvolutionLabProps {
+  t: Translator;
+  state: EvolutionState;
+  /** The Family shown first; the picker changes it afterwards. */
+  species: string;
+  installedOrder: readonly string[];
+  now: () => Date;
+  store: DataStore;
+  profileId: string;
+  /** `"fossils"` scrolls the Fossil_Record into view when the lab opens. */
+  scrollTo?: "fossils";
+  onRevive: (genomeId: string) => void;
+  onRevert: (species: string) => void;
+  onLock: (genomeId: string, path: string) => void;
+  onStop: (species: string) => void;
+  onRequest: (event: RequestEvent) => void;
+}
+
+function useUnborn(store: DataStore, profileId: string): readonly StoreRecord[] {
+  const [records, setRecords] = useState<readonly StoreRecord[]>([]);
+  useEffect(() => {
+    let live = true;
+    const load = (): void => {
+      store
+        .read(profileId, UNBORN_COLLECTION)
+        .then((next) => {
+          if (live) setRecords(next);
+        })
+        .catch(() => {});
+    };
+    load();
+    const off = store.subscribe(profileId, UNBORN_COLLECTION, load);
+    return () => {
+      live = false;
+      off();
+    };
+  }, [store, profileId]);
+  return records;
+}
+
+/** The Evolution_Lab: the museum layer, one Family at a time (Requirements 16.4 to 16.7, 17, 18). */
+export function EvolutionLab(props: EvolutionLabProps) {
+  const { t, state, installedOrder, now, store, profileId, scrollTo } = props;
+  const [species, setSpecies] = useState(props.species);
+  const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
+  const [narrow, setNarrow] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const fossilsRef = useRef<HTMLElement>(null);
+  const unborn = useUnborn(store, profileId);
+
+  useEffect(() => {
+    setSpecies(props.species);
+    setSelectedId(undefined);
+  }, [props.species]);
+
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const measure = (width: number): void => setNarrow(width < LAB_ONE_COLUMN_BELOW);
+    measure(el.clientWidth || el.getBoundingClientRect().width);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) measure(entry.contentRect.width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (scrollTo === "fossils") fossilsRef.current?.scrollIntoView?.({ block: "start" });
+  }, [scrollTo]);
+
+  const model = useMemo(
+    () =>
+      buildLabModel(state, {
+        species,
+        installedOrder,
+        t,
+        now: now(),
+        unbornCount: unborn.length,
+        ...(selectedId ? { selectedId } : {}),
+      }),
+    // `now` is a stable clock reader; the state change is what redraws the lab.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state, species, installedOrder, t, selectedId, unborn.length],
+  );
+
+  const versionOf = (id: string): number => state.specimens.find((s) => s.id === id)?.version ?? 0;
+  const card = model.card;
+
+  return (
+    <div
+      ref={rootRef}
+      data-testid="evolution-lab"
+      data-layout={narrow ? "one-column" : "two-column"}
+      className="h-full overflow-auto bg-ground p-6 text-ink"
+      style={{
+        backgroundImage:
+          "linear-gradient(var(--clay-color-border) 1px, transparent 1px), linear-gradient(90deg, var(--clay-color-border) 1px, transparent 1px)",
+        backgroundSize: "32px 32px",
+      }}
+    >
+      <header className="mb-6 flex flex-col gap-2">
+        <p className="font-mono text-[12px] tracking-widest text-muted uppercase">{model.plate}</p>
+        <h1 className="font-display text-[60px] leading-none text-ink">{t("lab.title")}</h1>
+        <p className="font-ui text-[15px] text-muted">{model.counts}</p>
+        <label className="mt-2 flex flex-wrap items-center gap-3 font-ui text-[14px] text-muted">
+          {t("lab.family-picker")}
+          <select
+            value={species}
+            onChange={(e) => {
+              setSpecies(e.target.value);
+              setSelectedId(undefined);
+            }}
+            className="min-h-11 rounded-[4px] border border-border bg-field px-3 font-ui text-[14px] text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            {model.families.map((f) => (
+              <option key={f.species} value={f.species}>
+                {f.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+
+      <div className={narrow ? "flex flex-col gap-6" : "grid grid-cols-[minmax(0,1fr)_380px] items-start gap-6"}>
+        <div className={narrow ? "contents" : "flex min-w-0 flex-col gap-6"}>
+          <FamilyTree
+            t={t}
+            tree={model.tree}
+            selectedId={card?.specimenId ?? null}
+            onSelect={setSelectedId}
+          />
+          {model.dividing ? (
+            <DividingPanel
+              t={t}
+              dividing={model.dividing}
+              versions={{
+                incumbent: versionOf(model.dividing.incumbentId),
+                candidate: versionOf(model.dividing.candidateId),
+              }}
+              onStop={() => props.onStop(species)}
+            />
+          ) : null}
+          {narrow ? null : (
+            <>
+              <FossilRecord ref={fossilsRef} t={t} fossils={model.fossils} onRevive={props.onRevive} />
+              <UnbornList t={t} records={unborn} onRequest={props.onRequest} now={now} />
+            </>
+          )}
+        </div>
+        {card || narrow ? (
+          <div className={narrow ? "contents" : "flex min-w-0 flex-col gap-6"}>
+            {card ? (
+              <SpecimenCard
+                t={t}
+                card={card}
+                species={species}
+                onRevive={props.onRevive}
+                onRevert={props.onRevert}
+                onLock={props.onLock}
+              />
+            ) : null}
+            {narrow ? (
+              <>
+                <FossilRecord ref={fossilsRef} t={t} fossils={model.fossils} onRevive={props.onRevive} />
+                <UnbornList t={t} records={unborn} onRequest={props.onRequest} now={now} />
+              </>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

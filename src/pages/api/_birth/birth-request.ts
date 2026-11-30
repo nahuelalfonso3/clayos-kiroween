@@ -12,11 +12,11 @@ export const MAX_FIELD_NAME_CHARS = 40;
 /** The id form `createProfile` returns: `own-` and 16 lowercase hex characters. */
 const OWN_PROFILE_ID = /^own-[0-9a-f]{16}$/;
 
-const ProfileId = z
+export const ProfileId = z
   .string()
   .refine((id) => id === DEMO_PROFILE_ID || OWN_PROFILE_ID.test(id), "unknown profile id form");
 
-const CollectionDescriptor = CollectionSchemaSchema.extend({
+export const CollectionDescriptor = CollectionSchemaSchema.extend({
   fields: z.array(z.string().min(1).max(MAX_FIELD_NAME_CHARS)).max(MAX_FIELDS),
 });
 

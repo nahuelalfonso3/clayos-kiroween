@@ -1,0 +1,16 @@
+{
+  "contentKey": "gck-9ac52a048ca0344b",
+  "genomeId": "tech-digest-v1",
+  "proposal": {
+    "operator": {
+      "op": "changeProp",
+      "blockId": "digest",
+      "key": "limit",
+      "value": 3
+    },
+    "hypothesis": "Showing the top 3 stories instead of 5 should get you through the digest in fewer scrolls and keep it well under two minutes.",
+    "nickname": "Top Three"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T20:42:24.559Z"
+}

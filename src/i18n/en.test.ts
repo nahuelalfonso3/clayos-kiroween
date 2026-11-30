@@ -108,3 +108,83 @@ describe("Spanish catalog (Requirement 13.2)", () => {
     expect(existsSync(ES_PATH)).toBe(false);
   });
 });
+
+describe("evolution catalog (clayos-evolution Requirements 12, 13, 14, 15, 18, 19)", () => {
+  const NEW_KEYS = [
+    "evolution.first-nickname",
+    "evolution.mutate-now",
+    "evolution.mutate-now.busy",
+    "evolution.mutate-now.forming",
+    "evolution.mutate-now.waiting",
+    "evolution.dividing.title",
+    "evolution.dividing.reason",
+    "evolution.live.banner",
+    "evolution.live.next-turn",
+    "evolution.live.meter",
+    "evolution.early-result.label",
+    "evolution.survived.steps",
+    "evolution.survived.time",
+    "evolution.survived.abandoned",
+    "evolution.survived.regret",
+    "evolution.survived.kept",
+    "evolution.survived.untested",
+    "evolution.survived.too-few",
+    "evolution.selection.title",
+    "evolution.extinct.title",
+    "evolution.extinct.reason",
+    "evolution.cause.lost",
+    "evolution.cause.stopped",
+    "evolution.cause.replaced",
+    "evolution.cause.extinct",
+    "evolution.revived.title",
+    "evolution.revived.reason",
+    "evolution.lock.title",
+    "evolution.lock.reason",
+    "lab.title",
+    "topbar.time-recovered",
+    "topbar.time-recovered.short",
+    "topbar.time-recovered.seconds",
+  ];
+  /** Typed_Error codes of the birth and mutation endpoints. */
+  const ERROR_CODES = [
+    "method_not_allowed",
+    "too_large",
+    "invalid_input",
+    "rate_limited",
+    "daily_cap_reached",
+    "cache_only",
+  ];
+
+  it("has every new key, and every key matches the key pattern", () => {
+    for (const key of NEW_KEYS) {
+      expect(typeof catalog[key], `key "${key}"`).toBe("string");
+      expect(key).toMatch(KEY_PATTERN);
+    }
+  });
+
+  it("has a title and a reason for every Typed_Error code", () => {
+    for (const code of ERROR_CODES) {
+      const slug = code.replaceAll("_", "-");
+      expect(catalog[`evolution.error.${slug}.title`], `${slug} title`).toBeTypeOf("string");
+      expect(catalog[`evolution.error.${slug}.reason`], `${slug} reason`).toBeTypeOf("string");
+    }
+  });
+
+  it("has a title and a reason for a failed call and for the No_Mutation_Answer", () => {
+    for (const prefix of ["evolution.error.failed-call", "evolution.no-mutation"]) {
+      expect(catalog[`${prefix}.title`], `${prefix} title`).toBeTypeOf("string");
+      expect(catalog[`${prefix}.reason`], `${prefix} reason`).toBeTypeOf("string");
+    }
+  });
+
+  it("says the demo apps and the suggested apps can still mutate when the model is out of reach", () => {
+    for (const slug of ["daily-cap-reached", "cache-only"]) {
+      expect(catalog[`evolution.error.${slug}.reason`]).toMatch(/demo apps and the suggested apps can still mutate/);
+    }
+  });
+
+  it("has the lab keys the Evolution lab will read", () => {
+    const labKeys = entries.filter(([key]) => key.startsWith("lab.")).length;
+    expect(labKeys).toBeGreaterThan(10);
+  });
+});

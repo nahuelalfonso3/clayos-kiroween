@@ -10,7 +10,7 @@
       "species": "stretch-timer",
       "gen": 1,
       "parents": [],
-      "born": "2026-11-30T17:26:32.580Z",
+      "born": "2026-11-30T20:41:50.267Z",
       "request": "A 5-minute stretching timer",
       "purpose": "Move through a gentle 5-minute stretching routine without watching the clock.",
       "environments": [
@@ -25,53 +25,43 @@
             "steps": [
               {
                 "label": "Neck rolls",
-                "seconds": 30,
-                "hint": "Slow circles, both directions."
+                "seconds": 30
               },
               {
                 "label": "Shoulder rolls",
-                "seconds": 30,
-                "hint": "Roll back, then forward."
+                "seconds": 30
               },
               {
                 "label": "Chest opener",
-                "seconds": 30,
-                "hint": "Clasp hands behind you and lift."
+                "seconds": 30
               },
               {
                 "label": "Triceps stretch",
-                "seconds": 30,
-                "hint": "Switch arms halfway."
+                "seconds": 30
               },
               {
                 "label": "Standing side bend",
-                "seconds": 30,
-                "hint": "Reach over and breathe."
+                "seconds": 30
               },
               {
                 "label": "Forward fold",
-                "seconds": 45,
-                "hint": "Let your head hang heavy."
+                "seconds": 40
               },
               {
                 "label": "Quad stretch",
-                "seconds": 40,
-                "hint": "Switch legs halfway."
+                "seconds": 40
               },
               {
                 "label": "Hamstring stretch",
-                "seconds": 40,
-                "hint": "Keep your back long."
+                "seconds": 40
               },
               {
-                "label": "Hip flexor lunge",
-                "seconds": 40,
-                "hint": "Switch sides halfway."
+                "label": "Calf stretch",
+                "seconds": 30
               },
               {
-                "label": "Deep breaths",
-                "seconds": 25,
-                "hint": "Arms up on the inhale, down on the exhale."
+                "label": "Deep breath and relax",
+                "seconds": 30
               }
             ]
           }
@@ -79,7 +69,7 @@
       ],
       "end": {
         "when": "timerDone",
-        "message": "Stretch done. Your body says thanks."
+        "message": "Stretching done. Your body says thanks."
       },
       "locked": [],
       "hypothesis": null
@@ -87,5 +77,5 @@
     "origin": "model"
   },
   "recordedWith": "claude-sonnet-5-5",
-  "recordedAt": "2026-11-30T17:26:32.581Z"
+  "recordedAt": "2026-11-30T20:41:50.269Z"
 }

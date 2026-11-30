@@ -58,7 +58,7 @@ const CUSTOM_CURSOR = /cursor\s*:\s*(?:url\(|none)/i;
 const KEY_NAME = ["ANTHROPIC", "API", "KEY"].join("_");
 /** A random value for this run. It is never the `.env` key. */
 const TEST_KEY = `sk-test-${randomBytes(18).toString("hex")}`;
-const ENDPOINTS = ["birth", "health", "news"];
+const ENDPOINTS = ["birth", "health", "mutate", "news"];
 const TEXT_FILE = /\.(?:html|js|mjs|css|json|map|txt|webmanifest|svg)$/;
 
 describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.2, 23.3)", () => {
@@ -142,7 +142,7 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
     expect(css).not.toMatch(CUSTOM_CURSOR);
   });
 
-  it("serves the three endpoints from the Vercel server function", async () => {
+  it("serves the four endpoints from the Vercel server function", async () => {
     const functionDir = join(ROOT, ".vercel", "output", "functions", "_render.func");
     expect((await stat(functionDir)).isDirectory()).toBe(true);
     const config = JSON.parse(await readFile(join(ROOT, ".vercel", "output", "config.json"), "utf8")) as {

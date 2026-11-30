@@ -10,18 +10,27 @@
  * because `tsx` does not run Vite. The environment comes in as a parameter, so tests pass an
  * empty one and never see `.env`.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { genomeContentKey } from "../src/core/evolution/content-key";
+import type { FitnessSummary } from "../src/core/evolution/types";
+import type { AppGenome } from "../src/core/genome";
+import type { CollectionSchema } from "../src/core/store";
 import { systemClock, type Clock } from "../src/core/time/clock";
-import { createRandom } from "../src/core/time/random";
+import { createRandom, type Random } from "../src/core/time/random";
+import { DEMO_GENOMES } from "../src/demo/genomes";
 import { DEMO_STORE_SCHEMA } from "../src/demo/store-schema";
+import { runMutation } from "../src/pages/api/_mutate/mutation-pipeline";
+import { MutationCacheEntrySchema } from "../src/pages/api/_mutate/mutation-cache";
+import { MUTATION_FIXED_PROMPT } from "../src/pages/api/_mutate/prompt";
+import { stamp } from "../src/pages/api/_birth/stamping";
 import type { AiProvider } from "../src/pages/api/_ai/ai-provider";
 import { createAnthropicAdapter } from "../src/pages/api/_ai/anthropic-adapter";
 import { redact } from "../src/pages/api/_ai/redact";
-import { readServerEnv } from "../src/pages/api/_ai/server-env";
+import { readServerEnv, type ServerEnv } from "../src/pages/api/_ai/server-env";
 import { runBirth } from "../src/pages/api/_birth/birth-pipeline";
 import { FIXED_PROMPT } from "../src/pages/api/_birth/prompt";
-import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
+import { CacheEntrySchema, lookupCache, type CacheEntry } from "../src/pages/api/_birth/response-cache";
 import { DEMO_PATH_REQUESTS } from "../src/pages/api/_birth/testing/fixture-cache";
 
 export interface RecordCacheDeps {
@@ -30,12 +39,15 @@ export interface RecordCacheDeps {
   clock?: Clock;
   /** Defaults to `src/demo/cache/birth/` of this repository. */
   outDir?: string;
+  /** Defaults to `src/demo/cache/mutate/` of this repository. */
+  mutateOutDir?: string;
   /** Defaults to the six Demo_Path_Requests. */
   requests?: readonly string[];
   print?: (line: string) => void;
 }
 
 const DEFAULT_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/birth/", import.meta.url));
+const DEFAULT_MUTATE_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/mutate/", import.meta.url));
 
 /** A species name is already kebab-case, but never let it leave the output directory. */
 function safeFileName(species: string): string {
@@ -121,7 +133,155 @@ export async function main(
   }
 
   print(`${requests.length - failed} of ${requests.length} entries written.`);
-  return failed === 0 ? 0 : 1;
+
+  const mutationFailures = await recordMutations({
+    ai,
+    clock,
+    random,
+    serverEnv,
+    requests,
+    birthDir: outDir,
+    mutateOutDir: deps.mutateOutDir ?? DEFAULT_MUTATE_OUT_DIR,
+    print,
+  });
+  return failed + mutationFailures === 0 ? 0 : 1;
+}
+
+/** An empty summary: no Task was ever recorded for a freshly born genome. */
+const ZERO_FITNESS: FitnessSummary = {
+  taskCount: 0,
+  medianSeconds: 0,
+  medianSteps: 0,
+  abandonRate: 0,
+  undoRate: 0,
+  reopenRate: 0,
+  searchRate: 0,
+};
+
+interface DemoPathGenome {
+  genome: AppGenome;
+  /** The request it was born from, or null for a Demo_Genome. */
+  request: string | null;
+  collections: readonly CollectionSchema[];
+}
+
+/** Reads every birth Cache_Entry from `dir` with `fs` and `CacheEntrySchema`. Unreadable files are skipped. */
+async function readBirthEntries(dir: string): Promise<CacheEntry[]> {
+  let names: string[];
+  try {
+    names = (await readdir(dir)).filter((name) => name.endsWith(".json")).sort();
+  } catch {
+    return [];
+  }
+  const entries: CacheEntry[] = [];
+  for (const name of names) {
+    try {
+      const parsed = CacheEntrySchema.safeParse(JSON.parse(await readFile(`${dir.replace(/\/$/, "")}/${name}`, "utf8")));
+      if (parsed.success) entries.push(parsed.data);
+    } catch {
+      // A broken file is the same as a missing entry: the request is named in the report.
+    }
+  }
+  return entries;
+}
+
+/**
+ * Records one Mutation_Cache_Entry per distinct Genome_Content_Key of the Demo_Path_Genomes.
+ * Returns the number of problems (missing birth entries and genomes not written).
+ */
+async function recordMutations(args: {
+  ai: AiProvider;
+  clock: Clock;
+  random: Random;
+  serverEnv: ServerEnv;
+  requests: readonly string[];
+  birthDir: string;
+  mutateOutDir: string;
+  print: (line: string) => void;
+}): Promise<number> {
+  const { ai, clock, random, serverEnv, print } = args;
+  let problems = 0;
+
+  const birthEntries = await readBirthEntries(args.birthDir);
+  const genomes: DemoPathGenome[] = DEMO_GENOMES.map((genome) => ({
+    genome,
+    request: null,
+    collections: DEMO_STORE_SCHEMA,
+  }));
+  for (const request of args.requests) {
+    const entry = lookupCache(birthEntries, request);
+    if (entry === null) {
+      problems += 1;
+      print(`"${request}" | no birth Cache_Entry | - | - | not written: record the births first`);
+      continue;
+    }
+    const { genome, newCollection } = entry.answer;
+    const named = new Set(DEMO_STORE_SCHEMA.map((c) => c.name));
+    genomes.push({
+      genome: stamp(genome, { request, now: clock.now() }),
+      request,
+      collections:
+        newCollection !== undefined && !named.has(newCollection.name)
+          ? [...DEMO_STORE_SCHEMA, newCollection]
+          : DEMO_STORE_SCHEMA,
+    });
+  }
+
+  const seenKeys = new Set<string>();
+  const writtenFiles = new Set<string>();
+  for (const item of genomes) {
+    const key = genomeContentKey(item.genome);
+    const label = item.request === null ? "demo genome" : `"${item.request}"`;
+    if (seenKeys.has(key)) continue; // The key is never printed; a shared key is recorded once.
+    seenKeys.add(key);
+    const id = item.genome.id;
+
+    const { answer } = await runMutation(
+      { genome: item.genome, fitness: ZERO_FITNESS, collections: item.collections, nextVersion: 2 },
+      {
+        ai,
+        clock,
+        random,
+        cache: [],
+        fixedPrompt: MUTATION_FIXED_PROMPT,
+        primaryModel: serverEnv.primaryModel,
+      },
+    );
+
+    if (answer.kind === "none" || answer.origin === "cache") {
+      problems += 1;
+      print(`${id} | ${label} | - | - | not written: no mutation from a model; existing file untouched`);
+      continue;
+    }
+    const operator = answer.proposal.operator.op;
+    const model = answer.origin === "fallback-model" ? serverEnv.fallbackModel : serverEnv.primaryModel;
+    const parsed = MutationCacheEntrySchema.safeParse({
+      contentKey: key,
+      genomeId: id,
+      proposal: answer.proposal,
+      recordedWith: model,
+      recordedAt: clock.now().toISOString(),
+    });
+    // Distinct keys never share a file: the id alone can repeat (a birth genome can be `spending-v1`).
+    const fileName = `${safeFileName(id)}-${key.replace(/^gck-/, "").slice(0, 8)}.json`;
+    if (!parsed.success || writtenFiles.has(fileName)) {
+      problems += 1;
+      const why = parsed.success ? "another genome already wrote this file" : "the entry failed MutationCacheEntrySchema";
+      print(`${id} | ${label} | ${operator} | ${model} | not written: ${why}`);
+      continue;
+    }
+    try {
+      await mkdir(args.mutateOutDir, { recursive: true });
+      await writeFile(`${args.mutateOutDir.replace(/\/$/, "")}/${fileName}`, `${JSON.stringify(parsed.data, null, 2)}\n`, "utf8");
+      writtenFiles.add(fileName);
+      print(`${id} | ${label} | ${operator} | ${model} | written`);
+    } catch (error) {
+      problems += 1;
+      const message = error instanceof Error ? error.message : String(error);
+      print(`${id} | ${label} | ${operator} | ${model} | not written: ${redact(message, serverEnv.apiKey)}`);
+    }
+  }
+  return problems;
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {

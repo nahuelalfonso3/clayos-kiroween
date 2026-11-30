@@ -1,0 +1,16 @@
+{
+  "contentKey": "gck-a44a13d740114216",
+  "genomeId": "dev-news-v1",
+  "proposal": {
+    "operator": {
+      "op": "changeProp",
+      "blockId": "digest",
+      "key": "limit",
+      "value": 5
+    },
+    "hypothesis": "Showing 5 stories instead of 7 should shorten the scroll and let the digest be finished well within two minutes, with fewer steps per visit.",
+    "nickname": "Top five"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T20:42:05.687Z"
+}

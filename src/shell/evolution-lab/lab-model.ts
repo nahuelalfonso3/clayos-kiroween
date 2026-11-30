@@ -1,0 +1,327 @@
+import { FITNESS_CONFIG, type FitnessConfig } from "../../core/evolution/fitness-config";
+import { summarize } from "../../core/evolution/fitness";
+import { latinName } from "../../core/evolution/latin-name";
+import { lockablePaths } from "../../core/evolution/paths";
+import { incumbentOf, runningTrial, trialTasks } from "../../core/evolution/trials";
+import type { EvolutionState, Selection, Specimen, Translate } from "../../core/evolution/types";
+import { appTitle } from "../desktop/app-identity";
+import { toRoman } from "./roman";
+
+const DAY_MS = 86_400_000;
+
+export interface LabNode {
+  id: string;
+  /** "v2 · Quick coffee" */
+  title: string;
+  /** "Gen 2 · Alive · day 3/7 · 4 steps" */
+  line: string;
+  status: Specimen["status"];
+  column: number;
+  row: number;
+  parents: readonly string[];
+}
+
+export interface LabEdge {
+  from: string;
+  to: string;
+}
+
+export interface CardRow {
+  label: string;
+  value: string;
+}
+
+export interface CardChange {
+  label: string;
+  before: string;
+  after: string;
+}
+
+export interface LabCard {
+  specimenId: string;
+  /** "SPECIMEN Nº 42" */
+  heading: string;
+  status: Specimen["status"];
+  /** "ALIVE · DOMINANT" for an Incumbent, else the status word. */
+  badge: string;
+  /** "Spending v2" */
+  title: string;
+  latinName: string;
+  rows: CardRow[];
+  /** The "Why it survived" block, present when the specimen survived a Selection. */
+  survived: { label: string; sentence: string; fitness: string; changes: CardChange[] } | null;
+  /** Fossils only. */
+  cause: CardRow | null;
+  genomeLabel: string;
+  /** Indented JSON, shown as plain text. */
+  genomeJson: string;
+  isIncumbent: boolean;
+  lockablePaths: string[];
+  /** Incumbent whose parent is a Fossil: the parent to revert to. */
+  revertTo: { version: number } | null;
+  canRevive: boolean;
+}
+
+export interface LabDividing {
+  incumbentId: string;
+  candidateId: string;
+  /** "NOW DIVIDING" */
+  label: string;
+  /** "TRIAL DAY 3 OF 7" or "2 of 3 tasks" */
+  progress: string;
+  /** "v1 is dividing into v2" */
+  title: string;
+  hypothesis: string;
+}
+
+export interface LabFossil {
+  id: string;
+  title: string;
+  appTitle: string;
+  cause: string;
+  /** ISO instant of death; the component formats it with `Intl`. */
+  diedAt: string;
+  diedAtLabel: string;
+}
+
+export interface LabFamily {
+  species: string;
+  title: string;
+}
+
+export interface LabModel {
+  species: string;
+  /** "PLATE IV · THE SPENDING FAMILY" */
+  plate: string;
+  counts: string;
+  tree: { nodes: LabNode[]; edges: LabEdge[]; columns: number; rows: number };
+  card: LabCard | null;
+  dividing: LabDividing | null;
+  fossils: LabFossil[];
+  families: LabFamily[];
+}
+
+export interface LabModelOptions {
+  species: string;
+  /** Installed_Apps species, in dock order; gives the plate its Roman numeral. */
+  installedOrder: readonly string[];
+  t: Translate;
+  now: Date;
+  /** The node shown in the card; defaults to the Incumbent, then the newest specimen. */
+  selectedId?: string;
+  /** Records in the `unborn` collection, for the counts line. */
+  unbornCount?: number;
+  config?: FitnessConfig;
+}
+
+function statusWord(status: Specimen["status"], t: Translate): string {
+  if (status === "alive") return t("lab.legend.alive");
+  if (status === "on trial") return t("lab.legend.dividing");
+  return t("lab.legend.fossil");
+}
+
+function nodeTitle(s: Specimen, t: Translate): string {
+  return t("lab.node.title", { n: s.version, nickname: s.nickname });
+}
+
+function formatInstant(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+/** Day D of T for a day-limited Trial (more than one day), else null. */
+function trialDay(s: Specimen, now: Date, config: FitnessConfig): { d: number; total: number } | null {
+  if (!s.trial) return null;
+  const window = config.trialWindow[s.trial.mode];
+  const total = "maxDays" in window ? window.maxDays : undefined;
+  if (total === undefined || total <= 1) return null;
+  const elapsed = Math.max(0, now.getTime() - Date.parse(s.trial.startedAt));
+  return { d: Math.min(total, Math.floor(elapsed / DAY_MS) + 1), total };
+}
+
+function latestSurvival(state: EvolutionState, id: string): Selection | undefined {
+  let found: Selection | undefined;
+  for (const sel of state.selections) {
+    if (sel.survivorId === id && (!found || sel.at >= found.at)) found = sel;
+  }
+  return found;
+}
+
+function buildCard(
+  state: EvolutionState,
+  s: Specimen,
+  family: readonly Specimen[],
+  options: LabModelOptions,
+): LabCard {
+  const { t } = options;
+  const isIncumbent = s.status === "alive";
+  const isFossil = s.status === "fossil" || s.status === "extinct";
+  const byId = new Map(family.map((x) => [x.id, x]));
+  const rows: CardRow[] = [{ label: t("lab.card.born"), value: formatInstant(s.genome.born) }];
+  const parents = s.genome.parents.map((id) => byId.get(id)).filter((x): x is Specimen => x !== undefined);
+  rows.push({
+    label: t("lab.card.parent"),
+    value: parents.length === 0 ? t("lab.card.first") : parents.map((p) => nodeTitle(p, t)).join(", "),
+  });
+  rows.push({
+    label: t("lab.card.habitat"),
+    value: s.genome.environments.map((e) => (e === "any" ? t("lab.card.every-environment") : e)).join(", "),
+  });
+  rows.push({ label: t("lab.card.you-asked"), value: `“${s.genome.request}”` });
+
+  let survived: LabCard["survived"] = null;
+  const sel = latestSurvival(state, s.id);
+  if (sel) {
+    const mine = sel.incumbentId === s.id ? sel.incumbentSummary : sel.candidateSummary;
+    const theirs = sel.incumbentId === s.id ? sel.candidateSummary : sel.incumbentSummary;
+    // before = the version it replaced (or beat), after = the survivor.
+    const num = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
+    const secs = new Intl.NumberFormat("en", { style: "unit", unit: "second", maximumFractionDigits: 1 });
+    const pct = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 });
+    survived = {
+      label: t("lab.card.why-survived"),
+      sentence: sel.sentence,
+      fitness: t("lab.card.fitness", { n: mine.taskCount }),
+      changes: [
+        { label: t("lab.card.steps"), before: num.format(theirs.medianSteps), after: num.format(mine.medianSteps) },
+        { label: t("lab.card.time"), before: secs.format(theirs.medianSeconds), after: secs.format(mine.medianSeconds) },
+        { label: t("lab.card.left-halfway"), before: pct.format(theirs.abandonRate), after: pct.format(mine.abandonRate) },
+      ],
+    };
+  }
+
+  const parentSpecimen = parents[0];
+  const revertTo =
+    isIncumbent && parentSpecimen && (parentSpecimen.status === "fossil" || parentSpecimen.status === "extinct")
+      ? { version: parentSpecimen.version }
+      : null;
+
+  const title = appTitle(s.species);
+  return {
+    specimenId: s.id,
+    heading: t("lab.card.specimen", { n: s.number }),
+    status: s.status,
+    badge: isIncumbent ? t("lab.card.alive") : statusWord(s.status, t),
+    title: `${title} v${s.version}`,
+    latinName: latinName(s.species, s.version),
+    rows,
+    survived,
+    cause: isFossil && s.cause ? { label: t("lab.card.cause"), value: s.cause.sentence } : null,
+    genomeLabel: t("lab.card.genome"),
+    genomeJson: JSON.stringify(s.genome, null, 2),
+    isIncumbent,
+    lockablePaths: isIncumbent ? lockablePaths(s.genome) : [],
+    revertTo,
+    canRevive: isFossil,
+  };
+}
+
+/**
+ * Everything the Evolution_Lab draws for one Family, as plain data: the plate
+ * label, the counts line, the tree layout, the card rows, the Dividing_Panel,
+ * the Fossil_Record and the family picker. Pure; `now` is injected.
+ */
+export function buildLabModel(state: EvolutionState, options: LabModelOptions): LabModel {
+  const { species, installedOrder, t, now } = options;
+  const config = options.config ?? FITNESS_CONFIG;
+
+  const speciesWithSpecimens: string[] = [];
+  for (const s of state.specimens) if (!speciesWithSpecimens.includes(s.species)) speciesWithSpecimens.push(s.species);
+  const ordered = [
+    ...installedOrder.filter((sp) => speciesWithSpecimens.includes(sp)),
+    ...speciesWithSpecimens.filter((sp) => !installedOrder.includes(sp)),
+  ];
+  const families = ordered.map((sp) => ({ species: sp, title: appTitle(sp) }));
+
+  const place = installedOrder.indexOf(species);
+  const index = place >= 0 ? place : Math.max(0, ordered.indexOf(species));
+  const plate = t("lab.plate", { n: toRoman(index + 1), family: appTitle(species).toUpperCase() });
+
+  const family = state.specimens.filter((s) => s.species === species);
+  const alive = family.filter((s) => s.status === "alive" || s.status === "on trial").length;
+  const deadCount = family.filter((s) => s.status === "fossil" || s.status === "extinct").length;
+  const counts = t("lab.counts", { alive, fossils: deadCount, unborn: options.unbornCount ?? 0 });
+
+  // Tree: column by gen − min gen, row by Specimen_Number within the column.
+  const minGen = family.reduce((m, s) => Math.min(m, s.genome.gen), Number.POSITIVE_INFINITY);
+  const byNumber = [...family].sort((a, b) => a.number - b.number);
+  const rowInColumn = new Map<number, number>();
+  const nodes: LabNode[] = byNumber.map((s) => {
+    const column = s.genome.gen - minGen;
+    const row = rowInColumn.get(column) ?? 0;
+    rowInColumn.set(column, row + 1);
+    const steps = summarize(state.tasks.filter((task) => task.genomeId === s.id)).medianSteps;
+    const day = s.status === "on trial" ? trialDay(s, now, config) : null;
+    const values = { gen: s.genome.gen, status: statusWord(s.status, t), steps, ...(day ?? {}) };
+    return {
+      id: s.id,
+      title: nodeTitle(s, t),
+      line: t(day ? "lab.node.line-day" : "lab.node.line", values),
+      status: s.status,
+      column,
+      row,
+      parents: [...new Set(s.genome.parents)],
+    };
+  });
+  const ids = new Set(nodes.map((n) => n.id));
+  const edges: LabEdge[] = nodes.flatMap((n) => n.parents.filter((p) => ids.has(p)).map((p) => ({ from: p, to: n.id })));
+  const columns = nodes.reduce((m, n) => Math.max(m, n.column + 1), 0);
+  const rowsCount = nodes.reduce((m, n) => Math.max(m, n.row + 1), 0);
+
+  const selected =
+    family.find((s) => s.id === options.selectedId) ??
+    incumbentOf(state, species) ??
+    byNumber[byNumber.length - 1];
+  const card = selected ? buildCard(state, selected, family, options) : null;
+
+  let dividing: LabDividing | null = null;
+  const trial = runningTrial(state, species);
+  if (trial) {
+    const incumbent = state.specimens.find((s) => s.id === trial.incumbentId);
+    const candidate = state.specimens.find((s) => s.id === trial.candidateId);
+    if (incumbent && candidate) {
+      const day = trialDay(candidate, now, config);
+      const each = config.trialWindow[trial.mode].tasksEach;
+      const done = Math.min(
+        trialTasks(state, trial, trial.incumbentId).length,
+        trialTasks(state, trial, trial.candidateId).length,
+      );
+      dividing = {
+        incumbentId: incumbent.id,
+        candidateId: candidate.id,
+        label: t("lab.dividing.now"),
+        progress: day
+          ? t("lab.dividing.day", { d: day.d, total: day.total })
+          : t("lab.dividing.tasks", { a: done, b: each }),
+        title: t("evolution.dividing.title", { from: incumbent.version, to: candidate.version }),
+        hypothesis: trial.hypothesis,
+      };
+    }
+  }
+
+  // Fossil_Record: every Fossil of the profile, newest death first.
+  const deathOf = (s: Specimen): string => s.diedAt ?? s.enteredAt;
+  const fossils: LabFossil[] = state.specimens
+    .filter((s) => s.status === "fossil" || s.status === "extinct")
+    .sort((a, b) => Date.parse(deathOf(b)) - Date.parse(deathOf(a)) || b.number - a.number)
+    .map((s) => ({
+      id: s.id,
+      title: nodeTitle(s, t),
+      appTitle: appTitle(s.species),
+      cause: s.cause?.sentence ?? "",
+      diedAt: deathOf(s),
+      diedAtLabel: formatInstant(deathOf(s)),
+    }));
+
+  return {
+    species,
+    plate,
+    counts,
+    tree: { nodes, edges, columns, rows: rowsCount },
+    card,
+    dividing,
+    fossils,
+    families,
+  };
+}

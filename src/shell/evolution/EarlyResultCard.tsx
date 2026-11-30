@@ -1,0 +1,61 @@
+import type { FitnessSummary, Selection } from "../../core/evolution/types";
+import type { Translator } from "../../i18n/translate";
+import { LIVE_TRIAL_TASKS, formatCount, formatSeconds } from "./TrialMeter";
+
+export interface EarlyResultCardProps {
+  t: Translator;
+  selection: Selection;
+  /** Version_Numbers of the two versions, for the column titles. */
+  versions: { incumbent: number; candidate: number };
+  onUndo: () => void;
+  locale?: string;
+}
+
+function regrets(summary: FitnessSummary): number {
+  return Math.round((summary.undoRate + summary.reopenRate + summary.searchRate) * summary.taskCount);
+}
+
+/** Both versions' numbers as plain text with the unit words from the catalog (Requirement 13.9). */
+function numbers(t: Translator, summary: FitnessSummary, locale?: string): string {
+  return t("evolution.live.meter", {
+    n: Math.min(summary.taskCount, LIVE_TRIAL_TASKS),
+    time: formatSeconds(summary.medianSeconds, locale),
+    steps: formatCount(summary.medianSteps, locale),
+    regrets: regrets(summary),
+  });
+}
+
+/** The Early_Result_Card: label, both versions' numbers, the Survival_Sentence and an Undo (Requirements 13.4, 13.6, 13.9). */
+export function EarlyResultCard({ t, selection, versions, onUndo, locale }: EarlyResultCardProps) {
+  const rows = [
+    { id: selection.incumbentId, version: versions.incumbent, summary: selection.incumbentSummary },
+    { id: selection.candidateId, version: versions.candidate, summary: selection.candidateSummary },
+  ];
+  return (
+    <section
+      data-testid="early-result-card"
+      aria-label={t("evolution.early-result.label")}
+      className="flex flex-col gap-3 rounded-window border border-border bg-surface p-4 shadow-(--clay-shadow-window)"
+    >
+      <p className="font-mono text-[12px] uppercase text-muted">{t("evolution.early-result.label")}</p>
+      <ul className="flex flex-col gap-2">
+        {rows.map((row) => (
+          <li key={row.id} className="flex flex-col gap-1">
+            <span className={`font-display text-[17px] ${row.id === selection.survivorId ? "text-life" : "text-fossil"}`}>
+              v{row.version}
+            </span>
+            <span className="font-mono text-[13px] text-ink">{numbers(t, row.summary, locale)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="font-ui text-[14px] text-ink">{selection.sentence}</p>
+      <button
+        type="button"
+        onClick={onUndo}
+        className="flex h-11 cursor-pointer items-center self-start rounded-control px-3 font-ui text-[14px] text-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        {t("notification.undo")}
+      </button>
+    </section>
+  );
+}

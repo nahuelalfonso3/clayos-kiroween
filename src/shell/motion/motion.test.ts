@@ -3,6 +3,8 @@ import gsap from "gsap";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   animateBlockIn,
+  animateExtinction,
+  animateMitosis,
   animateWindowClose,
   animateWindowOpen,
   currentMotionDurationMs,
@@ -90,6 +92,62 @@ describe("animateBlockIn", () => {
     const [, from, to] = spy.mock.calls[0] as unknown as [unknown, gsap.TweenVars, gsap.TweenVars];
     expect(from).toEqual({ opacity: 0 });
     expect(to).toMatchObject({ opacity: 1, duration: 0.24, delay: 0.08, ease: MOTION_EASE });
+  });
+});
+
+function overlay(): SVGSVGElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg") as SVGSVGElement;
+  svg.innerHTML =
+    '<rect data-cell="incumbent"/><rect data-cell="candidate"/><rect data-waist="" x="70" width="60"/>';
+  document.body.append(svg);
+  return svg;
+}
+
+describe("animateMitosis", () => {
+  it("separates the two cells with attr tweening and narrows the waist", async () => {
+    mockMatchMedia(false);
+    const svg = overlay();
+    const spy = vi.spyOn(gsap, "fromTo");
+    await animateMitosis(svg, { durationMs: 20 });
+    // Timeline-driven tweens are created on the timeline, so check the end state.
+    expect(svg.querySelector('[data-cell="candidate"]')?.getAttribute("x")).toBe("104");
+    expect(svg.querySelector('[data-cell="incumbent"]')?.getAttribute("width")).toBe("96");
+    expect(Number(svg.querySelector("[data-waist]")?.getAttribute("width"))).toBe(0);
+    expect(spy).not.toHaveBeenCalled();
+    svg.remove();
+  });
+
+  it("only fades under reduced motion", async () => {
+    mockMatchMedia(true);
+    const svg = overlay();
+    const spy = vi.spyOn(gsap, "fromTo");
+    await animateMitosis(svg, { durationMs: 20 });
+    const [, from] = spy.mock.calls[0] as unknown as [unknown, gsap.TweenVars];
+    expect(from).toEqual({ opacity: 0 });
+    expect(svg.querySelector('[data-cell="candidate"]')?.getAttribute("x")).toBeNull();
+    svg.remove();
+  });
+});
+
+describe("animateExtinction", () => {
+  it("sinks and fades out, resolving at the end", async () => {
+    mockMatchMedia(false);
+    el.style.setProperty("--clay-motion-duration-ms", "20");
+    document.documentElement.style.setProperty("--clay-motion-duration-ms", "20");
+    await animateExtinction(el, null);
+    expect(Number(el.style.opacity)).toBe(0);
+    document.documentElement.style.removeProperty("--clay-motion-duration-ms");
+  });
+
+  it("fades only under reduced motion", async () => {
+    mockMatchMedia(true);
+    document.documentElement.style.setProperty("--clay-motion-duration-ms", "20");
+    const spy = vi.spyOn(gsap, "to");
+    await animateExtinction(el, null);
+    const vars = spy.mock.calls[0]?.[1] as gsap.TweenVars;
+    expect(vars.opacity).toBe(0);
+    expect(vars).not.toHaveProperty("scale");
+    document.documentElement.style.removeProperty("--clay-motion-duration-ms");
   });
 });
 

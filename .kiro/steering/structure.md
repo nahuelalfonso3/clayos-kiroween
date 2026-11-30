@@ -42,4 +42,4 @@ public/                icons, manifest
 
 ## Naming
 - Files `kebab-case`, React components `PascalCase`, types `PascalCase`, functions `camelCase`.
-- Genome ids: `<species>-v<gen>` (for example `spending-v2`). Visual genome ids: `visual-<name>`.
+- Genome ids: `<species>-v<n>`, where `n` is the Version_Number (one more than the highest version of that species in the profile), not `gen` (for example `spending-v2`; a revert or a lost trial makes `n` and `gen` differ). Visual genome ids: `visual-<name>`.

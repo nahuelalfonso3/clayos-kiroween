@@ -10,9 +10,9 @@
       "species": "tech-news",
       "gen": 1,
       "parents": [],
-      "born": "2026-11-30T17:26:26.342Z",
+      "born": "2026-11-30T20:41:41.369Z",
       "request": "tech news without the feed",
-      "purpose": "Know what matters in tech today in under two minutes, then stop scrolling.",
+      "purpose": "Know what matters in tech today in under two minutes, then be done.",
       "environments": [
         "any"
       ],
@@ -51,5 +51,5 @@
     "origin": "model"
   },
   "recordedWith": "claude-sonnet-5-5",
-  "recordedAt": "2026-11-30T17:26:26.343Z"
+  "recordedAt": "2026-11-30T20:41:41.370Z"
 }

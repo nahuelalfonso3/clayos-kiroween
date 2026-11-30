@@ -7,6 +7,7 @@ import {
   isCacheOnly,
   MUTATION_DAILY_CAP,
 } from "./spend-guard";
+import { checkModelBound } from "./spend-guard";
 import { checkRateLimit, IP_HOURLY_LIMIT } from "./rate-limiter";
 import { endOfUtcDay, HOUR_MS, InMemoryUsageStore } from "./usage-store";
 
@@ -92,5 +93,55 @@ describe("Cache_Only_Mode after auth", () => {
     expect(usage.cacheOnlyUntil()?.toISOString()).toBe("2026-02-04T00:00:00.000Z");
     expect(isCacheOnly(ENV, usage, new Date("2026-02-03T23:59:59.999Z"))).toBe(true);
     expect(isCacheOnly(ENV, usage, new Date("2026-02-04T00:00:00.000Z"))).toBe(false);
+  });
+});
+
+describe("births and mutations are counted apart (Requirements 7.10, 7.12)", () => {
+  const args = (usage: InMemoryUsageStore, kind: "birth" | "mutation", profileId = OWN) => ({
+    kind,
+    profileId,
+    ip: "1.1.1.1",
+    env: ENV,
+    usage,
+    now: NOW,
+  });
+
+  it("caps births at 10 without touching mutations", () => {
+    const usage = new InMemoryUsageStore();
+    for (let i = 0; i < 10; i += 1) usage.recordProfile(OWN, NOW, "birth");
+    expect(checkModelBound(args(usage, "birth"))).toMatchObject({ kind: "deny", error: { code: "daily_cap_reached" } });
+    expect(checkModelBound(args(usage, "mutation")).kind).toBe("allow");
+  });
+
+  it("caps mutations at 20 without touching births", () => {
+    const usage = new InMemoryUsageStore();
+    for (let i = 0; i < 19; i += 1) usage.recordProfile(OWN, NOW, "mutation");
+    expect(checkModelBound(args(usage, "mutation")).kind).toBe("allow");
+    usage.recordProfile(OWN, NOW, "mutation");
+    expect(checkModelBound(args(usage, "mutation"))).toMatchObject({ kind: "deny", status: 429, error: { code: "daily_cap_reached" } });
+    expect(checkModelBound(args(usage, "birth")).kind).toBe("allow");
+  });
+
+  it("keeps the per-kind counts beside a shared total", () => {
+    const usage = new InMemoryUsageStore();
+    usage.recordModelBound(OWN, "1.1.1.1", NOW, "birth");
+    usage.recordModelBound(OWN, "1.1.1.1", NOW, "mutation");
+    usage.recordModelBound(OWN, "1.1.1.1", NOW, "mutation");
+    expect(usage.countProfileToday(OWN, NOW, "birth")).toBe(1);
+    expect(usage.countProfileToday(OWN, NOW, "mutation")).toBe(2);
+    expect(usage.countProfileToday(OWN, NOW)).toBe(3);
+  });
+
+  it("shares the total for the demo ceiling across births and mutations", () => {
+    const usage = new InMemoryUsageStore();
+    for (let i = 0; i < 75; i += 1) usage.recordProfile(DEMO_PROFILE_ID, NOW, "birth");
+    for (let i = 0; i < 75; i += 1) usage.recordProfile(DEMO_PROFILE_ID, NOW, "mutation");
+    for (const kind of ["birth", "mutation"] as const) {
+      expect(checkModelBound(args(usage, kind, DEMO_PROFILE_ID))).toMatchObject({
+        kind: "deny",
+        status: 503,
+        error: { code: "cache_only" },
+      });
+    }
   });
 });

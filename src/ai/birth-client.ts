@@ -1,3 +1,4 @@
+import { INTERNAL_COLLECTIONS } from "../core/genome";
 import type { Clock } from "../core/time/clock";
 import type { CollectionSchema } from "../core/store";
 import { BirthAnswerSchema, TypedErrorSchema, type BirthAnswer, type TypedError } from "../pages/api/_birth/birth-answer";
@@ -6,7 +7,6 @@ import { stamp } from "../pages/api/_birth/stamping";
 import type { BundledCache } from "./bundled-cache";
 
 export const BIRTH_TIMEOUT_MS = 50_000;
-const INTERNAL_COLLECTIONS: readonly string[] = ["apps", "unborn"];
 
 export type FailedCall = { kind: "failed" };
 

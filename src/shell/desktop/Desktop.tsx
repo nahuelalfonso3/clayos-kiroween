@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { DEMO_PROFILE_ID, createInMemoryStore, createIndexedDbStore } from "../../core/store";
 import type { CollectionSchema, DataStore, SystemSourceFeed } from "../../core/store";
-import { parseAppGenome } from "../../core/genome";
+import { INTERNAL_COLLECTIONS, parseAppGenome } from "../../core/genome";
+import { FITNESS_CONFIG } from "../../core/evolution/fitness-config";
+import { createEvolutionState } from "../../core/evolution/engine";
+import { fromRecords } from "../../core/evolution/records";
+import { incumbentOf, runningTrial, turnOf } from "../../core/evolution/trials";
+import type { EngineContext, EvolutionState } from "../../core/evolution/types";
+import { createMutationClient } from "../../ai/mutation-client";
 import { createBirthClient } from "../../ai/birth-client";
 import { BUNDLED_CACHE, BUNDLED_NEWS } from "../../ai/bundled-cache";
 import { fetchNews } from "../../ai/news-client";
@@ -24,14 +30,31 @@ import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
 import type { KitEvent } from "../../kit/types";
 import { Dock, type DockApp, type PlaceholderFeature } from "../dock/Dock";
+import { EarlyResultCard } from "../evolution/EarlyResultCard";
+import { LiveTrialBanner } from "../evolution/LiveTrialBanner";
+import { MitosisOverlay } from "../evolution/MitosisOverlay";
+import { MutateNowButton, type MutateNowAvailability } from "../evolution/MutateNowButton";
+import { TrialMeter } from "../evolution/TrialMeter";
+import {
+  createEvolutionEffects,
+  type EarlyResultView,
+  type EvolutionEffectsHandler,
+  type EvolutionEffectsHost,
+} from "../evolution/evolution-effects";
+import { createFitnessRecorder, type FitnessRecorder } from "../evolution/fitness-recorder";
+import { createDesktopMutationSource } from "../evolution/mutation-source";
+import { animateExtinction, animateMitosis, currentMotionDurationMs } from "../motion/motion";
 import * as list from "../notifications/notifications";
 import { NotificationCenter } from "../notifications/NotificationCenter";
 import { RequestBar, type RequestBarHandle, type RequestEvent } from "../request-bar/RequestBar";
 import { createIdbKeyvalBackend } from "../store/idb-keyval-backend";
 import { DEFAULT_VISUAL_GENOME } from "../../core/visual";
 import { applyTheme } from "../theme/theme-applier";
-import { GenomeRenderer } from "../renderer/GenomeRenderer";
+import { GenomeRenderer, type SinkEvent } from "../renderer/GenomeRenderer";
 import { TopBar } from "../topbar/TopBar";
+import { formatTimeRecovered, weekStart } from "../topbar/time-recovered";
+import { timeRecovered } from "../../core/evolution/time-recovered";
+import { EvolutionLab } from "../evolution-lab/EvolutionLab";
 import { appTitle } from "./app-identity";
 import { generationLabel } from "./generation-label";
 import { WindowFrame } from "./WindowFrame";
@@ -82,6 +105,21 @@ const UNBORN_SCHEMA: CollectionSchema = {
   fields: ["request", "needs", "closest", "savedAt"],
   systemSource: false,
 };
+const SPECIMENS_SCHEMA: CollectionSchema = {
+  name: "specimens",
+  fields: ["kind", "species", "genome", "status", "number", "version", "nickname", "enteredAt", "incumbentSince", "askFrom", "askAfter", "trial", "cause", "diedAt", "pilotMode", "nextSpecimenNumber"],
+  systemSource: false,
+};
+const TASKS_SCHEMA: CollectionSchema = {
+  name: "tasks",
+  fields: ["genomeId", "species", "startedAt", "durationMs", "steps", "outcome", "undos", "reopened", "searched", "trialId"],
+  systemSource: false,
+};
+const SELECTIONS_SCHEMA: CollectionSchema = {
+  name: "selections",
+  fields: ["species", "mode", "at", "incumbentId", "candidateId", "survivorId", "fossilId", "incumbentSummary", "candidateSummary", "fitnessMode", "reason", "sentence"],
+  systemSource: false,
+};
 const timerScheduler: Scheduler = {
   every(fn, ms) {
     const handle = globalThis.setInterval(fn, ms);
@@ -90,7 +128,7 @@ const timerScheduler: Scheduler = {
 };
 
 function defineShellCollections(store: DataStore): void {
-  for (const schema of [EXPENSES_COLLECTION, APPS_SCHEMA, UNBORN_SCHEMA]) {
+  for (const schema of [EXPENSES_COLLECTION, APPS_SCHEMA, UNBORN_SCHEMA, SPECIMENS_SCHEMA, TASKS_SCHEMA, SELECTIONS_SCHEMA]) {
     store.defineCollection(DEMO_PROFILE_ID, { ...schema, fields: [...schema.fields] });
   }
 }
@@ -126,6 +164,39 @@ export function Desktop({
   const [startedAt] = useState<Date>(() => clock.now());
   const random = useMemo<Random>(() => randomProp ?? createRandom(drawSeed()), [randomProp]);
   const requestBar = useRef<RequestBarHandle>(null);
+  const [evo, setEvo] = useState<EvolutionState>(() => createEvolutionState());
+  const [recorder, setRecorder] = useState<FitnessRecorder | null>(null);
+  const recorderRef = useRef<FitnessRecorder | null>(null);
+  const evoRef = useRef(evo);
+  evoRef.current = evo;
+  const [banner, setBanner] = useState<string | null>(null);
+  const [earlyResult, setEarlyResult] = useState<EarlyResultView | null>(null);
+  const [mitosis, setMitosis] = useState<{
+    rect: { left: number; top: number; width: number; height: number };
+    resolve: () => void;
+  } | null>(null);
+  const overlayRef = useRef<SVGSVGElement>(null);
+  const effectsRef = useRef<EvolutionEffectsHandler | null>(null);
+  const windowStateRef = useRef(state);
+  windowStateRef.current = state;
+  const openedSpecies = useRef<Map<string, string>>(new Map());
+  const [labSpecies, setLabSpecies] = useState("");
+  const [labScroll, setLabScroll] = useState<{ nonce: number } | null>(null);
+  const [workWidth, setWorkWidth] = useState(Number.POSITIVE_INFINITY);
+
+  useEffect(() => {
+    const el = workAreaRef.current;
+    if (!el) return;
+    const measure = (w: number): void => setWorkWidth(w > 0 ? w : Number.POSITIVE_INFINITY);
+    measure(el.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) measure(entry.contentRect.width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [workAreaRef]);
 
   useEffect(() => {
     applyTheme(document.documentElement, DEFAULT_VISUAL_GENOME);
@@ -179,6 +250,167 @@ export function Desktop({
     };
   }, []);
 
+  /** The latest engine state: the recorder's when it exists, else what was rendered. */
+  const currentEvo = useCallback((): EvolutionState => recorderRef.current?.getState() ?? evoRef.current, []);
+
+  /** Adds a First draft Specimen for every Installed_App that has none and passes the schema. */
+  const addMissingNewborns = useCallback(
+    (rec: FitnessRecorder): void => {
+      for (const app of installedRef.current) {
+        if (rec.getState().specimens.some((s) => s.id === app.id)) continue;
+        const parsed = parseAppGenome(app.genome);
+        if (!parsed.ok) continue;
+        rec.dispatch({
+          kind: "addNewborn",
+          genome: parsed.value,
+          nickname: t("evolution.first-nickname"),
+          at: clock.now(),
+        });
+      }
+    },
+    [clock],
+  );
+
+  useEffect(() => {
+    if (!boot) return;
+    let cancelled = false;
+    let stopTick: () => void = noop;
+    let unsubscribe: () => void = noop;
+    void (async () => {
+      const read = async (name: string): Promise<readonly unknown[]> => {
+        try {
+          return await boot.store.read(DEMO_PROFILE_ID, name);
+        } catch {
+          return [];
+        }
+      };
+      const [specimens, tasks, selections] = await Promise.all([read("specimens"), read("tasks"), read("selections")]);
+      if (cancelled) return;
+      const schema = (): CollectionSchema[] =>
+        boot.store.listCollections(DEMO_PROFILE_ID).filter((c) => !INTERNAL_COLLECTIONS.includes(c.name));
+      const ctx: EngineContext = {
+        clock,
+        random,
+        config: FITNESS_CONFIG,
+        runMode: "interactive",
+        fitnessMode: "focused",
+        get schema() {
+          return schema();
+        },
+        t,
+      };
+      const source = createDesktopMutationSource(
+        createMutationClient({ fetch: (...args) => globalThis.fetch(...args), clock, bundled: BUNDLED_CACHE }),
+        { profileId: DEMO_PROFILE_ID, schema: schema() },
+      );
+      const rec = createFitnessRecorder({
+        store: boot.store,
+        profileId: DEMO_PROFILE_ID,
+        ctx,
+        source,
+        initial: fromRecords({ specimens, tasks, selections }),
+        onEffects: (effects, step) => {
+          void effectsRef.current?.(effects, step)?.catch(() => {});
+        },
+      });
+      unsubscribe = rec.subscribe(setEvo);
+      recorderRef.current = rec;
+      setEvo(rec.getState());
+      addMissingNewborns(rec);
+      rec.dispatch({ kind: "tick", at: clock.now() });
+      let lastMinute = Math.floor(clock.now().getTime() / 60_000);
+      stopTick = timerScheduler.every(() => {
+        const minute = Math.floor(clock.now().getTime() / 60_000);
+        if (minute === lastMinute) return;
+        lastMinute = minute;
+        rec.dispatch({ kind: "tick", at: clock.now() });
+      }, 1000);
+      setRecorder(rec);
+    })();
+    return () => {
+      cancelled = true;
+      stopTick();
+      unsubscribe();
+      recorderRef.current = null;
+      setRecorder(null);
+    };
+  }, [boot, clock, random, addMissingNewborns]);
+
+  // Apps that arrive after boot (saved apps, births) get their First draft Specimen.
+  useEffect(() => {
+    if (recorder) addMissingNewborns(recorder);
+  }, [recorder, installedApps, addMissingNewborns]);
+
+  // App_Window_Events: a window of a known species opened or closed.
+  useEffect(() => {
+    if (!recorder) return;
+    const current = new Map<string, string>();
+    for (const win of state.windows) {
+      if (win.kind !== "app") continue;
+      const species =
+        recorder.getState().specimens.find((s) => s.id === win.id)?.species ??
+        installedApps.find((a) => a.id === win.id)?.species;
+      if (species) current.set(win.id, species);
+    }
+    const previous = openedSpecies.current;
+    openedSpecies.current = current;
+    for (const [id, species] of current) {
+      if (!previous.has(id)) recorder.recordWindow({ action: "opened", genomeId: id, species, at: clock.now() });
+    }
+    for (const [id, species] of previous) {
+      if (!current.has(id)) recorder.recordWindow({ action: "closed", genomeId: id, species, at: clock.now() });
+    }
+  }, [state.windows, recorder, installedApps, clock]);
+
+  // Mitosis: the overlay is on screen once `mitosis` is set; play it, then release the effect.
+  useEffect(() => {
+    if (!mitosis) return;
+    const overlay = overlayRef.current;
+    const finish = (): void => {
+      mitosis.resolve();
+      setMitosis(null);
+    };
+    if (!overlay) {
+      finish();
+      return;
+    }
+    void animateMitosis(overlay, { durationMs: currentMotionDurationMs() }).then(finish, finish);
+  }, [mitosis]);
+
+  const evolutionHost = useMemo<EvolutionEffectsHost>(
+    () => ({
+      t,
+      now: () => clock.now(),
+      dispatchWindow: dispatch,
+      dispatchEvolution: (input) => recorderRef.current?.dispatch(input),
+      notify: (n) => setNotifications((c) => list.add(c, n)),
+      playMitosis: (incumbentId) =>
+        new Promise<void>((resolve) => {
+          const win = windowStateRef.current.windows.find((w) => w.id === incumbentId);
+          if (!win) {
+            resolve();
+            return;
+          }
+          setMitosis({ rect: { left: win.x, top: win.y, width: win.width, height: win.height }, resolve });
+        }),
+      playExtinction: (windowId) => {
+        const escaped = windowId.replaceAll("\\", "\\\\").replaceAll('"', '\\"');
+        const el = workAreaRef.current?.querySelector<HTMLElement>(`[data-window-id="${escaped}"]`) ?? null;
+        if (!el) return Promise.resolve();
+        const target = globalThis.document?.querySelector<HTMLElement>("[data-fossil-record-tile]") ?? null;
+        return animateExtinction(el, target);
+      },
+      showBanner: (hypothesis) => {
+        setBanner(hypothesis);
+        if (hypothesis !== null) setEarlyResult(null);
+      },
+      showEarlyResult: setEarlyResult,
+    }),
+    [clock, dispatch, workAreaRef],
+  );
+  const effectsHandler = useMemo(() => createEvolutionEffects(evolutionHost), [evolutionHost]);
+  effectsRef.current = effectsHandler;
+
   useEffect(() => {
     if (!boot) return;
     return startNewsFeeder({
@@ -215,9 +447,19 @@ export function Desktop({
           else next.delete(windowId);
           return next;
         }),
-      addApp: (app) =>
-        setInstalledApps((current) => (current.some((c) => c.id === app.id) ? current : [...current, app])),
-      removeApp: (id) => setInstalledApps((current) => current.filter((a) => a.id !== id)),
+      addApp: (app) => {
+        setInstalledApps((current) => (current.some((c) => c.id === app.id) ? current : [...current, app]));
+        recorderRef.current?.dispatch({
+          kind: "addNewborn",
+          genome: app.genome,
+          nickname: t("evolution.first-nickname"),
+          at: clock.now(),
+        });
+      },
+      removeApp: (id) => {
+        setInstalledApps((current) => current.filter((a) => a.id !== id));
+        recorderRef.current?.dispatch({ kind: "removeNewborn", genomeId: id });
+      },
       notify,
     });
   }, [store, clock, dispatch]);
@@ -232,12 +474,97 @@ export function Desktop({
     [dispatch],
   );
   const openPlaceholder = useCallback(
-    (feature: PlaceholderFeature) => dispatch({ type: "open", id: feature, kind: "placeholder" }),
+    (feature: PlaceholderFeature) => {
+      // Both tiles open the one lab window; the Fossil_Record_Tile scrolls to the fossils.
+      const apps = installedRef.current;
+      const focused = windowStateRef.current.focusedId;
+      const focusedSpecies =
+        evoRef.current.specimens.find((s) => s.id === focused)?.species ??
+        apps.find((a) => a.id === focused)?.species;
+      setLabSpecies(focusedSpecies ?? apps[0]?.species ?? "");
+      setLabScroll(feature === "fossil-record" ? { nonce: Date.now() } : null);
+      dispatch({ type: "open", id: "evolution-lab", kind: "placeholder" });
+    },
     [dispatch],
   );
-  const openAppIds = useMemo(
-    () => new Set(state.windows.filter((w) => w.kind === "app").map((w) => w.id)),
-    [state.windows],
+  const labDispatch = useCallback(
+    (input: Parameters<FitnessRecorder["dispatch"]>[0]): void => {
+      recorderRef.current?.dispatch(input);
+    },
+    [],
+  );
+  const onLock = useCallback(
+    (genomeId: string, path: string): void => {
+      // The recorder persists the changed Incumbent through its diff.
+      labDispatch({ kind: "lockGene", genomeId, path });
+      setNotifications((c) =>
+        list.add(c, {
+          id: `lock-${genomeId}-${path}`,
+          title: t("evolution.lock.title"),
+          reason: t("evolution.lock.reason", { path }),
+          undo: () => labDispatch({ kind: "unlockGene", genomeId, path }),
+        }),
+      );
+    },
+    [labDispatch],
+  );
+  const installedOrder = useMemo(() => [...new Set(installedApps.map((a) => a.species))], [installedApps]);
+  const weekRecovered = formatTimeRecovered(
+    timeRecovered(evo, { since: weekStart(clock.now()) }),
+    workWidth < 640,
+    t,
+  );
+  /** A tile opens the Turn window of a background Trial, both versions of a Live_Trial, or the Incumbent. */
+  const openTile = useCallback(
+    (id: string) => {
+      const current = currentEvo();
+      const specimen = current.specimens.find((s) => s.id === id);
+      const trial = specimen ? runningTrial(current, specimen.species) : undefined;
+      if (trial?.mode === "live") {
+        openApp(trial.incumbentId);
+        openApp(trial.candidateId);
+        dispatch({ type: "sideBySide", a: trial.incumbentId, b: trial.candidateId });
+        return;
+      }
+      if (trial && specimen) {
+        openApp(turnOf(current, specimen.species) ?? id);
+        return;
+      }
+      openApp(id);
+    },
+    [currentEvo, openApp, dispatch],
+  );
+  const dockApps = useMemo<DockApp[]>(() => {
+    const seen = new Set<string>();
+    const tiles: DockApp[] = [];
+    for (const app of installedApps) {
+      if (seen.has(app.species)) continue;
+      seen.add(app.species);
+      if (!evo.specimens.some((s) => s.species === app.species)) {
+        tiles.push({ id: app.id, species: app.species });
+        continue;
+      }
+      const incumbent = incumbentOf(evo, app.species);
+      if (incumbent) tiles.push({ id: incumbent.id, species: incumbent.species });
+    }
+    return tiles;
+  }, [installedApps, evo]);
+  const openAppIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const w of state.windows) {
+      if (w.kind !== "app") continue;
+      ids.add(w.id);
+      const trial = evo.specimens.find((s) => s.id === w.id)?.trial;
+      if (trial) ids.add(trial.incumbentId);
+    }
+    return ids;
+  }, [state.windows, evo.specimens]);
+  const recordingSink = useCallback(
+    (event: SinkEvent): void => {
+      recorderRef.current?.recordSink(event);
+      sink(event);
+    },
+    [sink],
   );
   const now = clock.now();
 
@@ -249,12 +576,36 @@ export function Desktop({
       data-seeded={random ? "true" : "false"}
       className="flex h-dvh flex-col overflow-hidden bg-ground font-ui text-ink"
     >
-      <TopBar clock={clock} t={t} startedAt={startedAt} />
+      <TopBar clock={clock} t={t} startedAt={startedAt} timeRecovered={weekRecovered} />
       <WorkArea areaRef={workAreaRef} t={t}>
         {state.windows.map((win) => {
-          const app = installedApps.find((a) => a.id === win.id);
+          const installed = installedApps.find((a) => a.id === win.id);
+          const specimen = evo.specimens.find((s) => s.id === win.id);
+          const specimenGenome = specimen?.genome;
+          const app: InstalledApp | undefined =
+            installed || specimen
+              ? {
+                  id: win.id,
+                  species: installed?.species ?? specimen?.species ?? win.id,
+                  gen: installed?.gen ?? specimenGenome?.gen,
+                  born: installed?.born ?? (specimenGenome ? new Date(specimenGenome.born) : undefined),
+                  genome: specimenGenome ?? installed?.genome,
+                  survivalReason: installed?.survivalReason,
+                }
+              : undefined;
           const view = views.get(win.id);
           const isApp = win.kind === "app";
+          const trial = specimen ? runningTrial(evo, specimen.species) : undefined;
+          const liveTrial = trial?.mode === "live" && specimen ? trial : undefined;
+          const isTurn = liveTrial ? turnOf(evo, specimen!.species) === win.id : true;
+          const availability: MutateNowAvailability = evo.pendingAsk[specimen?.species ?? ""]
+            ? "pending"
+            : trial
+              ? "trial"
+              : "ready";
+          const latestSurvived = specimen
+            ? [...evo.selections].reverse().find((s) => s.survivorId === win.id)
+            : undefined;
           const bornInput = view?.state.phase === "born" ? revealedGenome(view.state.genome, view.state.revealed) : undefined;
           const genomeInput = view ? bornInput : app?.genome;
           const title = view
@@ -274,7 +625,25 @@ export function Desktop({
               window={win}
               title={title}
               generationLabel={label}
-              survivalReason={isApp && !view ? app?.survivalReason : undefined}
+              survivalReason={isApp && !view ? (latestSurvived?.sentence ?? app?.survivalReason) : undefined}
+              titleActions={
+                specimen && !view && recorder && (specimen.status === "alive" || specimen.status === "on trial") ? (
+                  <MutateNowButton
+                    t={t}
+                    availability={availability}
+                    onPress={() => recorder.dispatch({ kind: "requestMutation", species: specimen.species, mode: "live" })}
+                  />
+                ) : undefined
+              }
+              trialLine={
+                liveTrial ? (
+                  <>
+                    <TrialMeter t={t} state={evo} trial={liveTrial} genomeId={win.id} />
+                    {isTurn ? null : <p className="font-ui text-[13px] text-muted">{t("evolution.live.next-turn")}</p>}
+                  </>
+                ) : undefined
+              }
+              inertContent={!isTurn}
               focused={state.focusedId === win.id}
               t={t}
               onFocus={() => dispatch({ type: "focus", id: win.id })}
@@ -282,7 +651,24 @@ export function Desktop({
               onMoveStart={(event) => startMove(win.id, event)}
               onResizeStart={(event) => startResize(win.id, event)}
             >
-              {!isApp ? (
+              {!isApp && win.id === "evolution-lab" && store ? (
+                <EvolutionLab
+                  key={labScroll?.nonce ?? 0}
+                  t={t}
+                  state={evo}
+                  species={labSpecies}
+                  installedOrder={installedOrder}
+                  now={() => clock.now()}
+                  store={store}
+                  profileId={DEMO_PROFILE_ID}
+                  {...(labScroll ? { scrollTo: "fossils" as const } : {})}
+                  onRevive={(genomeId) => labDispatch({ kind: "revive", genomeId, at: clock.now() })}
+                  onRevert={(species) => labDispatch({ kind: "revert", species, at: clock.now() })}
+                  onLock={onLock}
+                  onStop={(species) => labDispatch({ kind: "stopTrial", species, at: clock.now() })}
+                  onRequest={handleRequest}
+                />
+              ) : !isApp ? (
                 <p className="p-6 text-[15px] text-muted">{t("placeholder.body")}</p>
               ) : view && genomeInput === undefined ? (
                 <BirthPanel view={view} t={t} />
@@ -293,12 +679,42 @@ export function Desktop({
                   profileId={DEMO_PROFILE_ID}
                   clock={clock}
                   random={random}
-                  sink={sink}
+                  sink={recordingSink}
                 />
               ) : null}
             </WindowFrame>
           );
         })}
+        {mitosis ? (
+          <div
+            className="pointer-events-none absolute"
+            style={{ ...mitosis.rect, zIndex: 100_000 }}
+          >
+            <MitosisOverlay ref={overlayRef} />
+          </div>
+        ) : null}
+        {banner !== null || earlyResult !== null ? (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-col items-center gap-3 px-3"
+            style={{ zIndex: 100_000 }}
+          >
+            {banner !== null ? (
+              <div className="pointer-events-auto w-full max-w-md">
+                <LiveTrialBanner t={t} hypothesis={banner} />
+              </div>
+            ) : null}
+            {earlyResult !== null ? (
+              <div className="pointer-events-auto w-full max-w-md">
+                <EarlyResultCard
+                  t={t}
+                  selection={earlyResult.selection}
+                  versions={earlyResult.versions}
+                  onUndo={earlyResult.onUndo}
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         <NotificationCenter
           notifications={notifications}
           onDismiss={(id) => setNotifications((current) => list.dismiss(current, id))}
@@ -309,10 +725,10 @@ export function Desktop({
         <RequestBar ref={requestBar} clock={clock} onRequest={handleRequest} />
       </div>
       <Dock
-        apps={installedApps}
+        apps={dockApps}
         openAppIds={openAppIds}
         t={t}
-        onOpenApp={openApp}
+        onOpenApp={openTile}
         onNewApp={() => requestBar.current?.focus()}
         onOpenPlaceholder={openPlaceholder}
       />

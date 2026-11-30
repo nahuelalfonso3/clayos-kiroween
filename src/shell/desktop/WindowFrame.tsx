@@ -13,6 +13,12 @@ export interface WindowFrameProps {
   survivalReason?: string;
   focused: boolean;
   t: Translator;
+  /** Controls drawn in the Title_Bar before the close button. */
+  titleActions?: ReactNode;
+  /** A line under the Title_Bar, such as the Trial meter. */
+  trialLine?: ReactNode;
+  /** Makes the content unreachable, as for the window that is not the Turn window. */
+  inertContent?: boolean;
   onFocus: () => void;
   onClose: () => void;
   onMoveStart: (event: ReactPointerEvent<HTMLElement>) => void;
@@ -31,6 +37,9 @@ export function WindowFrame({
   survivalReason,
   focused,
   t,
+  titleActions,
+  trialLine,
+  inertContent,
   onFocus,
   onClose,
   onMoveStart,
@@ -69,10 +78,17 @@ export function WindowFrame({
         title={title}
         generationLabel={generationLabel}
         t={t}
+        actions={titleActions}
         onClose={close}
         onDragStart={onMoveStart}
       />
-      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-5">{children}</div>
+      {trialLine ? <div className="shrink-0 border-b border-border px-4 py-2">{trialLine}</div> : null}
+      <div
+        inert={inertContent ? true : undefined}
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-5"
+      >
+        {children}
+      </div>
       {survivalReason ? (
         <p className="shrink-0 border-t border-border px-4 py-2.5 text-[13px] text-muted">
           {survivalReason}

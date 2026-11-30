@@ -84,6 +84,83 @@ export function animateBlockIn(el: HTMLElement, durationMs: number, delayMs: num
   );
 }
 
+/** Overlay geometry, in the overlay's own viewBox units (see MitosisOverlay). */
+export const MITOSIS_VIEWBOX = { width: 200, height: 100 } as const;
+export const MITOSIS_CELL_WIDTH = 96;
+export const MITOSIS_CELL_RADIUS = 18;
+const MITOSIS_WAIST_WIDTH = 60;
+
+/**
+ * Mitosis (Requirements 12.5, 12.6): the two rounded rects of the overlay start fully
+ * overlapped and are tweened apart with core GSAP `attr` tweening while the waist narrows.
+ * Under Reduced_Motion the overlay only fades in. Resolves when the motion is done.
+ */
+export function animateMitosis(overlay: SVGSVGElement, opts: { durationMs: number }): Promise<void> {
+  const duration = opts.durationMs / 1000;
+  const incumbent = overlay.querySelector<SVGRectElement>('[data-cell="incumbent"]');
+  const candidate = overlay.querySelector<SVGRectElement>('[data-cell="candidate"]');
+  const waist = overlay.querySelector<SVGRectElement>("[data-waist]");
+  const full = MITOSIS_VIEWBOX.width;
+  const gap = full - 2 * MITOSIS_CELL_WIDTH;
+  return new Promise<void>((resolve) => {
+    const done = { onComplete: () => resolve(), onInterrupt: () => resolve() };
+    if (isReducedMotion() || incumbent === null || candidate === null) {
+      gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration, ease: MOTION_EASE, ...done });
+      return;
+    }
+    const tl = gsap.timeline({ defaults: { duration, ease: MOTION_EASE }, ...done });
+    tl.fromTo(
+      incumbent,
+      { attr: { x: 0, width: full, rx: MITOSIS_CELL_RADIUS } },
+      { attr: { x: 0, width: MITOSIS_CELL_WIDTH, rx: MITOSIS_CELL_RADIUS } },
+      0,
+    );
+    tl.fromTo(
+      candidate,
+      { attr: { x: 0, width: full, rx: MITOSIS_CELL_RADIUS } },
+      { attr: { x: MITOSIS_CELL_WIDTH + gap, width: MITOSIS_CELL_WIDTH, rx: MITOSIS_CELL_RADIUS } },
+      0,
+    );
+    if (waist !== null) {
+      tl.fromTo(
+        waist,
+        { attr: { x: (full - MITOSIS_WAIST_WIDTH) / 2, width: MITOSIS_WAIST_WIDTH } },
+        { attr: { x: full / 2, width: 0 } },
+        0,
+      );
+    }
+  });
+}
+
+/**
+ * Extinction (Requirements 13.5, 14.4): desaturate to the fossil color, then sink toward
+ * the Fossil_Record_Tile. Under Reduced_Motion the window only fades out. Resolves when done.
+ */
+export function animateExtinction(win: HTMLElement, dockTarget: HTMLElement | null): Promise<void> {
+  const duration = currentMotionDurationMs() / 1000;
+  return new Promise<void>((resolve) => {
+    const done = { onComplete: () => resolve(), onInterrupt: () => resolve() };
+    if (isReducedMotion()) {
+      gsap.to(win, { opacity: 0, duration, ease: MOTION_EASE, ...done });
+      return;
+    }
+    let dx = 0;
+    let dy = 0;
+    if (dockTarget !== null) {
+      const from = win.getBoundingClientRect();
+      const to = dockTarget.getBoundingClientRect();
+      dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    }
+    const fossil = globalThis.document
+      ? getComputedStyle(globalThis.document.documentElement).getPropertyValue("--clay-color-fossil").trim()
+      : "";
+    const tl = gsap.timeline({ defaults: { ease: MOTION_EASE }, ...done });
+    tl.to(win, { filter: "grayscale(1)", ...(fossil ? { backgroundColor: fossil } : {}), duration: duration * 0.4 });
+    tl.to(win, { x: dx, y: dy, scale: 0.1, opacity: 0, duration: duration * 0.6 });
+  });
+}
+
 function reducedFrom(): gsap.TweenVars {
   return isReducedMotion() ? { opacity: 0 } : { scale: WINDOW_SCALE_FROM, opacity: 0 };
 }

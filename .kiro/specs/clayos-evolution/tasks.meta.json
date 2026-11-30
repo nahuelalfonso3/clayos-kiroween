@@ -1,0 +1,1102 @@
+{
+  "pbtResults": {
+    "3.2 Write property test for valid-or-discarded mutation results": {
+      "status": "passed",
+      "lastRunTimestamp": 1796066829167
+    },
+    "3.3 Write property test for locked paths": {
+      "status": "passed",
+      "lastRunTimestamp": 1796066845090
+    },
+    "4.4 Write property test for the lower score surviving": {
+      "status": "passed",
+      "lastRunTimestamp": 1796067179320
+    },
+    "4.5 Write property test for regret beating speed": {
+      "status": "passed",
+      "lastRunTimestamp": 1796067437234
+    },
+    "6.4 Write property test for the lineage": {
+      "status": "passed",
+      "lastRunTimestamp": 1796067586802
+    },
+    "6.5 Write property test for extinction never deleting": {
+      "status": "passed",
+      "lastRunTimestamp": 1796067593223
+    },
+    "6.6 Write property test for time recovered": {
+      "status": "passed",
+      "lastRunTimestamp": 1796067674897
+    }
+  },
+  "executionHistory": {
+    "1. Run the mutation-critic review and record it in `critic-review.md`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643113
+      },
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063649896
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066395626
+      }
+    ],
+    "2.1 Move `isBindableGenome` to the core and grow the Internal_Collections": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643162
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066410794
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066464137
+      }
+    ],
+    "2.2 Implement `src/core/evolution/fitness-config.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643210
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066411402
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066464644
+      }
+    ],
+    "2.3 Implement the engine types, the text rules, the proposal schema, the content key and the paths": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643242
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066484507
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066590219
+      }
+    ],
+    "2.4 Write example tests for the foundations": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643277
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066603329
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066750511
+      }
+    ],
+    "3.1 Implement `src/core/evolution/mutation-apply.ts` and the proposal generators": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643310
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066603379
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066750590
+      }
+    ],
+    "3.2 Write property test for valid-or-discarded mutation results": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643397
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066791916
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066946601
+      }
+    ],
+    "3.3 Write property test for locked paths": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643430
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066791978
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066946643
+      }
+    ],
+    "3.4 Write example tests for the operators": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643465
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066793077
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066947070
+      }
+    ],
+    "4.1 Implement `src/core/evolution/tasks.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643508
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066603881
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066750844
+      }
+    ],
+    "4.2 Implement `src/core/evolution/fitness.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643535
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066604409
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066754063
+      }
+    ],
+    "4.3 Implement `src/core/evolution/selection.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643635
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066793272
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066948739
+      }
+    ],
+    "4.4 Write property test for the lower score surviving": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643677
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067139284
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067238318
+      }
+    ],
+    "4.5 Write property test for regret beating speed": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643712
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067372241
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067523848
+      }
+    ],
+    "4.6 Write example tests for tasks, fitness and selection": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643745
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067139760
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067238360
+      }
+    ],
+    "5.1 Implement `src/core/evolution/trials.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643771
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066794166
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066948980
+      }
+    ],
+    "5.2 Implement `src/core/evolution/extinction.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643803
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066998243
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067110023
+      }
+    ],
+    "5.3 Implement `src/core/evolution/lineage.ts` and `latin-name.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643888
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066998519
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067111316
+      }
+    ],
+    "5.4 Implement `src/core/evolution/time-recovered.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643918
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066999270
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067111910
+      }
+    ],
+    "5.5 Write example tests for trials, extinction, lineage, names and time recovered": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643951
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067140810
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067356947
+      }
+    ],
+    "6.1 Implement `src/core/evolution/engine.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063643984
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067141416
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067238406
+      }
+    ],
+    "6.2 Implement `src/core/evolution/loop.ts` and the fake source": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644017
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067372323
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067526023
+      }
+    ],
+    "6.3 Implement `src/core/evolution/records.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644071
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067372542
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067526317
+      }
+    ],
+    "6.4 Write property test for the lineage": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644139
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067554066
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067684894
+      }
+    ],
+    "6.5 Write property test for extinction never deleting": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644177
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067554580
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067684988
+      }
+    ],
+    "6.6 Write property test for time recovered": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644203
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067555790
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067688368
+      }
+    ],
+    "6.7 Write example tests for the engine, the loop and the records": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644236
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067556420
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067688837
+      }
+    ],
+    "7. Checkpoint - pure engine": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644317
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067726365
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067854118
+      }
+    ],
+    "8.1 Implement the `_mutate` schemas, the cache lookup and the registry entry": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644353
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067868118
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068030809
+      }
+    ],
+    "8.2 Count births and mutations apart and share the HTTP helpers": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644387
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067868932
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068031613
+      }
+    ],
+    "8.3 Write example tests for the schemas, the registry entry and the guards": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644420
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068055495
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068132980
+      }
+    ],
+    "9.1 Implement `src/pages/api/_mutate/prompt.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644451
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068056329
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068133846
+      }
+    ],
+    "9.2 Implement `src/pages/api/_mutate/mutation-pipeline.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644478
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068157702
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068226935
+      }
+    ],
+    "9.3 Implement `handleMutate` and the `/api/mutate` route, updating the build test in the same step": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644554
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068241032
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068317594
+      }
+    ],
+    "9.4 Write example tests for the pipeline": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644585
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068241881
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068318127
+      }
+    ],
+    "9.5 Write example tests for the endpoint": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644620
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068342793
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068413056
+      }
+    ],
+    "10. Checkpoint - mutation endpoint": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644653
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068426808
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068456876
+      }
+    ],
+    "11.1 Implement the bundled Mutation_Cache and `src/ai/mutation-client.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644686
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068470663
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068552471
+      }
+    ],
+    "11.2 Write example tests for the Mutation_Client": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644720
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068588570
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068698876
+      }
+    ],
+    "12.1 Add the evolution strings to `src/i18n/en.json`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644799
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068471523
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068551861
+      }
+    ],
+    "12.2 Implement the Fitness_Recorder and the Desktop Mutation_Source": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644835
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068589405
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068697604
+      }
+    ],
+    "12.3 Add the Mitosis and extinction motion": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644870
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068472004
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068551073
+      }
+    ],
+    "12.4 Implement the live-trial components": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644905
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068590025
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068698456
+      }
+    ],
+    "12.5 Implement `src/shell/evolution/evolution-effects.ts`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644945
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068734308
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068869375
+      }
+    ],
+    "12.6 Wire the recorder, the Dock and the windows into `Desktop.tsx`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063644980
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068883319
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069113699
+      }
+    ],
+    "12.7 Write example tests for evolution on the desktop": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645072
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069127798
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069407469
+      }
+    ],
+    "13. Checkpoint - live trial on the desktop": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645110
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069422301
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069456744
+      }
+    ],
+    "14.1 Implement the lab view model": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645147
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069473064
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069618267
+      }
+    ],
+    "14.2 Implement the lab components": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645186
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069667194
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070134872
+      }
+    ],
+    "14.3 Implement the Time_Recovered_Counter": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645220
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069473928
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069618745
+      }
+    ],
+    "14.4 Wire the lab and the counter into `Desktop.tsx`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645253
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070155197
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070245368
+      }
+    ],
+    "14.5 Write example tests for the Evolution_Lab": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645329
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070260400
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070360701
+      }
+    ],
+    "14.6 Write example tests for the Time_Recovered_Counter": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645364
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070260820
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070360891
+      }
+    ],
+    "15.1 Extend `scripts/record-cache.ts` with `recordMutations`": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645396
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070391503
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070490876
+      }
+    ],
+    "15.2 Write example tests for the mutation recording": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645430
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070519808
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070741501
+      }
+    ],
+    "15.3 Update the demo-keeper agent": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645513
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070392189
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070491252
+      }
+    ],
+    "16. Final checkpoint - code complete": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645550
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070758224
+      },
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070799565
+      }
+    ],
+    "17. Record the real Mutation_Cache": [
+      {
+        "executionId": "45721b70-45f2-47b4-90d6-824b47d4d4d8",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796063645588
+      },
+      {
+        "executionId": "5085e78d-d7ee-4fa3-aed6-56b9a635c17b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796071275970
+      },
+      {
+        "executionId": "5085e78d-d7ee-4fa3-aed6-56b9a635c17b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796071427242
+      },
+      {
+        "executionId": "5085e78d-d7ee-4fa3-aed6-56b9a635c17b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796071450795
+      }
+    ],
+    "2. Lay the core foundations": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066750548
+      }
+    ],
+    "3. Apply mutations": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796066947117
+      }
+    ],
+    "5. Run trials, extinctions, revivals and the time estimate": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067357054
+      }
+    ],
+    "4. Measure tasks and decide selections": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067523887
+      }
+    ],
+    "6. Compose the engine, the loop and the records": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796067689368
+      }
+    ],
+    "8. Define the mutation schemas and the per-kind guards": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068133017
+      }
+    ],
+    "9. Build the mutation pipeline and the endpoint": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068413095
+      }
+    ],
+    "11. Build the Mutation_Client": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796068698941
+      }
+    ],
+    "12. Wire evolution and the live trial into the desktop": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796069407522
+      }
+    ],
+    "14. Build the Evolution_Lab and the Time_Recovered_Counter": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070360927
+      }
+    ],
+    "15. Extend the cache recording and the demo guard": [
+      {
+        "executionId": "d3f84159-bfdb-40c1-891a-da6f72e9d59b",
+        "chatSessionId": "sess_7f7b0526-6182-4b9b-82fa-e9f71d1842ad",
+        "timestamp": 1796070741547
+      }
+    ]
+  }
+}

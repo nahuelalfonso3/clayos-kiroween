@@ -1,0 +1,15 @@
+{
+  "contentKey": "gck-56d07ce498c040b3",
+  "genomeId": "daily-water-v1",
+  "proposal": {
+    "operator": {
+      "op": "moveBlock",
+      "blockId": "today",
+      "to": 0
+    },
+    "hypothesis": "Showing today's total above the form answers 'how much have I had?' in one glance, with no scrolling past the entry field.",
+    "nickname": "Total first"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T20:42:17.376Z"
+}

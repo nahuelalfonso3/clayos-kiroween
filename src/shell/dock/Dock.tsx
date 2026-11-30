@@ -119,6 +119,7 @@ export function Dock({
           <button
             type="button"
             aria-label={t("dock.fossil-record")}
+            data-fossil-record-tile=""
             onClick={() => onOpenPlaceholder("fossil-record")}
             className={`${TILE} bg-(--clay-color-ink) text-(--clay-color-surface)`}
           >

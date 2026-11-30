@@ -10,7 +10,7 @@
       "species": "7-minute-workout",
       "gen": 1,
       "parents": [],
-      "born": "2026-11-30T17:26:20.726Z",
+      "born": "2026-11-30T20:41:34.242Z",
       "request": "a 7-minute workout",
       "purpose": "Finish a quick full-body workout without watching the clock.",
       "environments": [
@@ -129,5 +129,5 @@
     "origin": "model"
   },
   "recordedWith": "claude-sonnet-5-5",
-  "recordedAt": "2026-11-30T17:26:20.732Z"
+  "recordedAt": "2026-11-30T20:41:34.248Z"
 }

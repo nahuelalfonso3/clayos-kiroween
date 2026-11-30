@@ -1,0 +1,223 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { EvolutionState, Specimen } from "../../core/evolution/types";
+import type { AppGenome } from "../../core/genome/schema";
+import { createInMemoryStore } from "../../core/store";
+import enCatalog from "../../i18n/en.json";
+import { createTranslator } from "../../i18n/translate";
+import { EvolutionLab, type EvolutionLabProps } from "./EvolutionLab";
+
+const t = createTranslator(enCatalog as Record<string, string>);
+const PROFILE = "p1";
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+function genome(species: string, version: number, gen: number, parents: string[]): AppGenome {
+  return {
+    format: 1,
+    id: `${species}-v${version}`,
+    species,
+    gen,
+    parents,
+    born: "2026-11-24T09:12:00.000Z",
+    request: "Track what I spend",
+    purpose: "Log",
+    environments: ["any"],
+    blocks: [{ id: "log", type: "text", props: { template: "hello" } }],
+    locked: [],
+    hypothesis: null,
+  } as AppGenome;
+}
+
+function specimen(
+  species: string,
+  version: number,
+  gen: number,
+  parents: string[],
+  status: Specimen["status"],
+  extra: Partial<Specimen> = {},
+): Specimen {
+  return {
+    id: `${species}-v${version}`,
+    species,
+    genome: genome(species, version, gen, parents),
+    status,
+    number: version,
+    version,
+    nickname: `Nick${version}`,
+    enteredAt: "2026-11-24T09:12:00.000Z",
+    incumbentSince: null,
+    askFrom: null,
+    askAfter: 0,
+    ...(status === "fossil" ? { diedAt: "2026-11-25T10:00:00.000Z" } : {}),
+    ...extra,
+  };
+}
+
+function stateOf(specimens: Specimen[]): EvolutionState {
+  return {
+    specimens,
+    tasks: [],
+    openTasks: {},
+    selections: [],
+    pilotMode: false,
+    nextSpecimenNumber: 10,
+    lastClosed: {},
+    pendingAsk: {},
+  };
+}
+
+const settled = stateOf([
+  specimen("spending", 1, 1, [], "fossil"),
+  specimen("spending", 2, 2, ["spending-v1"], "alive"),
+  specimen("workout", 1, 1, [], "alive"),
+]);
+
+const dividingState = stateOf([
+  specimen("spending", 1, 1, [], "alive"),
+  specimen("spending", 2, 2, ["spending-v1"], "on trial", {
+    trial: {
+      id: "trial-1",
+      mode: "live",
+      incumbentId: "spending-v1",
+      candidateId: "spending-v2",
+      startedAt: "2026-11-26T10:00:00.000Z",
+      hypothesis: "Show the total first.",
+    },
+  }),
+]);
+
+function setup(overrides: Partial<EvolutionLabProps> = {}) {
+  const { store } = createInMemoryStore();
+  const handlers = {
+    onRevive: vi.fn(),
+    onRevert: vi.fn(),
+    onLock: vi.fn(),
+    onStop: vi.fn(),
+    onRequest: vi.fn(),
+  };
+  const props: EvolutionLabProps = {
+    t,
+    state: settled,
+    species: "spending",
+    installedOrder: ["workout", "spending"],
+    now: () => new Date("2026-11-27T00:00:00Z"),
+    store,
+    profileId: PROFILE,
+    ...handlers,
+    ...overrides,
+  };
+  const view = render(<EvolutionLab {...props} />);
+  return { store, ...handlers, ...view };
+}
+
+describe("EvolutionLab", () => {
+  it("shows the plate and counts, and the genome JSON as plain text (16.4, 19.2)", () => {
+    setup();
+    expect(screen.getByText("PLATE II · THE SPENDING FAMILY")).toBeTruthy();
+    expect(screen.getByText("1 alive · 1 fossils · 0 unborn")).toBeTruthy();
+    const json = screen.getByTestId("genome-json");
+    expect(json.tagName).toBe("PRE");
+    expect(JSON.parse(json.textContent ?? "")).toMatchObject({ id: "spending-v2", species: "spending" });
+  });
+
+  it("selects a node from the tree and shows its card", () => {
+    setup();
+    fireEvent.click(screen.getByTestId("tree-node-spending-v1"));
+    const card = screen.getByTestId("specimen-card");
+    expect(within(card).getByText("Spending v1")).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Revive" })).toBeTruthy();
+  });
+
+  it("Lock a gene lists the lockable paths and sends the chosen one (17.8, 17.9)", () => {
+    const { onLock } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Lock a gene" }));
+    const list = screen.getByRole("list", { name: "Genes you can lock" });
+    expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "blocks.log",
+      "blocks.log.props.template",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Lock blocks.log.props.template" }));
+    expect(onLock).toHaveBeenCalledWith("spending-v2", "blocks.log.props.template");
+  });
+
+  it("Revert dispatches for the Incumbent whose parent is a Fossil, and Revive for a Fossil (17.10, 17.11)", () => {
+    const { onRevert, onRevive } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Revert to v1" }));
+    expect(onRevert).toHaveBeenCalledWith("spending");
+    fireEvent.click(screen.getByRole("button", { name: "Revive Spending v1 · Nick1" }));
+    expect(onRevive).toHaveBeenCalledWith("spending-v1");
+  });
+
+  it("the Dividing_Panel shows progress, folds on Let it compete and stops (17.12 to 17.14)", () => {
+    const { onStop } = setup({ state: dividingState });
+    const panel = screen.getByTestId("dividing-panel");
+    expect(within(panel).getByText(/NOW DIVIDING · 0 of 3 tasks/)).toBeTruthy();
+    expect(within(panel).getByText("v1 is dividing into v2")).toBeTruthy();
+    expect(within(panel).getByText("Show the total first.")).toBeTruthy();
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Let it compete" }));
+    expect(within(panel).queryByText("Show the total first.")).toBeNull();
+    expect(onStop).not.toHaveBeenCalled();
+    fireEvent.click(within(panel).getByRole("button", { name: "Let it compete" }));
+    expect(within(panel).getByText("Show the total first.")).toBeTruthy();
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Stop the mutation" }));
+    expect(onStop).toHaveBeenCalledWith("spending");
+  });
+
+  it("shows the Fossil_Record empty line when nothing died (18.1)", () => {
+    setup({ state: stateOf([specimen("spending", 1, 1, [], "alive")]) });
+    expect(screen.getByText("No fossils yet. Everything you grew is still alive.")).toBeTruthy();
+  });
+
+  it("the unborn button sends a suggestion Request_Event (18.3)", async () => {
+    const { store, onRequest } = setup();
+    store.defineCollection(PROFILE, { name: "unborn", fields: ["request", "closest", "needs"], systemSource: false });
+    await act(async () => {
+      await store.put(PROFILE, "unborn", {
+        id: "u1",
+        request: "A messaging app",
+        closest: "A contact list",
+        needs: "a messaging piece",
+      });
+    });
+    const button = await screen.findByRole("button", { name: "Grow the closest one: A contact list" });
+    fireEvent.click(button);
+    expect(onRequest).toHaveBeenCalledTimes(1);
+    expect(onRequest.mock.calls[0]?.[0]).toMatchObject({ text: "A contact list", source: "suggestion" });
+    await waitFor(() => expect(screen.getByText("1 alive · 1 fossils · 1 unborn")).toBeTruthy());
+  });
+
+  it("stacks into one column below 640px and uses two otherwise (16.7)", () => {
+    const widths = { value: 500 };
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => widths.value);
+    const first = setup();
+    expect(screen.getByTestId("evolution-lab").getAttribute("data-layout")).toBe("one-column");
+    first.unmount();
+    widths.value = 900;
+    setup();
+    expect(screen.getByTestId("evolution-lab").getAttribute("data-layout")).toBe("two-column");
+  });
+
+  it("the family picker switches the Family (16.5)", () => {
+    setup();
+    const picker = screen.getByRole("combobox", { name: "Choose a family" }) as HTMLSelectElement;
+    expect(Array.from(picker.options).map((o) => o.value)).toEqual(["workout", "spending"]);
+    fireEvent.change(picker, { target: { value: "workout" } });
+    expect(screen.getByText("PLATE I · THE WORKOUT FAMILY")).toBeTruthy();
+  });
+
+  it("scrolls the Fossil_Record into view when opened with scrollTo fossils (16.3)", () => {
+    const scroll = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { value: scroll, configurable: true });
+    setup({ scrollTo: "fossils" });
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect((scroll.mock.instances[0] as HTMLElement).id).toBe("fossils");
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+});

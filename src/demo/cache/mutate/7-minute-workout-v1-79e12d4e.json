@@ -1,0 +1,22 @@
+{
+  "contentKey": "gck-79e12d4e63a12340",
+  "genomeId": "7-minute-workout-v1",
+  "proposal": {
+    "operator": {
+      "op": "addBlock",
+      "at": 0,
+      "block": {
+        "id": "intro",
+        "type": "text",
+        "props": {
+          "template": "Seven minutes, twelve moves, 30 seconds each with short rests. Start the timer and just follow the names on screen.",
+          "locale": "en"
+        }
+      }
+    },
+    "hypothesis": "A short note above the timer tells the person what to expect, so they start without second-guessing and abandon less.",
+    "nickname": "Warm-up note"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T20:42:08.966Z"
+}

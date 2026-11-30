@@ -1,5 +1,7 @@
 export const HOUR_MS = 3_600_000;
 
+export type ModelBoundKind = "birth" | "mutation";
+
 /**
  * Counts of Model_Bound_Requests. Every method takes `now`; nothing here reads the wall clock.
  * Counts are per server instance (no shared service).
@@ -10,13 +12,13 @@ export interface UsageStore {
   /** The oldest request of `ip` still inside the rolling hour, or null. */
   oldestIpInLastHour(ip: string, now: Date): Date | null;
   recordIp(ip: string, now: Date): void;
-  /** Per-UTC-day counts by profile id; the demo profile uses `DEMO_PROFILE_ID`. */
-  countProfileToday(profileId: string, now: Date): number;
-  recordProfile(profileId: string, now: Date): void;
+  /** Per-UTC-day counts by profile id; `kind` omitted returns the total of every kind; the demo profile uses `DEMO_PROFILE_ID`. */
+  countProfileToday(profileId: string, now: Date, kind?: ModelBoundKind): number;
+  recordProfile(profileId: string, now: Date, kind?: ModelBoundKind): void;
   /** AI_Requests_Today across every profile. */
   countAiRequestsToday(now: Date): number;
   /** Bumps the IP, profile and AI_Requests_Today counters together. Call only when the AiProvider is called. */
-  recordModelBound(profileId: string, ip: string, now: Date): void;
+  recordModelBound(profileId: string, ip: string, now: Date, kind?: ModelBoundKind): void;
   /** Cache_Only_Mode after an auth or spend-limit failure; null when not set. */
   cacheOnlyUntil(): Date | null;
   enterCacheOnlyUntilEndOfDay(now: Date): void;
@@ -40,6 +42,10 @@ export function endOfUtcDay(now: Date): Date {
 export class InMemoryUsageStore implements UsageStore {
   private readonly ipHits = new Map<string, number[]>();
   private readonly profileDays = new Map<string, number>();
+  private readonly kindDays: Record<ModelBoundKind, Map<string, number>> = {
+    birth: new Map(),
+    mutation: new Map(),
+  };
   private readonly aiDays = new Map<string, number>();
   private cacheOnly: Date | null = null;
   private fallbackUsed = false;
@@ -71,23 +77,26 @@ export class InMemoryUsageStore implements UsageStore {
     return `${utcDayKey(now)}|${profileId}`;
   }
 
-  countProfileToday(profileId: string, now: Date): number {
-    return this.profileDays.get(this.profileKey(profileId, now)) ?? 0;
+  countProfileToday(profileId: string, now: Date, kind?: ModelBoundKind): number {
+    const key = this.profileKey(profileId, now);
+    const map = kind === undefined ? this.profileDays : this.kindDays[kind];
+    return map.get(key) ?? 0;
   }
 
-  recordProfile(profileId: string, now: Date): void {
+  recordProfile(profileId: string, now: Date, kind: ModelBoundKind = "birth"): void {
     this.pruneOldDays(now);
     const key = this.profileKey(profileId, now);
     this.profileDays.set(key, (this.profileDays.get(key) ?? 0) + 1);
+    this.kindDays[kind].set(key, (this.kindDays[kind].get(key) ?? 0) + 1);
   }
 
   countAiRequestsToday(now: Date): number {
     return this.aiDays.get(utcDayKey(now)) ?? 0;
   }
 
-  recordModelBound(profileId: string, ip: string, now: Date): void {
+  recordModelBound(profileId: string, ip: string, now: Date, kind: ModelBoundKind = "birth"): void {
     this.recordIp(ip, now);
-    this.recordProfile(profileId, now);
+    this.recordProfile(profileId, now, kind);
     const day = utcDayKey(now);
     this.aiDays.set(day, (this.aiDays.get(day) ?? 0) + 1);
   }
@@ -113,6 +122,11 @@ export class InMemoryUsageStore implements UsageStore {
     const today = utcDayKey(now);
     for (const key of [...this.profileDays.keys()]) {
       if (!key.startsWith(`${today}|`)) this.profileDays.delete(key);
+    }
+    for (const map of Object.values(this.kindDays)) {
+      for (const key of [...map.keys()]) {
+        if (!key.startsWith(`${today}|`)) map.delete(key);
+      }
     }
     for (const key of [...this.aiDays.keys()]) {
       if (key !== today) this.aiDays.delete(key);

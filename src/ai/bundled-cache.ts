@@ -1,10 +1,12 @@
 import { CacheEntrySchema, type ResponseCache } from "../pages/api/_birth/response-cache";
+import { MutationCacheEntrySchema, type MutationCache } from "../pages/api/_mutate/mutation-cache";
 import { NewsSnapshotSchema, type NewsSnapshot } from "../pages/api/_news/news-schema";
 
 /** What the client build carries so the demo path works with no network and no API credit. */
 export interface BundledCache {
   readonly responses: ResponseCache;
   readonly news: NewsSnapshot;
+  readonly mutations: MutationCache;
 }
 
 const birthFiles = import.meta.glob("/src/demo/cache/birth/*.json", {
@@ -13,6 +15,11 @@ const birthFiles = import.meta.glob("/src/demo/cache/birth/*.json", {
 }) as Record<string, unknown>;
 
 const newsFiles = import.meta.glob("/src/demo/cache/news-snapshot.json", {
+  eager: true,
+  import: "default",
+}) as Record<string, unknown>;
+
+const mutationFiles = import.meta.glob("/src/demo/cache/mutate/*.json", {
   eager: true,
   import: "default",
 }) as Record<string, unknown>;
@@ -32,4 +39,13 @@ export const BUNDLED_NEWS: NewsSnapshot = (() => {
   return parsed.success ? parsed.data : EMPTY_NEWS;
 })();
 
-export const BUNDLED_CACHE: BundledCache = { responses: BUNDLED_RESPONSES, news: BUNDLED_NEWS };
+/** The Mutation_Cache: every recorded mutation file, parsed with the schema. Empty while no file exists. */
+export const BUNDLED_MUTATIONS: MutationCache = Object.keys(mutationFiles)
+  .sort()
+  .map((path) => MutationCacheEntrySchema.parse(mutationFiles[path]));
+
+export const BUNDLED_CACHE: BundledCache = {
+  responses: BUNDLED_RESPONSES,
+  news: BUNDLED_NEWS,
+  mutations: BUNDLED_MUTATIONS,
+};

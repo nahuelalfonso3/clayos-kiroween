@@ -61,7 +61,7 @@ const EndCondition = z.strictObject({
 
 export const AppGenomeSchema = z.strictObject({
   format: z.literal(1),
-  /** `<species>-v<gen>`, for example `spending-v2`. */
+  /** `<species>-v<n>`, where `n` is the Version_Number (not `gen`), for example `spending-v2`. */
   id: z.string(),
   species: z.string(),
   gen: z.int().min(1),

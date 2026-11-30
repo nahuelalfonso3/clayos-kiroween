@@ -1,0 +1,82 @@
+{
+  "requests": [
+    "A tracker for my daily water"
+  ],
+  "answer": {
+    "classification": "buildable",
+    "genome": {
+      "format": 1,
+      "id": "water-tracker-v1",
+      "species": "water-tracker",
+      "gen": 1,
+      "parents": [],
+      "born": "2026-11-30T20:41:44.780Z",
+      "request": "A tracker for my daily water",
+      "purpose": "Log each glass or bottle you drink and see how your water adds up over the week.",
+      "environments": [
+        "any"
+      ],
+      "blocks": [
+        {
+          "id": "log",
+          "type": "form",
+          "props": {
+            "fields": [
+              {
+                "name": "entry",
+                "kind": "free-text",
+                "placeholder": "Glass 250"
+              }
+            ]
+          },
+          "writes": "water"
+        },
+        {
+          "id": "today",
+          "type": "text",
+          "props": {
+            "template": "Today: {{sum water.amount today}} ml",
+            "locale": "en"
+          },
+          "reads": "water"
+        },
+        {
+          "id": "week",
+          "type": "chart",
+          "props": {
+            "days": 7,
+            "field": "amount"
+          },
+          "reads": "water"
+        },
+        {
+          "id": "list",
+          "type": "list",
+          "props": {
+            "groupBy": "day",
+            "fields": [
+              "entry",
+              "amount"
+            ]
+          },
+          "reads": "water"
+        }
+      ],
+      "locked": [],
+      "hypothesis": null
+    },
+    "newCollection": {
+      "name": "water",
+      "fields": [
+        "entry",
+        "label",
+        "amount",
+        "at"
+      ],
+      "systemSource": false
+    },
+    "origin": "model"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T20:41:44.782Z"
+}

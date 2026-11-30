@@ -1,0 +1,57 @@
+{
+  "contentKey": "gck-438bd97215320e79",
+  "genomeId": "stretch-timer-v1",
+  "proposal": {
+    "operator": {
+      "op": "changeProp",
+      "blockId": "stretch",
+      "key": "steps",
+      "value": [
+        {
+          "label": "Neck rolls",
+          "seconds": 30
+        },
+        {
+          "label": "Shoulder rolls",
+          "seconds": 30
+        },
+        {
+          "label": "Chest opener",
+          "seconds": 30
+        },
+        {
+          "label": "Triceps stretch",
+          "seconds": 30
+        },
+        {
+          "label": "Standing side bend",
+          "seconds": 30
+        },
+        {
+          "label": "Forward fold",
+          "seconds": 30
+        },
+        {
+          "label": "Quad stretch",
+          "seconds": 30
+        },
+        {
+          "label": "Hamstring stretch",
+          "seconds": 30
+        },
+        {
+          "label": "Calf stretch",
+          "seconds": 30
+        },
+        {
+          "label": "Deep breath and relax",
+          "seconds": 30
+        }
+      ]
+    },
+    "hypothesis": "The routine now runs exactly 5 minutes instead of 5:40, matching the request, so it finishes sooner and fewer people stop early.",
+    "nickname": "True five minutes"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T20:42:22.188Z"
+}

@@ -27,6 +27,16 @@ describe("TopBar", () => {
     expect(text).toContain("7:42");
   });
 
+  it("shows the time recovered label only when given", () => {
+    const at = new Date("2025-11-26T07:42:10Z");
+    const props = { clock: fixedClock(at), t, startedAt: at, timeZone: "UTC" };
+    const a = render(<TopBar {...props} />);
+    expect(a.queryByTestId("time-recovered")).toBeNull();
+    a.unmount();
+    const b = render(<TopBar {...props} timeRecovered="~23 min back (estimate)" />);
+    expect(b.getByTestId("time-recovered").textContent).toBe("~23 min back (estimate)");
+  });
+
   describe("with fake timers", () => {
     beforeEach(() => vi.useFakeTimers());
 

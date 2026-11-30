@@ -1,4 +1,4 @@
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import type { Translator } from "../../i18n/translate";
 
 export interface TitleBarProps {
@@ -6,12 +6,14 @@ export interface TitleBarProps {
   /** Generation_Label text; omitted for placeholder windows. */
   generationLabel?: string;
   t: Translator;
+  /** Extra controls before the close button, such as "Mutate now". */
+  actions?: ReactNode;
   onClose: () => void;
   onDragStart: (event: ReactPointerEvent<HTMLElement>) => void;
 }
 
 /** 48px strip: three dots, App_Title, optional Generation_Label, close control. */
-export function TitleBar({ title, generationLabel, t, onClose, onDragStart }: TitleBarProps) {
+export function TitleBar({ title, generationLabel, t, actions, onClose, onDragStart }: TitleBarProps) {
   return (
     <div
       role="group"
@@ -31,6 +33,7 @@ export function TitleBar({ title, generationLabel, t, onClose, onDragStart }: Ti
       {generationLabel ? (
         <span className="shrink-0 font-mono text-[12px] text-muted">{generationLabel}</span>
       ) : null}
+      {actions}
       <button
         type="button"
         aria-label={t("window.close", { title })}

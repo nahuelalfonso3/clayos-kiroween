@@ -4,6 +4,7 @@ import { AppGenomeSchema } from "../src/core/genome/schema";
 import { VisualGenomeSchema } from "../src/core/visual/schema";
 import { RequestsFileSchema } from "../src/pages/api/_birth/requests-file";
 import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
+import { MutationCacheEntrySchema } from "../src/pages/api/_mutate/mutation-cache";
 import { NewsSnapshotSchema } from "../src/pages/api/_news/news-schema";
 import { VALIDATION_REGISTRY, routeFile, type RegistryEntry } from "./validation-registry";
 
@@ -28,6 +29,7 @@ describe("VALIDATION_REGISTRY", () => {
       { pattern: "src/demo/cache/birth/**", schemaName: "cache-entry", schema: CacheEntrySchema },
       { pattern: "src/demo/cache/news-snapshot.json", schemaName: "news-snapshot", schema: NewsSnapshotSchema },
       { pattern: "src/demo/requests.json", schemaName: "requests-file", schema: RequestsFileSchema },
+      { pattern: "src/demo/cache/mutate/**", schemaName: "mutation-cache-entry", schema: MutationCacheEntrySchema },
     ]);
   });
 
@@ -91,6 +93,15 @@ describe("routeFile with the built-in registry", () => {
     const routed = routeFile(path);
     expect(routed?.schemaName).toBe(schemaName);
     expect(routed?.schema).toBe(schema);
+  });
+
+  it("routes src/demo/cache/mutate/x.json to mutation-cache-entry and keeps the birth cache on its own schema (Requirement 9.10)", () => {
+    const routed = routeFile("src/demo/cache/mutate/x.json");
+    expect(routed?.schemaName).toBe("mutation-cache-entry");
+    expect(routed?.schema).toBe(MutationCacheEntrySchema);
+    expect(routeFile("src/demo/cache/birth/x.json")?.schema).toBe(CacheEntrySchema);
+    expect(routeFile("src/demo/genomes/x.json")?.schema).toBe(AppGenomeSchema);
+    expect(routeFile("genomes/visual/x.json")?.schema).toBe(VisualGenomeSchema);
   });
 
   it("still routes src/demo/genomes/x.json to app-genome (Requirement 20.6)", () => {
@@ -177,7 +188,7 @@ describe("routeFile with a custom registry", () => {
     expect(routeFile("src/demo/week/x.json")).toBeNull();
     expect(routeFile("src/demo/week/x.json", extended)).toBe(cache);
     // The built-in registry itself is untouched.
-    expect(VALIDATION_REGISTRY).toHaveLength(7);
+    expect(VALIDATION_REGISTRY).toHaveLength(8);
   });
 
   it("does not let an appended entry take over a path an earlier entry already matches", () => {

@@ -2,6 +2,7 @@ import type { CollectionSchema } from "../../../core/store";
 import { DEMO_GENOMES } from "../../../demo/genomes";
 import { INTERNAL_COLLECTIONS } from "./bindable";
 import { BIRTH_TEMPLATES } from "./birth-templates";
+import { KIT_PIECES } from "./kit-pieces";
 import { APP_TYPES } from "./model-output-schema";
 
 /**
@@ -35,17 +36,6 @@ const CLASSIFICATION = `Classification (every request gets exactly one):
 - "partly buildable": it is born with what fits, and "missing" says what is not covered.
 - "not yet": it can't become a good app with the kit, for example messaging, music, video, or anything that needs an account in another service. Say what ClayOS would need, offer the closest app it can build, and never fake it.
 Requests that work well: trackers, logs, timers, checklists, planners, digests.`;
-
-const KIT_PIECES = `The kit has eight pieces. Props each piece reads (anything else is ignored):
-- list: reads records. props: "fields" (array of field names to show), "groupBy" ("day" groups by day), "doneField" (a boolean field shown as a checkbox). It removes records when "reads" equals "writes".
-- cards: reads records. props: "limit" (number, default 7), "fields" (array; the first is the title), "markAsRead" (boolean).
-- table: reads records. props: "columns" (array of field names), "empty" (text shown when there are no rows).
-- chart: reads records. props: "days" (number of days, default 7), "field" (numeric field to total per day, default "amount").
-- calendar: reads records. props: "view" ("week" or "month", default "week").
-- timer: needs no collection. props: "steps" (array of { "label": string, "seconds": whole number > 0 }), "autoAdvance" (boolean, default true).
-- form: writes records. props: "fields" (array of { "name": string, "kind": "free-text" | "text" | "number" | "date", "placeholder": string }). Use kind "free-text" for a one-line entry such as "Coffee 180".
-- text: props: "template" (text; may contain {{count <collection> [today|week]}} and {{sum <collection>.<field> [today|week]}}), "locale" ("en"). Put the collection in the block's "reads".
-Records may carry an "at" ISO date, which "today", "week" and the chart use.`;
 
 function json(value: unknown): string {
   return JSON.stringify(value, null, 2);

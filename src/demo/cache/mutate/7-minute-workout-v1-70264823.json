@@ -1,0 +1,22 @@
+{
+  "contentKey": "gck-702648231b71547c",
+  "genomeId": "7-minute-workout-v1",
+  "proposal": {
+    "operator": {
+      "op": "addBlock",
+      "at": 0,
+      "block": {
+        "id": "setup-note",
+        "type": "text",
+        "props": {
+          "template": "Before you start: grab a chair and find a bit of wall space. 12 short moves, and it moves on by itself.",
+          "locale": "en"
+        }
+      }
+    },
+    "hypothesis": "A short note about the chair and wall up front should stop mid-workout pauses and abandons when the person has to fetch gear.",
+    "nickname": "Chair and wall heads-up"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T20:42:02.258Z"
+}

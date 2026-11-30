@@ -2,7 +2,7 @@ import { DEMO_PROFILE_ID } from "../../../core/store";
 import type { ServerEnv } from "../_ai/server-env";
 import type { TypedError } from "../_birth/birth-answer";
 import { checkRateLimit } from "./rate-limiter";
-import type { UsageStore } from "./usage-store";
+import type { ModelBoundKind, UsageStore } from "./usage-store";
 
 export const BIRTH_DAILY_CAP = 10;
 export const MUTATION_DAILY_CAP = 20;
@@ -36,27 +36,33 @@ const CACHE_ONLY: GuardDecision = {
  * Decides whether an uncached birth may reach the model. Order: Cache_Only_Mode, the demo
  * ceiling or the profile's daily cap, then the per-IP rate limit. Read-only on the store.
  */
-export function checkBirth(args: {
+export function checkModelBound(args: {
+  kind: ModelBoundKind;
   profileId: string;
   ip: string;
   env: Pick<ServerEnv, "apiKey" | "cacheOnly">;
   usage: UsageStore;
   now: Date;
 }): GuardDecision {
-  const { profileId, ip, env, usage, now } = args;
+  const { kind, profileId, ip, env, usage, now } = args;
   if (isCacheOnly(env, usage, now)) return CACHE_ONLY;
 
-  const used = usage.countProfileToday(profileId, now);
   if (profileId === DEMO_PROFILE_ID) {
     // The ceiling only blocks uncached demo requests; Cache_Only_Mode itself is not entered.
-    if (used >= DEMO_DAILY_CEILING) return CACHE_ONLY;
-  } else if (used >= BIRTH_DAILY_CAP) {
+    if (usage.countProfileToday(profileId, now) >= DEMO_DAILY_CEILING) return CACHE_ONLY;
+  } else if (
+    usage.countProfileToday(profileId, now, kind) >=
+    (kind === "birth" ? BIRTH_DAILY_CAP : MUTATION_DAILY_CAP)
+  ) {
     return {
       kind: "deny",
       status: 429,
       error: {
         code: "daily_cap_reached",
-        message: "That's today's births for this profile. The suggestions still give birth.",
+        message:
+          kind === "birth"
+            ? "That's today's births for this profile. The suggestions still give birth."
+            : "That's today's mutations for this profile. The demo apps and the suggested apps can still mutate.",
       },
     };
   }
@@ -69,9 +75,23 @@ export function checkBirth(args: {
       retryAfterSeconds: limit.retryAfterSeconds,
       error: {
         code: "rate_limited",
-        message: "Too many births from here for now. Try again in a little while.",
+        message:
+          kind === "birth"
+            ? "Too many births from here for now. Try again in a little while."
+            : "Too many mutations from here for now. Try again in a little while.",
       },
     };
   }
   return { kind: "allow" };
+}
+
+/** The birth form of `checkModelBound`. */
+export function checkBirth(args: {
+  profileId: string;
+  ip: string;
+  env: Pick<ServerEnv, "apiKey" | "cacheOnly">;
+  usage: UsageStore;
+  now: Date;
+}): GuardDecision {
+  return checkModelBound({ ...args, kind: "birth" });
 }

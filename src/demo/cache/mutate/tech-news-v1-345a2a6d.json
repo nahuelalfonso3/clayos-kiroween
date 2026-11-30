@@ -1,0 +1,16 @@
+{
+  "contentKey": "gck-345a2a6d6a9baf0b",
+  "genomeId": "tech-news-v1",
+  "proposal": {
+    "operator": {
+      "op": "changeProp",
+      "blockId": "digest",
+      "key": "limit",
+      "value": 5
+    },
+    "hypothesis": "Showing 5 stories instead of 7 should shorten the read toward the two-minute goal with fewer scrolls, while keeping the top items.",
+    "nickname": "Five and done"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T20:42:14.824Z"
+}

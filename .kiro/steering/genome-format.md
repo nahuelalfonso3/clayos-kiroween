@@ -31,6 +31,7 @@ These formats are public: other people should be able to write apps and kit piec
 Rules:
 - `type` must be one of the kit pieces: `list`, `cards`, `table`, `chart`, `calendar`, `timer`, `form`, `text`, or `custom` for an AI-written piece (see below).
 - 1 to 12 blocks. Unknown fields are rejected, not ignored.
+- `id` is `<species>-v<n>`, where `n` is the Version_Number: one more than the highest version of that species in the profile. It is not `gen` (the generation, parent's `gen` + 1); after a revert or a lost trial the two differ, and using `gen` would give two versions the same id.
 - `reads`/`writes` name collections in the shared store. The store schema is sent to the AI so it can only bind to collections that exist (or propose one new collection at birth).
 - Some collections are fed by **system sources** instead of the user. For the hackathon there is one: `news` (Hacker News via `/api/news`). A genome reads it like any other collection; it can never write to it.
 - An app can declare an `end` condition (for example `"end": { "when": "allRead", "message": "You're up to date." }`). Reaching the end counts as `taskFinished`. Whether apps stop at their end depends on the Focused / Free option.
@@ -44,7 +45,9 @@ Exactly one operator per mutation: `addBlock`, `removeBlock`, `moveBlock`, `chan
 
 ## AI-written pieces
 - When no kit piece fits, a block can be of type `custom` with a `piece` reference to a generated piece. Generated pieces run only inside a sandboxed iframe (no network, no store access; data goes in and events come out through `postMessage`), are validated before they're shown, and can be removed in one click.
-- Never touches a locked path.
+- Never touches a locked path (its value or the relative order of locked blocks).
+- Never drops a `reads`/`writes` binding or the `end` condition. A merged block carries the union of the pair's bindings.
+- A `custom` block the genome already has is preserved; a mutation never adds a new one.
 - Produces a new genome with `gen + 1`, `parents: [incumbent.id]` and a one-sentence `hypothesis` ("Showing the total first answers the question in 1 glance instead of 3 scrolls").
 - The result must validate; otherwise it is discarded silently.
 
@@ -54,14 +57,14 @@ Exactly one operator per mutation: `addBlock`, `removeBlock`, `moveBlock`, `chan
 - Faster is not always better: a mutation that hides information the user needed shows up as reopens, undos and searches. These are penalties.
 - Fitness score: lower is better. `median(duration) + stepWeight × median(steps) + abandonPenalty × abandonRate + regretPenalty × (undoRate + reopenRate + searchRate)`. Constants live in one config file.
 - Selection runs after a trial window. The fitter genome survives; the other becomes a fossil with the reason stored. Ties keep the incumbent. Windows by mode:
-  - **real use:** 7 days or 20 tasks;
+  - **real use:** 20 tasks per version or 7 days. A selection ended by the 7-day limit needs at least 5 tasks per version; otherwise the incumbent stays;
   - **pilot mode** (hackathon pilot): a mutation is proposed after 5 tasks, then 5 tasks per version, so real selections happen within two days;
   - **live mutation** ("Mutate now"): 3 tasks per version, so a judge sees a result in under a minute. The result shows both versions' numbers and is labeled "Early result (3 tasks each)";
   - **time slider:** compressed, replaying the simulated week.
 - Every outcome produces a human sentence: "This version survived: 2 taps instead of 5."
 
 ## Time recovered (an estimate, always labeled as one)
-- For each selection: `(median duration of the fossil − median duration of the survivor) × tasks done with the survivor since`. Never negative per selection.
+- Only selections the candidate wins count (the fossil is the replaced incumbent). For each: `(median duration of the fossil − median duration of the survivor) × tasks done with the survivor since`. The credit interval ends only at the next selection of that species whose survivor differs, or at a revert or extinction of the survivor; a selection that keeps the same survivor (or a free-mode or too-few one) does not cut it. Each task counts once. Tasks inside trial windows are deliberately not counted. Never negative per selection.
 - It only counts time saved by evolution inside ClayOS, never guesses about time the user would have spent in other apps.
 - Shown as "ClayOS gave you back ~23 min this week (estimate)".
 
@@ -94,5 +97,5 @@ Exactly one operator per mutation: `addBlock`, `removeBlock`, `moveBlock`, `chan
 Rules:
 - Text pairs must pass WCAG AA: `ink`/`ground`, `ink`/`surface`, `muted`/`surface`, `onAccent`/`accent` ≥ 4.5:1. A mutation that breaks this never ships.
 - There is no cursor gene. The cursor is never customized.
-- Locked genes never change, whatever the request.
+- Locked genes never change, whatever the request. A lock pins a block's content and the relative order of the locked blocks; unlocked blocks may move around them.
 - Applying a visual genome only rewrites CSS variables; components never branch on the theme.

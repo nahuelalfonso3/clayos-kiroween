@@ -17,9 +17,11 @@ export interface TopBarProps {
   readonly startedAt: Date;
   /** IANA zone; the device's zone when omitted. */
   readonly timeZone?: string;
+  /** Time_Recovered_Counter label (an estimate); hidden when absent. */
+  readonly timeRecovered?: string | null;
 }
 
-export function TopBar({ clock, t, startedAt, timeZone }: TopBarProps) {
+export function TopBar({ clock, t, startedAt, timeZone, timeRecovered }: TopBarProps) {
   const [now, setNow] = useState<Date>(() => clock.now());
 
   useEffect(() => {
@@ -42,6 +44,11 @@ export function TopBar({ clock, t, startedAt, timeZone }: TopBarProps) {
         />
       </div>
       <div className="flex items-center gap-3 text-[13px]">
+        {timeRecovered ? (
+          <span data-testid="time-recovered" className="font-mono text-[12px] text-muted">
+            {timeRecovered}
+          </span>
+        ) : null}
         <span>{formatDate(now, timeZone)}</span>
         <span className="font-mono">{formatTime(now, timeZone)}</span>
       </div>

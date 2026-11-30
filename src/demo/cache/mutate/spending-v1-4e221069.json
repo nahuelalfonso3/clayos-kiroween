@@ -1,0 +1,15 @@
+{
+  "contentKey": "gck-4e221069b61cb1ad",
+  "genomeId": "spending-v1",
+  "proposal": {
+    "operator": {
+      "op": "moveBlock",
+      "blockId": "list",
+      "to": 2
+    },
+    "hypothesis": "Putting the day-by-day list right under the total lets you confirm a new entry with fewer scrolls, so fewer reopens and checks.",
+    "nickname": "Entries first"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T20:42:12.501Z"
+}

@@ -655,6 +655,39 @@ describe("birth cache entries (Requirements 20.1, 20.4)", () => {
   });
 });
 
+describe("mutation cache entries (Requirement 9.10)", () => {
+  const entry = (recordedWith?: string) => ({
+    contentKey: "gck-0123456789abcdef",
+    genomeId: "spending-v1",
+    proposal: {
+      operator: { op: "changeProp", blockId: "week", key: "days", value: 3 },
+      hypothesis: "A shorter chart is quicker to read.",
+      nickname: "Short week",
+    },
+    ...(recordedWith === undefined ? {} : { recordedWith }),
+    recordedAt: "2026-11-30T10:00:00Z",
+  });
+
+  it("fails an entry without recordedWith, naming the file", () => {
+    const root = makeCleanTree();
+    writeJson(root, "src/demo/cache/mutate/x.json", entry());
+
+    const report = runValidation(root);
+    expect(report.ok).toBe(false);
+    expect(failingChecks(report)).toEqual(["schema"]);
+    expect(schemaFailure(report, "src/demo/cache/mutate/x.json").schemaName).toBe("mutation-cache-entry");
+    expect(formatReport(report)).toContain("src/demo/cache/mutate/x.json: ");
+  });
+
+  it("passes an entry with recordedWith", () => {
+    const root = makeCleanTree();
+    writeJson(root, "src/demo/cache/mutate/x.json", entry("claude-sonnet-5-5"));
+    const report = runValidation(root);
+    expect(report.ok).toBe(true);
+    expect(report.validated).toContain("src/demo/cache/mutate/x.json");
+  });
+});
+
 describe("API key name check (Requirement 14.5)", () => {
   const KEY_NAME = ["ANTHROPIC", "API", "KEY"].join("_");
 

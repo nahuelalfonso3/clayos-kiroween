@@ -2,7 +2,7 @@ import type { Clock } from "../../../core/time/clock";
 import type { Random } from "../../../core/time/random";
 import type { AiProvider } from "../_ai/ai-provider";
 import { logLine, type LogSink } from "../_ai/log";
-import { redact } from "../_ai/redact";
+import { readCapped, respond, typedError } from "../_ai/http";
 import type { ServerEnv } from "../_ai/server-env";
 import { checkBirth } from "../_guard/spend-guard";
 import type { UsageStore } from "../_guard/usage-store";
@@ -10,7 +10,6 @@ import {
   BirthAnswerSchema,
   type BirthAnswer,
   type ErrorCode,
-  type TypedError,
 } from "./birth-answer";
 import { runBirth } from "./birth-pipeline";
 import { BirthRequestSchema, MAX_BODY_BYTES } from "./birth-request";
@@ -40,54 +39,13 @@ const MESSAGES: Record<ErrorCode, string> = {
   cache_only: "I'm resting my model for now. The suggestions still give birth.",
 };
 
-/** The one place a response body is made: JSON passed through `redact`. */
-function respond(
-  body: unknown,
-  status: number,
-  key: string,
-  headers: Record<string, string> = {},
-): Response {
-  return new Response(redact(JSON.stringify(body), key), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
-  });
-}
-
-function typedError(
+function birthError(
   code: ErrorCode,
   status: number,
   key: string,
   headers: Record<string, string> = {},
 ): Response {
-  const error: TypedError = { code, message: MESSAGES[code] };
-  return respond(error, status, key, headers);
-}
-
-/** Reads at most `MAX_BODY_BYTES` bytes. Returns null when the body is larger. */
-async function readCapped(request: Request): Promise<Uint8Array | null> {
-  const declared = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return null;
-  if (!request.body) return new Uint8Array(0);
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > MAX_BODY_BYTES) {
-      await reader.cancel().catch(() => undefined);
-      return null;
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return bytes;
+  return typedError(code, MESSAGES[code], status, key, headers);
 }
 
 /**
@@ -116,20 +74,20 @@ export async function handleBirth(request: Request, deps: BirthHandlerDeps): Pro
   };
 
   if (request.method !== "POST") {
-    return finish(typedError("method_not_allowed", 405, key, { allow: "POST" }), "method_not_allowed");
+    return finish(birthError("method_not_allowed", 405, key, { allow: "POST" }), "method_not_allowed");
   }
 
-  const bytes = await readCapped(request);
-  if (bytes === null) return finish(typedError("too_large", 413, key), "too_large");
+  const bytes = await readCapped(request, MAX_BODY_BYTES);
+  if (bytes === null) return finish(birthError("too_large", 413, key), "too_large");
 
   let json: unknown;
   try {
     json = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
-    return finish(typedError("invalid_input", 400, key), "invalid_input");
+    return finish(birthError("invalid_input", 400, key), "invalid_input");
   }
   const parsed = BirthRequestSchema.safeParse(json);
-  if (!parsed.success) return finish(typedError("invalid_input", 400, key), "invalid_input");
+  if (!parsed.success) return finish(birthError("invalid_input", 400, key), "invalid_input");
   const input = parsed.data;
 
   // A cache hit answers for any profile, before anything that could reach the model.
@@ -154,7 +112,7 @@ export async function handleBirth(request: Request, deps: BirthHandlerDeps): Pro
         ? { "retry-after": String(decision.retryAfterSeconds) }
         : {};
     return finish(
-      typedError(decision.error.code, decision.status, key, headers),
+      birthError(decision.error.code, decision.status, key, headers),
       decision.error.code,
     );
   }
