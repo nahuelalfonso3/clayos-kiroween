@@ -28,7 +28,7 @@ export interface DesktopState {
 }
 
 export type WindowAction =
-  | { type: "open"; id: string; kind: ManagedWindow["kind"] }
+  | { type: "open"; id: string; kind: ManagedWindow["kind"]; width?: number }
   | { type: "focus"; id: string }
   | { type: "close"; id: string }
   | { type: "moveTo"; id: string; x: number; y: number }
@@ -109,7 +109,7 @@ function focus(state: DesktopState, id: string): DesktopState {
   };
 }
 
-function open(state: DesktopState, id: string, kind: ManagedWindow["kind"]): DesktopState {
+function open(state: DesktopState, id: string, kind: ManagedWindow["kind"], preferredWidth?: number): DesktopState {
   if (typeof id !== "string") return state;
   if (find(state, id)) return focus(state, id);
   const safeKind = kind === "placeholder" ? "placeholder" : "app";
@@ -121,7 +121,7 @@ function open(state: DesktopState, id: string, kind: ManagedWindow["kind"]): Des
   );
   const x = latest ? latest.x + CASCADE : CASCADE;
   const y = latest ? latest.y + CASCADE : CASCADE;
-  const width = work.width < NARROW ? work.width : DEFAULT_WIDTH;
+  const width = work.width < NARROW ? work.width : (preferredWidth ?? DEFAULT_WIDTH);
 
   const win: ManagedWindow = {
     id,
@@ -170,7 +170,7 @@ export function windowReducer(state: DesktopState, action: WindowAction): Deskto
   try {
     switch (action.type) {
       case "open":
-        return open(state, action.id, action.kind);
+        return open(state, action.id, action.kind, action.width);
       case "focus":
         return focus(state, action.id);
       case "close":

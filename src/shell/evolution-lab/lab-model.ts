@@ -95,6 +95,8 @@ export interface LabModel {
   plate: string;
   counts: string;
   tree: { nodes: LabNode[]; edges: LabEdge[]; columns: number; rows: number };
+  /** The selected version's hypothesis, shown under "I think"; null when it has none. */
+  hypothesis: string | null;
   card: LabCard | null;
   dividing: LabDividing | null;
   fossils: LabFossil[];
@@ -319,6 +321,7 @@ export function buildLabModel(state: EvolutionState, options: LabModelOptions): 
     plate,
     counts,
     tree: { nodes, edges, columns, rows: rowsCount },
+    hypothesis: selected?.genome.hypothesis?.trim() || null,
     card,
     dividing,
     fossils,

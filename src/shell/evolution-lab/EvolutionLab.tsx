@@ -145,6 +145,7 @@ export function EvolutionLab(props: EvolutionLabProps) {
           <FamilyTree
             t={t}
             tree={model.tree}
+            hypothesis={model.hypothesis}
             selectedId={card?.specimenId ?? null}
             onSelect={setSelectedId}
           />

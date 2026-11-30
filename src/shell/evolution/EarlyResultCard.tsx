@@ -8,6 +8,8 @@ export interface EarlyResultCardProps {
   /** Version_Numbers of the two versions, for the column titles. */
   versions: { incumbent: number; candidate: number };
   onUndo: () => void;
+  /** Closes the card; the Desktop also calls it after about 10 seconds. */
+  onClose?: () => void;
   locale?: string;
 }
 
@@ -17,7 +19,7 @@ function regrets(summary: FitnessSummary): number {
 
 /** Both versions' numbers as plain text with the unit words from the catalog (Requirement 13.9). */
 function numbers(t: Translator, summary: FitnessSummary, locale?: string): string {
-  return t("evolution.live.meter", {
+  return t("evolution.early-result.meter", {
     n: Math.min(summary.taskCount, LIVE_TRIAL_TASKS),
     time: formatSeconds(summary.medianSeconds, locale),
     steps: formatCount(summary.medianSteps, locale),
@@ -26,7 +28,7 @@ function numbers(t: Translator, summary: FitnessSummary, locale?: string): strin
 }
 
 /** The Early_Result_Card: label, both versions' numbers, the Survival_Sentence and an Undo (Requirements 13.4, 13.6, 13.9). */
-export function EarlyResultCard({ t, selection, versions, onUndo, locale }: EarlyResultCardProps) {
+export function EarlyResultCard({ t, selection, versions, onUndo, onClose, locale }: EarlyResultCardProps) {
   const rows = [
     { id: selection.incumbentId, version: versions.incumbent, summary: selection.incumbentSummary },
     { id: selection.candidateId, version: versions.candidate, summary: selection.candidateSummary },
@@ -37,7 +39,19 @@ export function EarlyResultCard({ t, selection, versions, onUndo, locale }: Earl
       aria-label={t("evolution.early-result.label")}
       className="flex flex-col gap-3 rounded-window border border-border bg-surface p-4 shadow-(--clay-shadow-window)"
     >
-      <p className="font-mono text-[12px] uppercase text-muted">{t("evolution.early-result.label")}</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-mono text-[12px] uppercase text-muted">{t("evolution.early-result.label")}</p>
+        {onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("evolution.early-result.close")}
+            className="-mr-2 -mt-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-[18px] text-muted hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        ) : null}
+      </div>
       <ul className="flex flex-col gap-2">
         {rows.map((row) => (
           <li key={row.id} className="flex flex-col gap-1">

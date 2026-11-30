@@ -119,7 +119,7 @@ describe("EvolutionLab", () => {
   it("shows the plate and counts, and the genome JSON as plain text (16.4, 19.2)", () => {
     setup();
     expect(screen.getByText("PLATE II · THE SPENDING FAMILY")).toBeTruthy();
-    expect(screen.getByText("1 alive · 1 fossils · 0 unborn")).toBeTruthy();
+    expect(screen.getByText("1 alive · 1 fossil · 0 unborn")).toBeTruthy();
     const json = screen.getByTestId("genome-json");
     expect(json.tagName).toBe("PRE");
     expect(JSON.parse(json.textContent ?? "")).toMatchObject({ id: "spending-v2", species: "spending" });
@@ -190,7 +190,7 @@ describe("EvolutionLab", () => {
     fireEvent.click(button);
     expect(onRequest).toHaveBeenCalledTimes(1);
     expect(onRequest.mock.calls[0]?.[0]).toMatchObject({ text: "A contact list", source: "suggestion" });
-    await waitFor(() => expect(screen.getByText("1 alive · 1 fossils · 1 unborn")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("1 alive · 1 fossil · 1 unborn")).toBeTruthy());
   });
 
   it("stacks into one column below 640px and uses two otherwise (16.7)", () => {

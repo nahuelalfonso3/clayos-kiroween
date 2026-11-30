@@ -11,6 +11,7 @@ const LABEL_H = 40;
 export interface FamilyTreeProps {
   t: Translator;
   tree: LabModel["tree"];
+  hypothesis?: string | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
@@ -36,19 +37,19 @@ function y(row: number): number {
 }
 
 /** The Family_Tree: one button per Specimen, edges drawn from each parent (Requirements 17.1 to 17.4). */
-export function FamilyTree({ t, tree, selectedId, onSelect }: FamilyTreeProps) {
+export function FamilyTree({ t, tree, hypothesis, selectedId, onSelect }: FamilyTreeProps) {
   const byId = new Map<string, LabNode>(tree.nodes.map((n) => [n.id, n]));
   const width = Math.max(1, tree.columns) * NODE_W + Math.max(0, tree.columns - 1) * GAP_X;
   const height = LABEL_H + Math.max(1, tree.rows) * NODE_H + Math.max(0, tree.rows - 1) * GAP_Y;
   const first = tree.nodes.find((n) => n.column === 0 && n.row === 0);
 
   return (
-    <section aria-label={t("lab.title")} className="flex flex-col gap-4">
+    <section aria-label={t("lab.title")} className="flex min-w-0 max-w-full flex-col gap-4">
       <div
         role="group"
         aria-label={t("lab.title")}
         tabIndex={0}
-        className="overflow-auto rounded-[4px] focus-visible:outline-2 focus-visible:outline-accent"
+        className="max-w-full min-w-0 overflow-x-auto overflow-y-hidden rounded-[4px] pb-2 focus-visible:outline-2 focus-visible:outline-accent"
       >
         <div className="relative" style={{ width, height }}>
           <svg aria-hidden="true" width={width} height={height} className="absolute inset-0 text-muted">
@@ -80,13 +81,15 @@ export function FamilyTree({ t, tree, selectedId, onSelect }: FamilyTreeProps) {
               );
             })}
           </svg>
-          {first ? (
-            <span
-              className="absolute font-display text-[26px] text-muted italic"
-              style={{ left: x(first.column), top: y(first.row) - LABEL_H + 4 }}
+          {first && hypothesis ? (
+            <p
+              className="absolute m-0 flex items-baseline gap-2 truncate text-muted"
+              style={{ left: x(first.column), top: y(first.row) - LABEL_H + 4, width: width - x(first.column) }}
+              title={hypothesis}
             >
-              {t("lab.i-think")}
-            </span>
+              <span className="shrink-0 font-display text-[26px] italic">{t("lab.i-think")}</span>
+              <span className="truncate font-ui text-[13px]">{hypothesis}</span>
+            </p>
           ) : null}
           {tree.nodes.map((node) => (
             <button

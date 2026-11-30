@@ -85,6 +85,8 @@ export interface DesktopProps {
 }
 
 const t = createTranslator(en);
+/** How long the Early_Result_Card stays before it dismisses itself. */
+const EARLY_RESULT_SECONDS = 10;
 /** The demo apps installed by default, carrying genome, gen and born for the Generation_Label. */
 const DEMO_APPS: readonly InstalledApp[] = DEMO_GENOMES.map((genome) => ({
   id: genome.id,
@@ -171,6 +173,20 @@ export function Desktop({
   evoRef.current = evo;
   const [banner, setBanner] = useState<string | null>(null);
   const [earlyResult, setEarlyResult] = useState<EarlyResultView | null>(null);
+  /** The last dismissed result: its survivor's window keeps an Undo in the footer. */
+  const [dismissedResult, setDismissedResult] = useState<EarlyResultView | null>(null);
+  const dismissEarlyResult = useCallback(() => {
+    setEarlyResult((current) => {
+      if (current) setDismissedResult(current);
+      return null;
+    });
+  }, []);
+  useEffect(() => {
+    if (earlyResult === null) return;
+    setDismissedResult(null);
+    const timer = setTimeout(dismissEarlyResult, EARLY_RESULT_SECONDS * 1000);
+    return () => clearTimeout(timer);
+  }, [earlyResult, dismissEarlyResult]);
   const [mitosis, setMitosis] = useState<{
     rect: { left: number; top: number; width: number; height: number };
     resolve: () => void;
@@ -483,7 +499,7 @@ export function Desktop({
         apps.find((a) => a.id === focused)?.species;
       setLabSpecies(focusedSpecies ?? apps[0]?.species ?? "");
       setLabScroll(feature === "fossil-record" ? { nonce: Date.now() } : null);
-      dispatch({ type: "open", id: "evolution-lab", kind: "placeholder" });
+      dispatch({ type: "open", id: "evolution-lab", kind: "placeholder", width: 880 });
     },
     [dispatch],
   );
@@ -626,6 +642,15 @@ export function Desktop({
               title={title}
               generationLabel={label}
               survivalReason={isApp && !view ? (latestSurvived?.sentence ?? app?.survivalReason) : undefined}
+              footerUndo={
+                dismissedResult && earlyResult === null && win.id === dismissedResult.selection.survivorId
+                  ? () => {
+                      const undo = dismissedResult.onUndo;
+                      setDismissedResult(null);
+                      undo();
+                    }
+                  : undefined
+              }
               titleActions={
                 specimen && !view && recorder && (specimen.status === "alive" || specimen.status === "on trial") ? (
                   <MutateNowButton
@@ -710,6 +735,7 @@ export function Desktop({
                   selection={earlyResult.selection}
                   versions={earlyResult.versions}
                   onUndo={earlyResult.onUndo}
+                  onClose={dismissEarlyResult}
                 />
               </div>
             ) : null}

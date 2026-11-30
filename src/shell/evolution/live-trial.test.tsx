@@ -75,8 +75,8 @@ describe("EarlyResultCard", () => {
     const onUndo = vi.fn();
     render(<EarlyResultCard t={t} selection={selection} versions={{ incumbent: 1, candidate: 2 }} onUndo={onUndo} />);
     expect(screen.getByText("Early result (3 tasks each)", { selector: "p" })).toBeTruthy();
-    expect(screen.getByText("Task 3 of 3 · 6 sec · 5 steps · 0 regrets")).toBeTruthy();
-    expect(screen.getByText("Task 3 of 3 · 6 sec · 2 steps · 1 regrets")).toBeTruthy();
+    expect(screen.getByText("3 tasks · median 6 sec · 5 steps · 0 regrets")).toBeTruthy();
+    expect(screen.getByText("3 tasks · median 6 sec · 2 steps · 1 regret")).toBeTruthy();
     expect(screen.getByText(selection.sentence)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(onUndo).toHaveBeenCalledOnce();

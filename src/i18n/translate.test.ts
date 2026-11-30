@@ -24,3 +24,12 @@ describe("createTranslator", () => {
     expect(real("kit.timer.exercise", { current: 5, total: 12 })).toBe("Exercise 5 of 12");
   });
 });
+
+describe("plural placeholders", () => {
+  const t = createTranslator({ k: "{n} {n:step|steps}" });
+  it("uses the singular only for 1", () => {
+    expect(t("k", { n: 1 })).toBe("1 step");
+    expect(t("k", { n: 0 })).toBe("0 steps");
+    expect(t("k", { n: 2 })).toBe("2 steps");
+  });
+});

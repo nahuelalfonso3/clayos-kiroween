@@ -11,6 +11,8 @@ export interface WindowFrameProps {
   generationLabel?: string;
   /** Optional one-sentence reason this genome version survived. */
   survivalReason?: string;
+  /** Undoes the Selection that made this version the survivor; shown in the footer. */
+  footerUndo?: () => void;
   focused: boolean;
   t: Translator;
   /** Controls drawn in the Title_Bar before the close button. */
@@ -35,6 +37,7 @@ export function WindowFrame({
   title,
   generationLabel,
   survivalReason,
+  footerUndo,
   focused,
   t,
   titleActions,
@@ -89,10 +92,19 @@ export function WindowFrame({
       >
         {children}
       </div>
-      {survivalReason ? (
-        <p className="shrink-0 border-t border-border px-4 py-2.5 text-[13px] text-muted">
-          {survivalReason}
-        </p>
+      {survivalReason || footerUndo ? (
+        <div className="flex shrink-0 items-center gap-3 border-t border-border px-4 py-2.5 text-[13px] text-muted">
+          {survivalReason ? <p className="min-w-0 flex-1">{survivalReason}</p> : <span className="flex-1" />}
+          {footerUndo ? (
+            <button
+              type="button"
+              onClick={footerUndo}
+              className="flex h-11 shrink-0 cursor-pointer items-center rounded-control px-3 font-ui text-[14px] text-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {t("notification.undo")}
+            </button>
+          ) : null}
+        </div>
       ) : null}
       <ResizeHandle title={title} t={t} onResizeStart={onResizeStart} />
     </section>
