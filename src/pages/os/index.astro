@@ -1,13 +1,17 @@
 ---
 /**
- * Boot page at /os (Requirements 10.1 to 10.5, 13.1).
+ * The OS page at /os (Requirements 1.1 to 1.8, 10.1 to 10.5, 13.1).
  *
- * A static page with no interface of its own. At build time it turns the
- * default visual genome (Arcilla viva) into CSS variables and inlines them as
- * one :root rule. The Tailwind utilities from global.css read those variables,
- * so the empty body is painted by the genome. No script, no island, no store.
+ * At build time it turns the default visual genome (Arcilla viva) into CSS
+ * variables and inlines them as one :root rule. The Tailwind utilities from
+ * global.css read those variables. The whole interface is one client-only
+ * React island, the Desktop; the server renders no other UI.
  */
+import "@fontsource/instrument-serif/index.css";
+import "@fontsource/geist/index.css";
+import "@fontsource/geist-mono/index.css";
 import "../../styles/global.css";
+import { Desktop } from "../../shell/desktop/Desktop";
 import en from "../../i18n/en.json";
 import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables } from "../../core/visual";
 
@@ -25,5 +29,7 @@ const rootRule = cssVariablesToRootRule(toCssVariables(DEFAULT_VISUAL_GENOME));
     <meta name="description" content={en["os.description"]} />
     <style is:inline set:html={rootRule}></style>
   </head>
-  <body class="bg-ground text-ink font-ui"></body>
+  <body class="bg-ground text-ink font-ui">
+    <Desktop client:only="react" />
+  </body>
 </html>

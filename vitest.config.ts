@@ -5,7 +5,8 @@ import { getViteConfig } from "astro/config";
 // The glob `*.test.ts` also matches `*.prop.test.ts`.
 export default getViteConfig({
   test: {
-    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    // DOM tests opt in with `// @vitest-environment jsdom`; the default stays `node`.
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/**/*.test.ts"],
     // `npm test` must pass before the first test file exists.
     passWithNoTests: true,
   },

@@ -41,4 +41,20 @@
 
   /* Radius: rounded-window. */
   --radius-window: var(--clay-shape-radius);
+  /* Controls: rounded-control, about two thirds of the window radius. */
+  --radius-control: calc(var(--clay-shape-radius) * 0.66);
+}
+
+/*
+ * Derived variables. They are built from the --clay-color-* tokens, so they
+ * re-theme with the genome and hold no literal color. They are decorative, so
+ * the AA text rule does not apply. Reach them with arbitrary-value utilities
+ * such as bg-(--clay-dot-clay) and shadow-(--clay-shadow-window).
+ */
+:root {
+  --clay-dot-clay: color-mix(in oklab, var(--clay-color-accent) 55%, var(--clay-color-surface));
+  --clay-dot-honey: color-mix(in oklab, var(--clay-color-accent-soft) 72%, var(--clay-color-accent));
+  --clay-dot-sage: color-mix(in oklab, var(--clay-color-life) 52%, var(--clay-color-surface));
+  --clay-shadow-window: 0 24px 48px -24px color-mix(in srgb, var(--clay-color-ink) 28%, transparent);
+  --clay-surface-translucent: color-mix(in srgb, var(--clay-color-surface) 82%, transparent);
 }

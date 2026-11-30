@@ -3,6 +3,7 @@ import {
   findCoreBoundaryViolations,
   findCustomCursors,
   findDeterminismViolations,
+  findKitBoundaryViolations,
   type Finding,
   type SourceFile,
 } from "./scans";
@@ -425,6 +426,70 @@ describe("findCoreBoundaryViolations (Requirement 2.3)", () => {
       expect(findCoreBoundaryViolations([])).toEqual([]);
       const input = [file(CORE_FILE, 'import React from "react"; fetch("/x");')];
       expect(findCoreBoundaryViolations(input)).toEqual(findCoreBoundaryViolations(input));
+    });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// findKitBoundaryViolations (Requirement 10.3)
+// ---------------------------------------------------------------------------
+
+describe("findKitBoundaryViolations (Requirement 10.3)", () => {
+  const KIT_FILE = "src/kit/list/a.tsx";
+  const kit = (content: string, path = KIT_FILE): Finding[] => findKitBoundaryViolations([file(path, content)]);
+
+  describe("flags imports into the shell, the AI clients and the store", () => {
+    const FLAGGED: [string, string, string, string][] = [
+      ["a relative import into src/shell/", 'import { x } from "../../shell/desktop/x";', "../../shell/desktop/x", "src/shell/"],
+      ["an import type from the store", 'import type { Store } from "../../core/store";', "../../core/store", "src/core/store/"],
+      ["a re-export from the AI client", 'export * from "../../ai/client";', "../../ai/client", "src/ai/"],
+      ["a require call into src/shell/", 'const x = require("../../shell/x");', "../../shell/x", "src/shell/"],
+      ["a dynamic import into src/shell/", 'const x = await import("../../shell/x");', "../../shell/x", "src/shell/"],
+      ["a rooted specifier into the store", 'import { T } from "src/core/store/types";', "src/core/store/types", "src/core/store/"],
+      ["an @/ alias into the shell", 'import { x } from "@/shell/x";', "@/shell/x", "src/shell/"],
+    ];
+
+    it.each(FLAGGED)("%s", (_label, content, specifier, target) => {
+      const findings = kit(content);
+      expect(findings).toHaveLength(1);
+      expect(findings[0]).toMatchObject({ file: KIT_FILE, line: 1 });
+      expect(findings[0]?.reason).toContain(`"${specifier}"`);
+      expect(findings[0]?.reason).toContain(target);
+    });
+
+    it("reports the 1-based line of each finding", () => {
+      const content = text('import { a } from "../../core/genome";', "", 'import { b } from "../../shell/b";');
+      expect(lineNumbers(kit(content))).toEqual([3]);
+    });
+  });
+
+  describe("allows everything else", () => {
+    it.each([
+      "react",
+      "../../core/genome",
+      "../../core/time/clock",
+      "../../core/visual",
+      "../../i18n/en.json",
+      "../shared/Skeleton",
+      "../../core/storefront/x",
+    ])("import from %s", (specifier) => {
+      expect(kit(`import { x } from "${specifier}";`)).toEqual([]);
+    });
+  });
+
+  describe("file selection", () => {
+    const LEAK = 'import { x } from "../../shell/x";';
+
+    it.each(["src/shell/a.ts", "src/core/a.ts"])("skips files outside src/kit/: %s", (path) => {
+      expect(kit(LEAK, path)).toEqual([]);
+    });
+
+    it.each(["json", "css"])("skips .%s files under src/kit/", (extension) => {
+      expect(kit(LEAK, `src/kit/list/a.${extension}`)).toEqual([]);
+    });
+
+    it("scans test files under src/kit/", () => {
+      expect(kit(LEAK, "src/kit/list/List.test.tsx")).toMatchObject([{ file: "src/kit/list/List.test.tsx", line: 1 }]);
     });
   });
 });

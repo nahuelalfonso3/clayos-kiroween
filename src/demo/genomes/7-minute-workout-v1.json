@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "id": "7-minute-workout-v1",
+  "species": "7-minute-workout",
+  "gen": 1,
+  "parents": [],
+  "born": "2026-11-23T08:00:00Z",
+  "request": "A 7-minute workout that moves on by itself",
+  "purpose": "Finish a full workout without watching the clock",
+  "environments": [
+    "any"
+  ],
+  "blocks": [
+    {
+      "id": "workout",
+      "type": "timer",
+      "props": {
+        "autoAdvance": true,
+        "steps": [
+          {
+            "label": "Jumping jacks",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Wall sit"
+          },
+          {
+            "label": "Wall sit",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Push-ups"
+          },
+          {
+            "label": "Push-ups",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Abdominal crunches"
+          },
+          {
+            "label": "Abdominal crunches",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Step-ups onto a chair"
+          },
+          {
+            "label": "Step-ups onto a chair",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Squats"
+          },
+          {
+            "label": "Squats",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Triceps dips on a chair"
+          },
+          {
+            "label": "Triceps dips on a chair",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Plank"
+          },
+          {
+            "label": "Plank",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: High knees"
+          },
+          {
+            "label": "High knees",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Lunges"
+          },
+          {
+            "label": "Lunges",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Push-ups with rotation"
+          },
+          {
+            "label": "Push-ups with rotation",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          },
+          {
+            "label": "Rest",
+            "seconds": 10,
+            "hint": "Next: Side plank"
+          },
+          {
+            "label": "Side plank",
+            "seconds": 30,
+            "hint": "Go at a pace you can hold."
+          }
+        ]
+      }
+    }
+  ],
+  "end": {
+    "when": "timerDone",
+    "message": "Workout done. Nice work."
+  },
+  "locked": [],
+  "hypothesis": null
+}

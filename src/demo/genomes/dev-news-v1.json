@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "dev-news-v1",
+  "species": "dev-news",
+  "gen": 1,
+  "parents": [],
+  "born": "2026-11-23T08:00:00Z",
+  "request": "Tech news without the feed",
+  "purpose": "Know what matters in tech today in under two minutes",
+  "environments": [
+    "any"
+  ],
+  "blocks": [
+    {
+      "id": "intro",
+      "type": "text",
+      "props": {
+        "template": "{{count news today}} stories worth your time"
+      },
+      "reads": "news"
+    },
+    {
+      "id": "digest",
+      "type": "cards",
+      "props": {
+        "limit": 7,
+        "fields": [
+          "title",
+          "summary",
+          "source"
+        ],
+        "markAsRead": true
+      },
+      "reads": "news"
+    }
+  ],
+  "end": {
+    "when": "allRead",
+    "message": "You're up to date."
+  },
+  "locked": [],
+  "hypothesis": null
+}

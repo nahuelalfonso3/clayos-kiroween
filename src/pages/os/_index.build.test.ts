@@ -98,17 +98,16 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1)", () => {
     expect(declarations).toEqual(EXPECTED);
   });
 
-  it("renders an empty body painted by the genome utilities", () => {
-    const body = bodyOf(html);
-    expect(body.attributes.trim()).toBe('class="bg-ground text-ink font-ui"');
-    expect(body.inner).toBe("");
+  it("paints the body with the genome utilities", () => {
+    expect(bodyOf(html).attributes.trim()).toBe('class="bg-ground text-ink font-ui"');
   });
 
-  it("ships no script, no island and no JavaScript reference in the page", () => {
-    expect(html).not.toMatch(/<script/i);
-    expect(html).not.toMatch(/astro-island|astro-slot|client:/i);
-    expect(html).not.toMatch(/\.m?js\b/);
-    expect(html).not.toMatch(/rel="modulepreload"/i);
+  it("mounts exactly one island and ships its hydration script", () => {
+    expect(html.match(/<astro-island\b/g)).toHaveLength(1);
+    expect(html).toMatch(/client="only"/);
+    expect(html).toMatch(/component-url="\/_astro\/[^"]+\.js"/);
+    expect(html).toMatch(/renderer-url="\/_astro\/[^"]+\.js"/);
+    expect(html).toMatch(/<script\b/i);
   });
 
   it("loads its stylesheet from /_astro/ and that file is in the build", () => {

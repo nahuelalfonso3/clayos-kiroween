@@ -1,0 +1,44 @@
+---
+/**
+ * The kit gallery at /os/kit (Requirements 22.1 to 22.5).
+ *
+ * Every visual genome file under genomes/visual/ becomes one section, so a new
+ * file adds a section with no code change. Each section scopes its theme with
+ * its own CSS variables. The gallery is rendered statically; the pieces hold
+ * no interaction that needs a client island here.
+ */
+import "@fontsource/instrument-serif/index.css";
+import "@fontsource/geist/index.css";
+import "@fontsource/geist-mono/index.css";
+import "../../styles/global.css";
+import en from "../../i18n/en.json";
+import { GallerySection } from "../../kit/gallery";
+import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables, parseVisualGenome } from "../../core/visual";
+import type { VisualGenome } from "../../core/visual";
+
+const files = import.meta.glob("../../../genomes/visual/*.json", { eager: true, import: "default" });
+
+const genomes: VisualGenome[] = Object.entries(files)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([path, raw]) => {
+    const result = parseVisualGenome(raw);
+    if (!result.ok) throw new Error(`Invalid visual genome ${path}`);
+    return result.value;
+  });
+
+const rootRule = cssVariablesToRootRule(toCssVariables(DEFAULT_VISUAL_GENOME));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{en["gallery.title"]} · {en["os.title"]}</title>
+    <style is:inline set:html={rootRule}></style>
+  </head>
+  <body class="bg-ground text-ink font-ui">
+    <h1 class="p-6 font-display text-4xl">{en["gallery.title"]}</h1>
+    {genomes.map((genome) => <GallerySection genome={genome} />)}
+  </body>
+</html>

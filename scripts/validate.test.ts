@@ -94,11 +94,11 @@ function lowContrastGenome(): VisualGenome {
   return { ...genome, id: "visual-low-contrast", colors: { ...genome.colors, ink: genome.colors.ground } };
 }
 
-type CheckName = "schema" | "contrast" | "customCursors" | "coreBoundary" | "determinism";
+type CheckName = "schema" | "contrast" | "customCursors" | "coreBoundary" | "determinism" | "kitBoundary";
 
 /** The names of the checks that reported something. */
 function failingChecks(report: ValidationReport): CheckName[] {
-  const names: CheckName[] = ["schema", "contrast", "customCursors", "coreBoundary", "determinism"];
+  const names: CheckName[] = ["schema", "contrast", "customCursors", "coreBoundary", "determinism", "kitBoundary"];
   return names.filter((name) => report[name].length > 0);
 }
 
@@ -432,6 +432,28 @@ describe("core import boundary (Requirement 2.3)", () => {
     const report = runValidation(root);
     expect(report.ok).toBe(true);
     expect(report.coreBoundary).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Kit import boundary (Requirement 10.3)
+// ---------------------------------------------------------------------------
+
+describe("kit import boundary (Requirement 10.3)", () => {
+  it("fails a kit piece importing from src/shell/, naming the file, the line and the reason", () => {
+    const root = makeCleanTree();
+    write(root, "src/kit/list/leaky.tsx", lines('import { x } from "../../shell/x";', "export const y = x;"));
+
+    const report = runValidation(root);
+    expect(report.ok).toBe(false);
+    expect(failingChecks(report)).toEqual(["kitBoundary"]);
+    expect(report.kitBoundary).toHaveLength(1);
+    expect(report.kitBoundary[0]).toMatchObject({ file: "src/kit/list/leaky.tsx", line: 1 });
+    expect(report.kitBoundary[0]?.reason).toContain("src/shell/");
+
+    const output = formatReport(report);
+    expect(output).toContain("FAIL Kit import boundary (1)");
+    expect(output).toContain("src/kit/list/leaky.tsx:1:");
   });
 });
 

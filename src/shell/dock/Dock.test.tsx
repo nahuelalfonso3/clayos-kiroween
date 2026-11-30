@@ -1,0 +1,69 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import en from "../../i18n/en.json";
+import { createTranslator } from "../../i18n/translate";
+import { Dock } from "./Dock";
+
+const t = createTranslator(en);
+const apps = [
+  { id: "7-minute-workout", species: "7-minute-workout" },
+  { id: "spending", species: "spending" },
+  { id: "dev-news", species: "dev-news" },
+];
+
+function setup(open: string[] = []) {
+  const cb = { onOpenApp: vi.fn(), onNewApp: vi.fn(), onOpenPlaceholder: vi.fn() };
+  const utils = render(<Dock apps={apps} openAppIds={new Set(open)} t={t} {...cb} />);
+  return { ...utils, ...cb };
+}
+
+afterEach(cleanup);
+
+describe("Dock", () => {
+  it("lists app tiles in order with monograms, then new, lab and fossil tiles (7.2, 7.3, 7.4)", () => {
+    setup();
+    const labels = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    expect(labels).toEqual([
+      "Open 7-Minute Workout",
+      "Open Spending",
+      "Open Dev News",
+      "Ask for a new app",
+      "Open the Evolution lab",
+      "Open the Fossil record",
+    ]);
+    const monograms = screen.getAllByRole("button").slice(0, 3).map((b) => b.textContent);
+    expect(monograms).toEqual(["Wo", "Sp", "Dn"]);
+  });
+
+  it("marks only apps with an open window (7.2)", () => {
+    setup(["spending"]);
+    const dots = screen.getAllByTestId("open-dot").map((d) => d.getAttribute("data-open"));
+    expect(dots).toEqual(["false", "true", "false"]);
+  });
+
+  it("calls onOpenApp with the app id", () => {
+    const { onOpenApp } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Open Dev News" }));
+    expect(onOpenApp).toHaveBeenCalledWith("dev-news");
+  });
+
+  it("calls the New_App_Tile callback (7.5)", () => {
+    const { onNewApp } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Ask for a new app" }));
+    expect(onNewApp).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls the placeholder callbacks (7.6, 7.7)", () => {
+    const { onOpenPlaceholder } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Open the Evolution lab" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open the Fossil record" }));
+    expect(onOpenPlaceholder).toHaveBeenNthCalledWith(1, "evolution-lab");
+    expect(onOpenPlaceholder).toHaveBeenNthCalledWith(2, "fossil-record");
+  });
+
+  it("names the navigation landmark (7.9)", () => {
+    setup();
+    expect(screen.getByRole("navigation", { name: "Apps" })).toBeTruthy();
+  });
+});

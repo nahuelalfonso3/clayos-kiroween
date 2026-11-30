@@ -19,6 +19,9 @@
  *  - `findCoreBoundaryViolations`: `src/core/**` files with extension `.ts`, `.tsx`,
  *    `.js`, `.mjs`, `.cjs`, `.mts` or `.cts`, parsed with the TypeScript compiler API.
  *  - `findDeterminismViolations`: the same files, except `src/core/time/**`.
+ *  - `findKitBoundaryViolations`: `src/kit/**` code files (tests included). Flags
+ *    module references that resolve into `src/shell`, `src/ai` or `src/core/store`,
+ *    using the same module-reference walk as the core boundary scan.
  *
  * Core boundary rules
  *  - Module references flagged: static imports (`import type` and `import { type X }`
@@ -329,52 +332,75 @@ function globalReason(name: string): string {
     : `uses the global "${name}"; the core never touches the DOM or browser storage`;
 }
 
-function scanBoundary(file: ParsedCoreFile): Finding[] {
-  const { path, sourceFile, declared } = file;
-  const findings: Finding[] = [];
+/** One module reference in a file: the node to locate it by, how it is written, and its string specifier. */
+interface ModuleReference {
+  readonly node: ts.Node;
+  readonly verb: string;
+  readonly specifier: string;
+}
 
-  const reportModule = (node: ts.Node, verb: string, specifier: string): void => {
-    const why = forbiddenSpecifierReason(path, specifier);
-    if (why !== null) {
-      findings.push({ file: path, line: lineOf(sourceFile, node), reason: `${verb} "${specifier}": ${why}` });
-    }
-  };
-  const reportGlobal = (node: ts.Node, name: string): void => {
-    findings.push({ file: path, line: lineOf(sourceFile, node), reason: globalReason(name) });
+/**
+ * Every module reference with a string-literal specifier: static imports (type imports
+ * included), re-exports, `import x = require()`, `import()` calls and type nodes, and
+ * `require()` calls. Shared by the core and kit boundary scans.
+ */
+function listModuleReferences(sourceFile: ts.SourceFile): ModuleReference[] {
+  const references: ModuleReference[] = [];
+  const add = (node: ts.Node, verb: string, specifier: string): void => {
+    references.push({ node, verb, specifier });
   };
 
   walk(sourceFile, (node) => {
-    // Module references.
     if (ts.isImportDeclaration(node)) {
       if (ts.isStringLiteralLike(node.moduleSpecifier)) {
-        reportModule(node.moduleSpecifier, "imports", node.moduleSpecifier.text);
+        add(node.moduleSpecifier, "imports", node.moduleSpecifier.text);
       }
     } else if (ts.isExportDeclaration(node)) {
       if (node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
-        reportModule(node.moduleSpecifier, "re-exports from", node.moduleSpecifier.text);
+        add(node.moduleSpecifier, "re-exports from", node.moduleSpecifier.text);
       }
     } else if (ts.isImportEqualsDeclaration(node)) {
       const reference = node.moduleReference;
       if (ts.isExternalModuleReference(reference) && ts.isStringLiteralLike(reference.expression)) {
-        reportModule(reference.expression, "requires", reference.expression.text);
+        add(reference.expression, "requires", reference.expression.text);
       }
     } else if (ts.isImportTypeNode(node)) {
       if (ts.isLiteralTypeNode(node.argument) && ts.isStringLiteralLike(node.argument.literal)) {
-        reportModule(node.argument.literal, "imports a type from", node.argument.literal.text);
+        add(node.argument.literal, "imports a type from", node.argument.literal.text);
       }
     } else if (ts.isCallExpression(node)) {
       const [first] = node.arguments;
       const callee = node.expression;
       if (first && ts.isStringLiteralLike(first)) {
         if (callee.kind === ts.SyntaxKind.ImportKeyword) {
-          reportModule(first, "dynamically imports", first.text);
+          add(first, "dynamically imports", first.text);
         } else if (ts.isIdentifier(callee) && callee.text === "require") {
           // Not subject to the shadowing rule: `const require = createRequire(...)` is still a require.
-          reportModule(first, "requires", first.text);
+          add(first, "requires", first.text);
         }
       }
     }
+  });
 
+  return references;
+}
+
+function scanBoundary(file: ParsedCoreFile): Finding[] {
+  const { path, sourceFile, declared } = file;
+  const findings: Finding[] = [];
+
+  for (const { node, verb, specifier } of listModuleReferences(sourceFile)) {
+    const why = forbiddenSpecifierReason(path, specifier);
+    if (why !== null) {
+      findings.push({ file: path, line: lineOf(sourceFile, node), reason: `${verb} "${specifier}": ${why}` });
+    }
+  }
+
+  const reportGlobal = (node: ts.Node, name: string): void => {
+    findings.push({ file: path, line: lineOf(sourceFile, node), reason: globalReason(name) });
+  };
+
+  walk(sourceFile, (node) => {
     // Global use.
     if (ts.isIdentifier(node)) {
       if (FORBIDDEN_GLOBALS.has(node.text) && !declared.has(node.text) && isValueReference(node)) {
@@ -419,6 +445,42 @@ export function findCoreBoundaryViolations(files: readonly SourceFile[]): Findin
     const path = normalizePath(file.path);
     if (!isCoreSource(path)) continue;
     findings.push(...scanBoundary(parseCoreFile(path, file.content)));
+  }
+  return sortAndDedupe(findings);
+}
+
+// ---------------------------------------------------------------------------
+// Kit boundary scan (AST)
+// ---------------------------------------------------------------------------
+
+const KIT_PREFIX = "src/kit/";
+
+/** Directories under `src/` that kit pieces must never depend on. */
+const KIT_FORBIDDEN_TARGETS = ["src/shell", "src/ai", "src/core/store"] as const;
+
+/**
+ * Kit files that depend on `src/shell/`, `src/ai/` or `src/core/store/` (Requirement 10.3).
+ * Kit pieces render a block and emit events; they never reach the shell, the AI clients or
+ * the store. Applies to `src/kit/**` files with a code extension, test files included.
+ * Type imports count, and so do relative, rooted and `@/` or `~/` specifiers.
+ */
+export function findKitBoundaryViolations(files: readonly SourceFile[]): Finding[] {
+  const findings: Finding[] = [];
+  for (const file of files) {
+    const path = normalizePath(file.path);
+    if (!path.startsWith(KIT_PREFIX) || !CORE_EXTENSION.test(path)) continue;
+    const sourceFile = ts.createSourceFile(path, file.content, ts.ScriptTarget.Latest, true);
+    for (const { node, verb, specifier } of listModuleReferences(sourceFile)) {
+      const resolved = resolveRepoPath(path, specifier);
+      if (resolved === null) continue;
+      const target = KIT_FORBIDDEN_TARGETS.find((dir) => resolved === dir || resolved.startsWith(`${dir}/`));
+      if (target === undefined) continue;
+      findings.push({
+        file: path,
+        line: lineOf(sourceFile, node),
+        reason: `${verb} "${specifier}": it resolves into ${target}/, which kit pieces must not depend on (they emit events and write requests instead)`,
+      });
+    }
   }
   return sortAndDedupe(findings);
 }

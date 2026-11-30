@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "id": "spending-v1",
+  "species": "spending",
+  "gen": 1,
+  "parents": [],
+  "born": "2026-11-23T08:00:00Z",
+  "request": "Track what I spend",
+  "purpose": "Log an expense and see the week's total",
+  "environments": [
+    "any"
+  ],
+  "blocks": [
+    {
+      "id": "log",
+      "type": "form",
+      "props": {
+        "fields": [
+          {
+            "name": "entry",
+            "kind": "free-text",
+            "placeholder": "Coffee 180"
+          }
+        ]
+      },
+      "writes": "expenses"
+    },
+    {
+      "id": "total",
+      "type": "text",
+      "props": {
+        "template": "This week: {{sum expenses.amount week}}"
+      },
+      "reads": "expenses"
+    },
+    {
+      "id": "week",
+      "type": "chart",
+      "props": {
+        "days": 7,
+        "field": "amount"
+      },
+      "reads": "expenses"
+    },
+    {
+      "id": "list",
+      "type": "list",
+      "props": {
+        "groupBy": "day"
+      },
+      "reads": "expenses"
+    }
+  ],
+  "locked": [],
+  "hypothesis": null
+}

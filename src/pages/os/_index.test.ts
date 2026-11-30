@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { getContainerRenderer } from "@astrojs/react/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { loadRenderers } from "astro:container";
 import { beforeAll, describe, expect, it } from "vitest";
 import en from "../../i18n/en.json";
 import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables } from "../../core/visual";
@@ -36,7 +38,8 @@ describe("boot page rendered through the container (Requirements 10.2 to 10.5, 1
   let html = "";
 
   beforeAll(async () => {
-    const container = await AstroContainer.create();
+    const renderers = await loadRenderers([getContainerRenderer()]);
+    const container = await AstroContainer.create({ renderers });
     html = await container.renderToString(BootPage);
   });
 
@@ -49,7 +52,8 @@ describe("boot page rendered through the container (Requirements 10.2 to 10.5, 1
   });
 
   it("declares exactly those 20 --clay-* properties in one inline :root rule", () => {
-    expect(styleBlocks(html)).toHaveLength(1);
+    // Astro adds one fixed island style next to the page's own rule.
+    expect(styleBlocks(html).filter((block) => block.startsWith(":root {"))).toHaveLength(1);
     expect(inlineRootDeclarations(html)).toEqual(EXPECTED);
   });
 
@@ -66,15 +70,17 @@ describe("boot page rendered through the container (Requirements 10.2 to 10.5, 1
     expect(metaContent(html, "description")).toBe(en["os.description"]);
   });
 
-  it("paints the empty body with the genome utilities and renders no interface", () => {
-    const body = bodyOf(html);
-    expect(body.attributes.trim()).toBe('class="bg-ground text-ink font-ui"');
-    expect(body.inner).toBe("");
+  it("paints the body with the genome utilities", () => {
+    expect(bodyOf(html).attributes.trim()).toBe('class="bg-ground text-ink font-ui"');
   });
 
-  it("has no script and no island", () => {
-    expect(html).not.toMatch(/<script/i);
-    expect(html).not.toMatch(/astro-island|astro-slot|client:/i);
+  it("has exactly one client:only React island and no other server-rendered UI", () => {
+    expect(html.match(/<astro-island\b/g)).toHaveLength(1);
+    expect(html).toMatch(/client="only"/);
+    expect(html).toMatch(/renderer-url=/);
+    // client:only renders nothing on the server: the island holds no markup.
+    const inner = bodyOf(html).inner.replace(/<astro-island\b[\s\S]*?<\/astro-island>/, "");
+    expect(inner.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "").trim()).toBe("");
   });
 
   it("does not mention a cursor anywhere", () => {

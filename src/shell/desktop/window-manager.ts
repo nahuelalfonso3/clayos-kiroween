@@ -1,0 +1,232 @@
+/**
+ * Window manager: a pure, deterministic reducer. No DOM, clock or randomness.
+ * Total: unknown ids are ignored, bad numbers are clamped, it never throws.
+ */
+
+export interface WorkArea {
+  width: number;
+  height: number;
+}
+
+export interface ManagedWindow {
+  id: string;
+  kind: "app" | "placeholder";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  z: number;
+  openOrder: number;
+}
+
+export interface DesktopState {
+  windows: ManagedWindow[];
+  focusedId: string | null;
+  work: WorkArea;
+  nextZ: number;
+  nextOpenOrder: number;
+}
+
+export type WindowAction =
+  | { type: "open"; id: string; kind: ManagedWindow["kind"] }
+  | { type: "focus"; id: string }
+  | { type: "close"; id: string }
+  | { type: "moveTo"; id: string; x: number; y: number }
+  | { type: "resizeTo"; id: string; width: number; height: number }
+  | { type: "snap"; id: string; side: "left" | "right" }
+  | { type: "sideBySide"; a: string; b: string }
+  | { type: "viewportResize"; work: WorkArea };
+
+export const MIN_WIDTH = 320;
+export const MIN_HEIGHT = 200;
+export const CASCADE = 32;
+export const NARROW = 640;
+
+const DEFAULT_WIDTH = 560;
+const DEFAULT_HEIGHT = 480;
+
+/** Finite number or the fallback; keeps the reducer total on bad input. */
+function num(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+function between(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), Math.max(min, max));
+}
+
+function cleanWork(work: WorkArea | undefined, fallback: WorkArea): WorkArea {
+  return {
+    width: Math.max(0, num(work?.width, fallback.width)),
+    height: Math.max(0, num(work?.height, fallback.height)),
+  };
+}
+
+/** Fit size to the minimum (or the Work_Area when smaller), then position inside the Work_Area. */
+function clampRect(
+  work: WorkArea,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): Pick<ManagedWindow, "x" | "y" | "width" | "height"> {
+  const w = between(width, Math.min(MIN_WIDTH, work.width), work.width);
+  const h = between(height, Math.min(MIN_HEIGHT, work.height), work.height);
+  return {
+    width: w,
+    height: h,
+    x: between(x, 0, work.width - w),
+    y: between(y, 0, work.height - h),
+  };
+}
+
+export function initDesktop(work: WorkArea): DesktopState {
+  return {
+    windows: [],
+    focusedId: null,
+    work: cleanWork(work, { width: 0, height: 0 }),
+    nextZ: 1,
+    nextOpenOrder: 1,
+  };
+}
+
+function find(state: DesktopState, id: string): ManagedWindow | undefined {
+  return state.windows.find((w) => w.id === id);
+}
+
+function replace(state: DesktopState, next: ManagedWindow): DesktopState {
+  return { ...state, windows: state.windows.map((w) => (w.id === next.id ? next : w)) };
+}
+
+function focus(state: DesktopState, id: string): DesktopState {
+  const win = find(state, id);
+  if (!win) return state;
+  if (state.focusedId === id) return state;
+  return {
+    ...replace(state, { ...win, z: state.nextZ }),
+    focusedId: id,
+    nextZ: state.nextZ + 1,
+  };
+}
+
+function open(state: DesktopState, id: string, kind: ManagedWindow["kind"]): DesktopState {
+  if (typeof id !== "string") return state;
+  if (find(state, id)) return focus(state, id);
+  const safeKind = kind === "placeholder" ? "placeholder" : "app";
+  const { work } = state;
+
+  const latest = state.windows.reduce<ManagedWindow | undefined>(
+    (best, w) => (!best || w.openOrder > best.openOrder ? w : best),
+    undefined,
+  );
+  const x = latest ? latest.x + CASCADE : CASCADE;
+  const y = latest ? latest.y + CASCADE : CASCADE;
+  const width = work.width < NARROW ? work.width : DEFAULT_WIDTH;
+
+  const win: ManagedWindow = {
+    id,
+    kind: safeKind,
+    ...clampRect(work, x, y, width, DEFAULT_HEIGHT),
+    z: state.nextZ,
+    openOrder: state.nextOpenOrder,
+  };
+  return {
+    ...state,
+    windows: [...state.windows, win],
+    focusedId: id,
+    nextZ: state.nextZ + 1,
+    nextOpenOrder: state.nextOpenOrder + 1,
+  };
+}
+
+function close(state: DesktopState, id: string): DesktopState {
+  if (!find(state, id)) return state;
+  const windows = state.windows.filter((w) => w.id !== id);
+  let focusedId = state.focusedId;
+  if (focusedId === id) {
+    focusedId = windows.reduce<ManagedWindow | undefined>(
+      (best, w) => (!best || w.z > best.z ? w : best),
+      undefined,
+    )?.id ?? null;
+  }
+  return { ...state, windows, focusedId };
+}
+
+/** Rect of the first or second half: left/right at full height, or top/bottom below NARROW. */
+function half(work: WorkArea, index: 0 | 1): Pick<ManagedWindow, "x" | "y" | "width" | "height"> {
+  if (work.width >= NARROW) {
+    const left = Math.floor(work.width / 2);
+    return index === 0
+      ? { x: 0, y: 0, width: left, height: work.height }
+      : { x: left, y: 0, width: work.width - left, height: work.height };
+  }
+  const top = Math.floor(work.height / 2);
+  return index === 0
+    ? { x: 0, y: 0, width: work.width, height: top }
+    : { x: 0, y: top, width: work.width, height: work.height - top };
+}
+
+export function windowReducer(state: DesktopState, action: WindowAction): DesktopState {
+  try {
+    switch (action.type) {
+      case "open":
+        return open(state, action.id, action.kind);
+      case "focus":
+        return focus(state, action.id);
+      case "close":
+        return close(state, action.id);
+      case "moveTo": {
+        const win = find(state, action.id);
+        if (!win) return state;
+        return replace(state, {
+          ...win,
+          ...clampRect(state.work, num(action.x, win.x), num(action.y, win.y), win.width, win.height),
+        });
+      }
+      case "resizeTo": {
+        const win = find(state, action.id);
+        if (!win) return state;
+        return replace(state, {
+          ...win,
+          ...clampRect(
+            state.work,
+            win.x,
+            win.y,
+            num(action.width, win.width),
+            num(action.height, win.height),
+          ),
+        });
+      }
+      case "snap": {
+        const win = find(state, action.id);
+        if (!win) return state;
+        const rect = half(state.work, action.side === "right" ? 1 : 0);
+        return focus(replace(state, { ...win, ...rect }), action.id);
+      }
+      case "sideBySide": {
+        const a = find(state, action.a);
+        const b = find(state, action.b);
+        if (!a || !b || a.id === b.id) return state;
+        const next = replace(
+          replace(state, { ...a, ...half(state.work, 0) }),
+          { ...b, ...half(state.work, 1) },
+        );
+        return next;
+      }
+      case "viewportResize": {
+        const work = cleanWork(action.work, state.work);
+        return {
+          ...state,
+          work,
+          windows: state.windows.map((w) => ({
+            ...w,
+            ...clampRect(work, w.x, w.y, w.width, w.height),
+          })),
+        };
+      }
+      default:
+        return state;
+    }
+  } catch {
+    return state;
+  }
+}

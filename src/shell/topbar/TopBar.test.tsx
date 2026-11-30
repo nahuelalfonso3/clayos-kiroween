@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+import { act, cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fixedClock, type Clock } from "../../core/time/clock";
+import en from "../../i18n/en.json";
+import { createTranslator } from "../../i18n/translate";
+import { TopBar } from "./TopBar";
+
+const t = createTranslator(en);
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("TopBar", () => {
+  it("shows the wordmark, environment chip, date and 24-hour time from the Clock (6.4, 6.5)", () => {
+    const at = new Date("2025-11-26T07:42:10Z");
+    const { container } = render(
+      <TopBar clock={fixedClock(at)} t={t} startedAt={at} timeZone="UTC" />,
+    );
+    const text = container.textContent ?? "";
+    expect(text).toContain("ClayOS");
+    expect(text).toContain("Everyday");
+    expect(text).toContain("since 7:42");
+    expect(text).toContain("Wed 26 Nov");
+    expect(text).toContain("7:42");
+  });
+
+  describe("with fake timers", () => {
+    beforeEach(() => vi.useFakeTimers());
+
+    it("refreshes after the minute changes and not before", () => {
+      let current = new Date("2025-11-26T21:04:50Z");
+      const clock: Clock = { now: () => new Date(current) };
+      const { container } = render(
+        <TopBar clock={clock} t={t} startedAt={current} timeZone="UTC" />,
+      );
+      const timeEl = () => container.querySelector("header > div:last-child > span.font-mono")?.textContent;
+      expect(timeEl()).toBe("21:04");
+
+      current = new Date("2025-11-26T21:04:58Z");
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(timeEl()).toBe("21:04");
+
+      current = new Date("2025-11-26T21:05:01Z");
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(timeEl()).toBe("21:05");
+    });
+  });
+});
