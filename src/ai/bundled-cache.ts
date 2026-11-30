@@ -1,0 +1,35 @@
+import { CacheEntrySchema, type ResponseCache } from "../pages/api/_birth/response-cache";
+import { NewsSnapshotSchema, type NewsSnapshot } from "../pages/api/_news/news-schema";
+
+/** What the client build carries so the demo path works with no network and no API credit. */
+export interface BundledCache {
+  readonly responses: ResponseCache;
+  readonly news: NewsSnapshot;
+}
+
+const birthFiles = import.meta.glob("/src/demo/cache/birth/*.json", {
+  eager: true,
+  import: "default",
+}) as Record<string, unknown>;
+
+const newsFiles = import.meta.glob("/src/demo/cache/news-snapshot.json", {
+  eager: true,
+  import: "default",
+}) as Record<string, unknown>;
+
+const EMPTY_NEWS: NewsSnapshot = { fetchedAt: "1970-01-01T00:00:00.000Z", stories: [] };
+
+/** The Response_Cache: every recorded birth file, parsed with the schema. Empty while no file exists. */
+export const BUNDLED_RESPONSES: ResponseCache = Object.keys(birthFiles)
+  .sort()
+  .map((path) => CacheEntrySchema.parse(birthFiles[path]));
+
+/** The News_Snapshot, or an empty one while the file is absent. */
+export const BUNDLED_NEWS: NewsSnapshot = (() => {
+  const raw = Object.values(newsFiles)[0];
+  if (raw === undefined) return EMPTY_NEWS;
+  const parsed = NewsSnapshotSchema.safeParse(raw);
+  return parsed.success ? parsed.data : EMPTY_NEWS;
+})();
+
+export const BUNDLED_CACHE: BundledCache = { responses: BUNDLED_RESPONSES, news: BUNDLED_NEWS };

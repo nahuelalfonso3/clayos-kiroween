@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   findCoreBoundaryViolations,
   findCustomCursors,
+  findApiKeyNameOutsideApi,
   findDeterminismViolations,
   findKitBoundaryViolations,
   type Finding,
@@ -668,5 +669,44 @@ describe("findDeterminismViolations (Requirement 14.7)", () => {
       const input = [file(DETERMINISM_FILE, "Date.now(); new Date(); Math.random();")];
       expect(findDeterminismViolations(input)).toEqual(findDeterminismViolations(input));
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+
+describe("findApiKeyNameOutsideApi (Requirement 14.5)", () => {
+  // Fixtures in scripts/ may write the name directly.
+  const NAME = "ANTHROPIC_API_KEY";
+  const scan = (path: string, content: string): Finding[] => findApiKeyNameOutsideApi([file(path, content)]);
+
+  it.each(["src/ai/leak.ts", "src/shell/desktop/Desktop.tsx", "src/core/store/a.ts", "src/pages/os/index.astro", "src/i18n/en.json"])(
+    "flags %s with its line and a reason",
+    (path) => {
+      const findings = scan(path, text("const a = 1;", `const k = process.env.${NAME};`));
+      expect(findings).toHaveLength(1);
+      expect(findings[0]).toMatchObject({ file: path, line: 2 });
+      expect(findings[0]?.reason).toContain(NAME);
+    },
+  );
+
+  it.each(["src/pages/api/_ai/env.ts", "src/pages/api/birth.ts", "src/pages/api/_birth/a.test.ts"])(
+    "allows %s",
+    (path) => {
+      expect(scan(path, `const k = process.env.${NAME};`)).toEqual([]);
+    },
+  );
+
+  it.each(["scripts/x.ts", "docs/readme.md", ".env.example", "README.md"])("ignores %s, outside src/", (path) => {
+    expect(scan(path, NAME)).toEqual([]);
+  });
+
+  it("flags comments and every offending line, and ignores a file that never names it", () => {
+    expect(lineNumbers(scan("src/ai/a.ts", text(`// ${NAME}`, "ok", `"${NAME}"`)))).toEqual([1, 3]);
+    expect(scan("src/ai/a.ts", "const key = 1;")).toEqual([]);
+  });
+
+  it("normalizes Windows separators", () => {
+    expect(scan("src\\ai\\leak.ts", NAME)).toHaveLength(1);
+    expect(scan("src\\pages\\api\\x.ts", NAME)).toEqual([]);
   });
 });

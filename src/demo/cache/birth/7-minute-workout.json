@@ -1,0 +1,133 @@
+{
+  "requests": [
+    "a 7-minute workout"
+  ],
+  "answer": {
+    "classification": "buildable",
+    "genome": {
+      "format": 1,
+      "id": "7-minute-workout-v1",
+      "species": "7-minute-workout",
+      "gen": 1,
+      "parents": [],
+      "born": "2026-11-30T17:26:20.726Z",
+      "request": "a 7-minute workout",
+      "purpose": "Finish a quick full-body workout without watching the clock.",
+      "environments": [
+        "any"
+      ],
+      "blocks": [
+        {
+          "id": "workout",
+          "type": "timer",
+          "props": {
+            "autoAdvance": true,
+            "steps": [
+              {
+                "label": "Jumping jacks",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Wall sit",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Push-ups",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Abdominal crunches",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Step-ups onto a chair",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Squats",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Triceps dips on a chair",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Plank",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "High knees",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Lunges",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Push-ups with rotation",
+                "seconds": 30
+              },
+              {
+                "label": "Rest",
+                "seconds": 10
+              },
+              {
+                "label": "Side plank",
+                "seconds": 30
+              }
+            ]
+          }
+        }
+      ],
+      "end": {
+        "when": "timerDone",
+        "message": "Workout done. Nice work."
+      },
+      "locked": [],
+      "hypothesis": null
+    },
+    "origin": "model"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T17:26:20.732Z"
+}

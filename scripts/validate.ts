@@ -2,7 +2,7 @@
  * `npm run validate`: the one command that catches invalid genomes, failing contrast,
  * custom cursors and a core that leaks into other layers (Requirements 2.3, 14).
  *
- * Six checks run on every invocation and ALL failures are collected before the
+ * Seven checks run on every invocation and ALL failures are collected before the
  * script reports anything, so one run shows everything that is wrong:
  *
  *  1. Schema validation. Every JSON file under `genomes/`, `src/demo/` and each
@@ -19,6 +19,8 @@
  *  5. Core determinism scan over `src/core/` outside `src/core/time/` (14.7).
  *  6. Kit import boundary scan over `src/kit/`: no imports of the shell, the AI
  *     clients or the store (clayos-desktop 10.3).
+ *  7. API key name scan over `src/` outside `src/pages/api/`: no line may contain
+ *     `ANTHROPIC_API_KEY` (clayos-birth 14.5, 20.4).
  *
  * Module layout
  *  - `runValidation(root, registry)`: reads the file system and returns a
@@ -54,6 +56,7 @@ import { checkAa } from "../src/core/visual/contrast";
 import { VisualGenomeSchema, type VisualGenome } from "../src/core/visual/schema";
 import {
   findCoreBoundaryViolations,
+  findApiKeyNameOutsideApi,
   findCustomCursors,
   findDeterminismViolations,
   findKitBoundaryViolations,
@@ -96,6 +99,8 @@ export interface ValidationReport {
   readonly determinism: readonly Finding[];
   /** Check 6: kit modules that import the shell, the AI clients or the store. */
   readonly kitBoundary: readonly Finding[];
+  /** Check 7: files outside `src/pages/api/` that name `ANTHROPIC_API_KEY`. */
+  readonly apiKeyName: readonly Finding[];
   /** Repo-relative paths of the files that passed their schema (they may still fail contrast). */
   readonly validated: readonly string[];
   /** Repo-relative paths of JSON files no registry entry matches. Never affects `ok`. */
@@ -237,7 +242,7 @@ function loadJson(rootDir: string, path: string): LoadedJson {
 // ---------------------------------------------------------------------------
 
 /**
- * Runs the six checks over the repository at `root` and returns what it found.
+ * Runs the seven checks over the repository at `root` and returns what it found.
  *
  * Never throws because of a failing check, and does not print. It can still throw on an
  * unexpected file-system error (for example a permission error on a folder), which the
@@ -283,12 +288,13 @@ export function runValidation(
     }
   }
 
-  // Checks 3 to 6: source scans. Each scan filters the paths it applies to.
+  // Checks 3 to 7: source scans. Each scan filters the paths it applies to.
   const sources = readSourceFiles(rootDir);
   const customCursors = findCustomCursors(sources);
   const coreBoundary = findCoreBoundaryViolations(sources);
   const determinism = findDeterminismViolations(sources);
   const kitBoundary = findKitBoundaryViolations(sources);
+  const apiKeyName = findApiKeyNameOutsideApi(sources);
 
   const ok =
     schema.length === 0 &&
@@ -296,9 +302,10 @@ export function runValidation(
     customCursors.length === 0 &&
     coreBoundary.length === 0 &&
     determinism.length === 0 &&
-    kitBoundary.length === 0;
+    kitBoundary.length === 0 &&
+    apiKeyName.length === 0;
 
-  return { schema, contrast, customCursors, coreBoundary, determinism, kitBoundary, validated, notValidatedYet, ok };
+  return { schema, contrast, customCursors, coreBoundary, determinism, kitBoundary, apiKeyName, validated, notValidatedYet, ok };
 }
 
 // ---------------------------------------------------------------------------
@@ -317,7 +324,8 @@ export function countProblems(report: ValidationReport): number {
     report.customCursors.length +
     report.coreBoundary.length +
     report.determinism.length +
-    report.kitBoundary.length
+    report.kitBoundary.length +
+    report.apiKeyName.length
   );
 }
 
@@ -366,7 +374,7 @@ function contrastLines(failure: ContrastFailure): string[] {
  * ```
  *
  * Sections appear in check order (schema, contrast, custom cursor, core boundary,
- * kit boundary, determinism), only for checks that have failures. `Passed schema validation` (a file
+ * kit boundary, determinism, API key name), only for checks that have failures. `Passed schema validation` (a file
  * listed there can still fail contrast) and `Not validated yet` are printed whenever they
  * are not empty. The last line is `validate: OK (n files validated)` or
  * `validate: FAILED (n problems)`. Pure: the output depends only on the report, in the
@@ -386,6 +394,7 @@ export function formatReport(report: ValidationReport): string {
   addSection("Core import boundary", report.coreBoundary.length, report.coreBoundary.map(formatFinding), true);
   addSection("Kit import boundary", report.kitBoundary.length, report.kitBoundary.map(formatFinding), true);
   addSection("Core determinism", report.determinism.length, report.determinism.map(formatFinding), true);
+  addSection("API key name outside src/pages/api", report.apiKeyName.length, report.apiKeyName.map(formatFinding), true);
   addSection("Passed schema validation", report.validated.length, report.validated, false);
   addSection("Not validated yet", report.notValidatedYet.length, report.notValidatedYet, false);
 

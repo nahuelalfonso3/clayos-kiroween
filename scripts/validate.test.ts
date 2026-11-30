@@ -94,11 +94,26 @@ function lowContrastGenome(): VisualGenome {
   return { ...genome, id: "visual-low-contrast", colors: { ...genome.colors, ink: genome.colors.ground } };
 }
 
-type CheckName = "schema" | "contrast" | "customCursors" | "coreBoundary" | "determinism" | "kitBoundary";
+type CheckName =
+  | "schema"
+  | "contrast"
+  | "customCursors"
+  | "coreBoundary"
+  | "determinism"
+  | "kitBoundary"
+  | "apiKeyName";
 
 /** The names of the checks that reported something. */
 function failingChecks(report: ValidationReport): CheckName[] {
-  const names: CheckName[] = ["schema", "contrast", "customCursors", "coreBoundary", "determinism", "kitBoundary"];
+  const names: CheckName[] = [
+    "schema",
+    "contrast",
+    "customCursors",
+    "coreBoundary",
+    "determinism",
+    "kitBoundary",
+    "apiKeyName",
+  ];
   return names.filter((name) => report[name].length > 0);
 }
 
@@ -500,19 +515,19 @@ describe("core determinism scan (Requirement 14.7)", () => {
 // ---------------------------------------------------------------------------
 
 describe('"not validated yet" files (Requirements 14.10, 14.11)', () => {
-  it("lists a src/demo/requests.json-shaped file and still succeeds", () => {
+  it("lists a src/demo/week/x.json-shaped file and still succeeds", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/requests.json", [{ text: "Track what I spend" }, { text: "A 7-minute workout timer" }]);
+    writeJson(root, "src/demo/week/x.json", [{ text: "Track what I spend" }, { text: "A 7-minute workout timer" }]);
 
     const report = runValidation(root);
     expect(report.ok).toBe(true);
-    expect(report.notValidatedYet).toEqual(["src/demo/requests.json"]);
-    expect(report.validated).not.toContain("src/demo/requests.json");
+    expect(report.notValidatedYet).toEqual(["src/demo/week/x.json"]);
+    expect(report.validated).not.toContain("src/demo/week/x.json");
     expect(report.schema).toEqual([]);
 
     const output = formatReport(report);
     expect(output).toContain("Not validated yet (1)");
-    expect(output).toContain("  src/demo/requests.json");
+    expect(output).toContain("  src/demo/week/x.json");
     expect(output.split("\n").at(-1)).toBe("validate: OK (2 files validated)");
   });
 
@@ -530,12 +545,12 @@ describe('"not validated yet" files (Requirements 14.10, 14.11)', () => {
 
   it("keeps listing unmatched files when something else fails, without counting them as problems", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/requests.json", ["Track what I spend"]);
+    writeJson(root, "src/demo/week/x.json", ["Track what I spend"]);
     write(root, "src/shell/hidden.css", lines("a { cursor: none; }"));
 
     const report = runValidation(root);
     expect(report.ok).toBe(false);
-    expect(report.notValidatedYet).toEqual(["src/demo/requests.json"]);
+    expect(report.notValidatedYet).toEqual(["src/demo/week/x.json"]);
     expect(countProblems(report)).toBe(1);
     expect(formatReport(report).split("\n").at(-1)).toBe("validate: FAILED (1 problem)");
   });
@@ -547,7 +562,7 @@ describe('"not validated yet" files (Requirements 14.10, 14.11)', () => {
 
 describe("a custom registry (Requirement 14.12)", () => {
   const requestsEntry: RegistryEntry = {
-    pattern: "src/demo/requests.json",
+    pattern: "src/demo/week/x.json",
     schemaName: "birth-requests",
     schema: z.array(z.string()).min(1),
   };
@@ -555,29 +570,29 @@ describe("a custom registry (Requirement 14.12)", () => {
 
   it("validates a newly registered file with the new schema", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/requests.json", ["Track what I spend", "A 7-minute workout timer"]);
+    writeJson(root, "src/demo/week/x.json", ["Track what I spend", "A 7-minute workout timer"]);
 
     const report = runValidation(root, extended);
     expect(report.ok).toBe(true);
-    expect(report.validated).toContain("src/demo/requests.json");
+    expect(report.validated).toContain("src/demo/week/x.json");
     expect(report.notValidatedYet).toEqual([]);
   });
 
   it("reports a newly registered file that breaks its schema, naming the schema and the field", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/requests.json", ["Track what I spend", 7]);
+    writeJson(root, "src/demo/week/x.json", ["Track what I spend", 7]);
 
     const withDefault = runValidation(root);
     expect(withDefault.ok).toBe(true);
-    expect(withDefault.notValidatedYet).toEqual(["src/demo/requests.json"]);
+    expect(withDefault.notValidatedYet).toEqual(["src/demo/week/x.json"]);
 
     const report = runValidation(root, extended);
     expect(report.ok).toBe(false);
     expect(failingChecks(report)).toEqual(["schema"]);
-    const failure = schemaFailure(report, "src/demo/requests.json");
+    const failure = schemaFailure(report, "src/demo/week/x.json");
     expect(failure.schemaName).toBe("birth-requests");
     expect(fieldPaths(failure)).toEqual(["1"]);
-    expect(formatReport(report)).toContain("  src/demo/requests.json: 1: ");
+    expect(formatReport(report)).toContain("  src/demo/week/x.json: 1: ");
   });
 
   it("runs the same contrast check on a new entry that uses the visual genome schema", () => {
@@ -598,6 +613,73 @@ describe("a custom registry (Requirement 14.12)", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Birth demo files and the API key name (Requirements 14.5, 20.1 to 20.4)
+// ---------------------------------------------------------------------------
+
+describe("birth cache entries (Requirements 20.1, 20.4)", () => {
+  const born = (origin: string, recordedWith?: string) => ({
+    requests: ["Track what I spend"],
+    answer: { classification: "buildable", genome: readRepoJson<AppGenome>(DEV_NEWS), origin },
+    ...(recordedWith === undefined ? {} : { recordedWith }),
+    recordedAt: "2026-11-30T10:00:00Z",
+  });
+
+  it("fails a cache entry without recordedWith, naming the file", () => {
+    const root = makeCleanTree();
+    writeJson(root, "src/demo/cache/birth/x.json", born("model"));
+
+    const report = runValidation(root);
+    expect(report.ok).toBe(false);
+    expect(failingChecks(report)).toEqual(["schema"]);
+    const failure = schemaFailure(report, "src/demo/cache/birth/x.json");
+    expect(failure.schemaName).toBe("cache-entry");
+    expect(formatReport(report)).toContain("src/demo/cache/birth/x.json: ");
+  });
+
+  it("fails a cache entry whose origin is fallback-template, naming the file", () => {
+    const root = makeCleanTree();
+    writeJson(root, "src/demo/cache/birth/x.json", born("fallback-template", "claude-sonnet-5-5"));
+
+    const report = runValidation(root);
+    expect(failingChecks(report)).toEqual(["schema"]);
+    expect(schemaFailure(report, "src/demo/cache/birth/x.json").schemaName).toBe("cache-entry");
+  });
+
+  it("passes a valid cache entry, and a repo with no src/demo/cache/ at all", () => {
+    const root = makeCleanTree();
+    expect(runValidation(root).ok).toBe(true);
+    writeJson(root, "src/demo/cache/birth/x.json", born("model", "claude-sonnet-5-5"));
+    const report = runValidation(root);
+    expect(report.ok).toBe(true);
+    expect(report.validated).toContain("src/demo/cache/birth/x.json");
+  });
+});
+
+describe("API key name check (Requirement 14.5)", () => {
+  const KEY_NAME = ["ANTHROPIC", "API", "KEY"].join("_");
+
+  it("fails a file outside src/pages/api/ that names the variable", () => {
+    const root = makeCleanTree();
+    write(root, "src/ai/leak.ts", lines(`export const name = "${KEY_NAME}";`));
+
+    const report = runValidation(root);
+    expect(report.ok).toBe(false);
+    expect(failingChecks(report)).toEqual(["apiKeyName"]);
+    expect(report.apiKeyName).toEqual([expect.objectContaining({ file: "src/ai/leak.ts", line: 1 })]);
+    expect(formatReport(report)).toContain("FAIL API key name outside src/pages/api (1)");
+  });
+
+  it("passes a file under src/pages/api/ that names it", () => {
+    const root = makeCleanTree();
+    write(root, "src/pages/api/_ai/env.ts", lines(`export const name = "${KEY_NAME}";`));
+
+    const report = runValidation(root);
+    expect(report.ok).toBe(true);
+    expect(report.apiKeyName).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Several failures at once, and stable output
 // ---------------------------------------------------------------------------
 
@@ -608,7 +690,7 @@ describe("all failures in one run, in a stable order", () => {
     write(root, "src/core/evolution/roll.ts", lines("export const roll = (): number => Math.random();"));
     write(root, "src/core/store/leaky.ts", lines('import { openWindow } from "../../shell/desktop";', "export const open = openWindow;"));
     write(root, "src/shell/hidden.css", lines("a { cursor: none; }"));
-    writeJson(root, "src/demo/requests.json", ["Track what I spend"]);
+    writeJson(root, "src/demo/week/x.json", ["Track what I spend"]);
     writeJson(root, "genomes/visual/z-low-contrast.json", lowContrastGenome());
     write(root, "genomes/visual/m-broken.json", '{ "format": 1,');
     writeJson(root, "genomes/apps/a-bad.json", { ...readRepoJson<AppGenome>(DEV_NEWS), id: "a-bad-v1", blocks: [] });
@@ -666,7 +748,7 @@ describe("main: exit status and output", () => {
 
   it("sets exit code 0 when the only extra file is listed as not validated yet", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/requests.json", ["Track what I spend"]);
+    writeJson(root, "src/demo/week/x.json", ["Track what I spend"]);
     const { exitCode, output } = runMain([root]);
     expect(exitCode).toBe(0);
     expect(output).toContain("Not validated yet (1)");
@@ -708,14 +790,14 @@ describe("tsx scripts/validate.ts <root> in a child process", () => {
     const genome = readRepoJson<AppGenome>(DEV_NEWS);
     writeJson(root, "genomes/apps/bad.json", { ...genome, id: "bad-v1", blocks: [{ ...genome.blocks[0], type: "carousel" }] });
     write(root, "src/core/evolution/roll.ts", lines("export const roll = (): number => Math.random();"));
-    writeJson(root, "src/demo/requests.json", ["Track what I spend"]);
+    writeJson(root, "src/demo/week/x.json", ["Track what I spend"]);
 
     const result = runCli(root);
     expect(result.status).toBe(1);
     expect(result.stdout).toContain("FAIL Schema validation (1)");
     expect(result.stdout).toContain("genomes/apps/bad.json: blocks.0.type: ");
     expect(result.stdout).toContain("src/core/evolution/roll.ts:1: calls Math.random()");
-    expect(result.stdout).toContain("  src/demo/requests.json");
+    expect(result.stdout).toContain("  src/demo/week/x.json");
     expect(result.stdout).toContain("validate: FAILED (2 problems)");
   });
 });

@@ -6,10 +6,11 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
-  // The boot page is fully static. API routes arrive in a later spec and opt in to
-  // on-demand rendering per route, so the output mode stays `static` here.
+  // Pages are static. API routes in `src/pages/api/` opt in to on-demand rendering per
+  // route (`prerender = false`), so the output mode stays `static`. Their functions get
+  // up to 60 seconds, enough for a model call plus one repair attempt.
   output: "static",
-  adapter: vercel(),
+  adapter: vercel({ maxDuration: 60 }),
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

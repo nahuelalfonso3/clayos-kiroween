@@ -292,7 +292,7 @@ const arbRoutedByRealRegistry: fc.Arbitrary<{ index: number; path: string }> = f
 /** Paths the four built-in patterns all miss: JSON files that are "not validated yet". */
 const arbNotValidatedYet: fc.Arbitrary<string> = fc.oneof(
   // src/demo/ outside src/demo/genomes/ (requests.json, cache/, week/, ...)
-  arbFile.map((file) => join("src", "demo", file)),
+  arbFile.filter((file) => file !== "requests.json").map((file) => join("src", "demo", file)),
   fc
     .tuple(dirsExcept("genomes"), arbDirsUpTo(2), arbFile)
     .map(([dir, dirs, file]) => join("src", "demo", dir, dirs, file)),

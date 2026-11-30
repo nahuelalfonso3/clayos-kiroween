@@ -15,6 +15,28 @@ const win = (state: DesktopState, id: string) => state.windows.find((w) => w.id 
 
 const wide = () => initDesktop({ width: 1280, height: 800 });
 
+describe("rename", () => {
+  it("changes the id and keeps geometry, order and focus", () => {
+    const before = run(wide(), open("a"), open("b"));
+    const s = run(before, { type: "rename", from: "b", to: "c" });
+    expect(win(s, "c")).toEqual({ ...win(before, "b"), id: "c" });
+    expect(s.focusedId).toBe("c");
+    expect(s.windows.map((w) => w.id)).toEqual(["a", "c"]);
+  });
+
+  it("leaves focus alone when another window is renamed", () => {
+    const s = run(wide(), open("a"), open("b"), { type: "rename", from: "a", to: "z" });
+    expect(s.focusedId).toBe("b");
+  });
+
+  it("ignores an unknown source or a taken target", () => {
+    const before = run(wide(), open("a"), open("b"));
+    expect(run(before, { type: "rename", from: "x", to: "y" })).toBe(before);
+    expect(run(before, { type: "rename", from: "a", to: "b" })).toBe(before);
+    expect(run(before, { type: "rename", from: "a", to: "a" })).toBe(before);
+  });
+});
+
 describe("open placement", () => {
   it("places the first window 32px from the top-left at 560x480 (2.8)", () => {
     const s = run(wide(), open("a"));

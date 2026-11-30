@@ -1,7 +1,7 @@
 /**
  * Source scans for `npm run validate` (Requirements 2.1, 2.3, 12.4, 14.3, 14.7).
  *
- * Three pure functions over `{ path, content }[]`. Each one filters the files it
+ * Pure functions over `{ path, content }[]`. Each one filters the files it
  * applies to by path, so the caller (`scripts/validate.ts`) can hand over every
  * text file it read. They return findings (file, reason, optional 1-based line),
  * sorted by file, then line, then reason, with duplicates removed. No file I/O,
@@ -535,6 +535,36 @@ export function findDeterminismViolations(files: readonly SourceFile[]): Finding
     const path = normalizePath(file.path);
     if (!isCoreSource(path) || path.startsWith(TIME_PREFIX)) continue;
     findings.push(...scanDeterminism(parseCoreFile(path, file.content)));
+  }
+  return sortAndDedupe(findings);
+}
+
+// ---------------------------------------------------------------------------
+// API key name scan (text)
+// ---------------------------------------------------------------------------
+
+const API_KEY_NAME = "ANTHROPIC_API_KEY";
+const API_PREFIX = "src/pages/api/";
+
+/**
+ * Lines of files under `src/` but outside `src/pages/api/` that contain `ANTHROPIC_API_KEY`
+ * (Requirements 14.5, 20.4). Only server endpoints may name the key; the browser never
+ * talks to the provider. Plain text match, so comments and strings count.
+ */
+export function findApiKeyNameOutsideApi(files: readonly SourceFile[]): Finding[] {
+  const findings: Finding[] = [];
+  for (const file of files) {
+    const path = normalizePath(file.path);
+    if (!path.startsWith("src/") || path.startsWith(API_PREFIX)) continue;
+    file.content.split("\n").forEach((text, index) => {
+      if (text.includes(API_KEY_NAME)) {
+        findings.push({
+          file: path,
+          line: index + 1,
+          reason: `names ${API_KEY_NAME}; only src/pages/api/ may read the provider key`,
+        });
+      }
+    });
   }
   return sortAndDedupe(findings);
 }

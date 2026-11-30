@@ -35,6 +35,7 @@ export type WindowAction =
   | { type: "resizeTo"; id: string; width: number; height: number }
   | { type: "snap"; id: string; side: "left" | "right" }
   | { type: "sideBySide"; a: string; b: string }
+  | { type: "rename"; from: string; to: string }
   | { type: "viewportResize"; work: WorkArea };
 
 export const MIN_WIDTH = 320;
@@ -211,6 +212,14 @@ export function windowReducer(state: DesktopState, action: WindowAction): Deskto
           { ...b, ...half(state.work, 1) },
         );
         return next;
+      }
+      case "rename": {
+        if (typeof action.to !== "string" || !find(state, action.from) || find(state, action.to)) return state;
+        return {
+          ...state,
+          windows: state.windows.map((w) => (w.id === action.from ? { ...w, id: action.to } : w)),
+          focusedId: state.focusedId === action.from ? action.to : state.focusedId,
+        };
       }
       case "viewportResize": {
         const work = cleanWork(action.work, state.work);

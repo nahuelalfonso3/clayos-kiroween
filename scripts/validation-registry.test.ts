@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { AppGenomeSchema } from "../src/core/genome/schema";
 import { VisualGenomeSchema } from "../src/core/visual/schema";
+import { RequestsFileSchema } from "../src/pages/api/_birth/requests-file";
+import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
+import { NewsSnapshotSchema } from "../src/pages/api/_news/news-schema";
 import { VALIDATION_REGISTRY, routeFile, type RegistryEntry } from "./validation-registry";
 
 // Unit tests for the Validation_Registry and its router (Requirements 14.1, 14.8, 14.9, 14.10, 14.12).
@@ -14,7 +17,7 @@ function entry(pattern: string, schemaName: string): RegistryEntry {
 }
 
 describe("VALIDATION_REGISTRY", () => {
-  it("has the four entries from the design, in order (Requirements 14.8, 14.9)", () => {
+  it("has the seven entries, the new ones appended after the four from the design (Requirements 14.8, 14.9, 20.1, 20.2, 20.3)", () => {
     expect(
       VALIDATION_REGISTRY.map(({ pattern, schemaName, schema }) => ({ pattern, schemaName, schema })),
     ).toEqual([
@@ -22,14 +25,20 @@ describe("VALIDATION_REGISTRY", () => {
       { pattern: "genomes/apps/**", schemaName: "app-genome", schema: AppGenomeSchema },
       { pattern: "src/demo/genomes/**", schemaName: "app-genome", schema: AppGenomeSchema },
       { pattern: "powers/**/references/**", schemaName: "app-genome", schema: AppGenomeSchema },
+      { pattern: "src/demo/cache/birth/**", schemaName: "cache-entry", schema: CacheEntrySchema },
+      { pattern: "src/demo/cache/news-snapshot.json", schemaName: "news-snapshot", schema: NewsSnapshotSchema },
+      { pattern: "src/demo/requests.json", schemaName: "requests-file", schema: RequestsFileSchema },
     ]);
   });
 
   it("uses the real schema objects, not copies", () => {
     expect(VALIDATION_REGISTRY[0]?.schema).toBe(VisualGenomeSchema);
-    for (const appEntry of VALIDATION_REGISTRY.slice(1)) {
+    for (const appEntry of VALIDATION_REGISTRY.slice(1, 4)) {
       expect(appEntry.schema).toBe(AppGenomeSchema);
     }
+    expect(VALIDATION_REGISTRY[4]?.schema).toBe(CacheEntrySchema);
+    expect(VALIDATION_REGISTRY[5]?.schema).toBe(NewsSnapshotSchema);
+    expect(VALIDATION_REGISTRY[6]?.schema).toBe(RequestsFileSchema);
   });
 
   it("is frozen, entries included, so a check cannot reroute files by accident", () => {
@@ -74,8 +83,24 @@ describe("routeFile with the built-in registry", () => {
   );
 
   it.each([
-    "src/demo/requests.json",
+    ["src/demo/cache/birth/x.json", "cache-entry", CacheEntrySchema],
+    ["src/demo/cache/birth/sub/y.json", "cache-entry", CacheEntrySchema],
+    ["src/demo/cache/news-snapshot.json", "news-snapshot", NewsSnapshotSchema],
+    ["src/demo/requests.json", "requests-file", RequestsFileSchema],
+  ])("routes %s to %s (Requirements 20.1, 20.2, 20.3)", (path, schemaName, schema) => {
+    const routed = routeFile(path);
+    expect(routed?.schemaName).toBe(schemaName);
+    expect(routed?.schema).toBe(schema);
+  });
+
+  it("still routes src/demo/genomes/x.json to app-genome (Requirement 20.6)", () => {
+    expect(routeFile("src/demo/genomes/x.json")?.schemaName).toBe("app-genome");
+    expect(routeFile("src/demo/genomes/x.json")?.schema).toBe(AppGenomeSchema);
+  });
+
+  it.each([
     "src/demo/cache/x.json",
+    "src/demo/week/x.json",
     "src/demo/week.json",
     "package.json",
     "genomes/other/x.json",
@@ -122,7 +147,7 @@ describe("routeFile with a custom registry", () => {
 
     expect(routeFile("src/demo/genomes/x.json", [broad, narrow])).toBe(broad);
     expect(routeFile("src/demo/genomes/x.json", [narrow, broad])).toBe(narrow);
-    expect(routeFile("src/demo/requests.json", [narrow, broad])).toBe(broad);
+    expect(routeFile("src/demo/week/x.json", [narrow, broad])).toBe(broad);
   });
 
   it("returns null for any path when the registry is empty", () => {
@@ -135,7 +160,7 @@ describe("routeFile with a custom registry", () => {
   });
 
   it("lets a later spec append an entry without changing earlier results (Requirement 14.12)", () => {
-    const cache = entry("src/demo/cache/**", "ai-response-cache");
+    const cache = entry("src/demo/week/**", "week");
     const extended = [...VALIDATION_REGISTRY, cache];
     const earlier = [
       "genomes/visual/arcilla-viva.json",
@@ -149,10 +174,10 @@ describe("routeFile with a custom registry", () => {
     for (const path of earlier) {
       expect(routeFile(path, extended), path).toBe(routeFile(path));
     }
-    expect(routeFile("src/demo/cache/x.json")).toBeNull();
-    expect(routeFile("src/demo/cache/x.json", extended)).toBe(cache);
+    expect(routeFile("src/demo/week/x.json")).toBeNull();
+    expect(routeFile("src/demo/week/x.json", extended)).toBe(cache);
     // The built-in registry itself is untouched.
-    expect(VALIDATION_REGISTRY).toHaveLength(4);
+    expect(VALIDATION_REGISTRY).toHaveLength(7);
   });
 
   it("does not let an appended entry take over a path an earlier entry already matches", () => {

@@ -1,0 +1,830 @@
+{
+  "pbtResults": {
+    "5.2 Write property test for pipeline totality": {
+      "status": "passed",
+      "lastRunTimestamp": 1796056776273
+    },
+    "7.3 Write property test for guard-before-spend": {
+      "status": "passed",
+      "lastRunTimestamp": 1796057082069
+    },
+    "7.4 Write property test for the demo path from cache": {
+      "status": "passed",
+      "lastRunTimestamp": 1796057101951
+    },
+    "9.3 Write property test for the API key never leaking": {
+      "status": "passed",
+      "lastRunTimestamp": 1796057287035
+    }
+  },
+  "executionHistory": {
+    "1. Add the Anthropic SDK, the environment variables and the function duration": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197348
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056203264
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056252864
+      }
+    ],
+    "2.1 Write the pure schema modules": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197393
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056262824
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056345871
+      }
+    ],
+    "2.2 Add the registry entries and the API key name scan": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197462
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056359247
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056426629
+      }
+    ],
+    "2.3 Write example tests for the schemas, the registry entries and the scan": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197489
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056454522
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056580132
+      }
+    ],
+    "3.1 Implement the Birth_Templates, species, Stamping and the Bindable_Genome check": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197522
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056360070
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056426728
+      }
+    ],
+    "3.2 Implement the birth prompt": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197562
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056454680
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056580094
+      }
+    ],
+    "3.3 Write example tests for the templates, the prompt and the helpers": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197589
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056606713
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056690316
+      }
+    ],
+    "4.1 Implement the interface, the server env, redaction, the log sink and the fake": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197644
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056360629
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056430580
+      }
+    ],
+    "4.2 Implement `src/pages/api/_ai/anthropic-adapter.ts`": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197704
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056455203
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056580475
+      }
+    ],
+    "4.3 Write example tests for the adapter": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197731
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056607660
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056690862
+      }
+    ],
+    "5.1 Implement `src/pages/api/_birth/birth-pipeline.ts`": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197756
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056609032
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056690415
+      }
+    ],
+    "5.2 Write property test for pipeline totality": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197789
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056714696
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056784351
+      }
+    ],
+    "5.3 Write example tests for the classification paths": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197820
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056715215
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056786451
+      }
+    ],
+    "6. Checkpoint - pure birth logic": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197893
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056805147
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056846363
+      }
+    ],
+    "7.1 Implement the Usage_Store, the Rate_Limiter and the Spend_Guard": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197919
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056856075
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056908966
+      }
+    ],
+    "7.2 Implement `handleBirth` and the `/api/birth` route, updating the build test in the same step": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197946
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056919985
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057018783
+      }
+    ],
+    "7.3 Write property test for guard-before-spend": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056197971
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057031888
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057121773
+      }
+    ],
+    "7.4 Write property test for the demo path from cache": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198005
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057032742
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057122506
+      }
+    ],
+    "7.5 Write example tests for the birth endpoint and the guards": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198031
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057033481
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057125176
+      }
+    ],
+    "8.1 Implement the Hacker News fetch, the store and `/api/news`": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198104
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057034349
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057126588
+      }
+    ],
+    "8.2 Write example tests for the news endpoint": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198137
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057156765
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057213776
+      }
+    ],
+    "9.1 Implement `handleHealth` and `/api/health`": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198163
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057164789
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057212470
+      }
+    ],
+    "9.2 Write example tests for the health endpoint": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198195
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057231020
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057294775
+      }
+    ],
+    "9.3 Write property test for the API key never leaking": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198219
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057231571
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057299728
+      }
+    ],
+    "10. Checkpoint - endpoints": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198269
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057301028
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057338812
+      }
+    ],
+    "11.1 Implement the Bundled_Cache and the birth and news clients": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198320
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057351022
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057420199
+      }
+    ],
+    "11.2 Write example tests for the clients": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198354
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057446072
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057546091
+      }
+    ],
+    "12.1 Add the birth strings to `src/i18n/en.json`": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198382
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057351161
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057419412
+      }
+    ],
+    "12.2 Move the demo store schema and add the window rename": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198414
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057351931
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057421794
+      }
+    ],
+    "12.3 Implement the Birth_Window reducer and the birth handler": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198444
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057447126
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057545456
+      }
+    ],
+    "12.4 Implement the News_Feeder": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198488
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057447734
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057547818
+      }
+    ],
+    "12.5 Wire the birth handler and the feeder into `Desktop.tsx`": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198557
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057572426
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057703614
+      }
+    ],
+    "12.6 Write example tests for birth on the desktop": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198595
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057704361
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057876221
+      }
+    ],
+    "13. Checkpoint - birth on the desktop": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198627
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057876776
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057917314
+      }
+    ],
+    "14.1 Write `src/demo/requests.json` and the npm scripts": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198656
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057928668
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057969471
+      }
+    ],
+    "14.2 Implement `scripts/birth-check.ts`": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198687
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057980864
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058058797
+      }
+    ],
+    "14.3 Implement `scripts/record-cache.ts`": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198759
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057981730
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058060887
+      }
+    ],
+    "14.4 Implement `scripts/capture-news-snapshot.ts`": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198786
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057982328
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058061506
+      }
+    ],
+    "14.5 Write example tests for the scripts": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198815
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058061666
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058813912
+      }
+    ],
+    "15.1 Extend the build test for the routes and the key": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198846
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058088018
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058813380
+      }
+    ],
+    "16. Update the demo-keeper agent": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198872
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058088063
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058813323
+      }
+    ],
+    "17. Final checkpoint - code complete": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198903
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058818278
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058879187
+      }
+    ],
+    "18. Record the real cache and the news snapshot": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056198980
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796059560791
+      },
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796059661983
+      }
+    ],
+    "2. Define the schemas and register the new demo files": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056580175
+      }
+    ],
+    "3. Implement the pure birth helpers": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056690356
+      }
+    ],
+    "4. Build the AiProvider seam and the Anthropic adapter": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056690898
+      }
+    ],
+    "5. Implement the Birth_Pipeline": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796056786611
+      }
+    ],
+    "7. Add the guards and the birth endpoint": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057125645
+      }
+    ],
+    "8. Add the news endpoint": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057214263
+      }
+    ],
+    "9. Add the health endpoint and the secret property": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057300552
+      }
+    ],
+    "11. Build the browser clients": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057546123
+      }
+    ],
+    "12. Wire birth into the desktop": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796057876282
+      }
+    ],
+    "15. Check the build output": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058813426
+      }
+    ],
+    "14. Add the scripts and the requests file": [
+      {
+        "executionId": "8ef14263-8e82-4290-848a-9782eaeea59c",
+        "chatSessionId": "sess_e2586395-54fe-492a-be14-18d75577ae9c",
+        "timestamp": 1796058813961
+      }
+    ]
+  }
+}

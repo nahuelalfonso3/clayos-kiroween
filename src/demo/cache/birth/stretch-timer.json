@@ -1,0 +1,91 @@
+{
+  "requests": [
+    "A 5-minute stretching timer"
+  ],
+  "answer": {
+    "classification": "buildable",
+    "genome": {
+      "format": 1,
+      "id": "stretch-timer-v1",
+      "species": "stretch-timer",
+      "gen": 1,
+      "parents": [],
+      "born": "2026-11-30T17:26:32.580Z",
+      "request": "A 5-minute stretching timer",
+      "purpose": "Move through a gentle 5-minute stretching routine without watching the clock.",
+      "environments": [
+        "any"
+      ],
+      "blocks": [
+        {
+          "id": "stretch",
+          "type": "timer",
+          "props": {
+            "autoAdvance": true,
+            "steps": [
+              {
+                "label": "Neck rolls",
+                "seconds": 30,
+                "hint": "Slow circles, both directions."
+              },
+              {
+                "label": "Shoulder rolls",
+                "seconds": 30,
+                "hint": "Roll back, then forward."
+              },
+              {
+                "label": "Chest opener",
+                "seconds": 30,
+                "hint": "Clasp hands behind you and lift."
+              },
+              {
+                "label": "Triceps stretch",
+                "seconds": 30,
+                "hint": "Switch arms halfway."
+              },
+              {
+                "label": "Standing side bend",
+                "seconds": 30,
+                "hint": "Reach over and breathe."
+              },
+              {
+                "label": "Forward fold",
+                "seconds": 45,
+                "hint": "Let your head hang heavy."
+              },
+              {
+                "label": "Quad stretch",
+                "seconds": 40,
+                "hint": "Switch legs halfway."
+              },
+              {
+                "label": "Hamstring stretch",
+                "seconds": 40,
+                "hint": "Keep your back long."
+              },
+              {
+                "label": "Hip flexor lunge",
+                "seconds": 40,
+                "hint": "Switch sides halfway."
+              },
+              {
+                "label": "Deep breaths",
+                "seconds": 25,
+                "hint": "Arms up on the inhale, down on the exhale."
+              }
+            ]
+          }
+        }
+      ],
+      "end": {
+        "when": "timerDone",
+        "message": "Stretch done. Your body says thanks."
+      },
+      "locked": [],
+      "hypothesis": null
+    },
+    "origin": "model"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T17:26:32.581Z"
+}

@@ -15,7 +15,12 @@ Check, in this order, and report each as PASS or FAIL with the evidence:
 
 1. `npm run build` succeeds and `npm test` passes.
 2. `npm run validate` passes for every genome in `genomes/` and `src/demo/`.
-3. The demo path works from cache alone (no `ANTHROPIC_API_KEY`, no network):
+3. The birth cache is complete. `src/demo/cache/birth/` must hold one Cache_Entry for each of the six Demo_Path_Requests: the three demo requests (7-minute workout, spending, tech news) and the three Request_Bar suggestion texts in `src/i18n/en.json` (`request-bar.suggestion-1`, `request-bar.suggestion-2`, `request-bar.suggestion-3`).
+   - Match each request to an entry by Cache_Key (lower-case, trimmed, white space collapsed, trailing `.`, `!` and `?` removed) against the entries' `requests` lists.
+   - Each entry must pass `npm run validate`, carry a non-empty `recordedWith`, and carry a `recordedAt` that is an ISO 8601 UTC instant.
+   - `npm run validate` checks only files that exist, so a missing entry passes it. This check is what catches a missing entry before the video is recorded.
+   - Report FAIL naming each missing request. The fix is `npm run record-cache`.
+4. The demo path works from cache alone (no `ANTHROPIC_API_KEY`, no network):
    - the landing loads, and "Open ClayOS" opens the demo profile in one click, without login;
    - the judge tour appears once and can be dismissed;
    - the three demo requests (7-minute workout, spending, tech news) each give birth to their app, and Dev News ends with "You're up to date.";
@@ -25,7 +30,7 @@ Check, in this order, and report each as PASS or FAIL with the evidence:
    - each visual generation re-themes the whole OS and keeps locked genes;
    - an environment switch shows its reason and Undo works;
    - "What I know about you" lists facts with their source, and deleting one removes it.
-4. `/api/health` reports the model, the fallback and cache-only mode correctly.
-5. No custom cursor, no third-party logos, no API keys in the repo.
+5. `/api/health` reports the model, the fallback and cache-only mode correctly.
+6. No custom cursor, no third-party logos, no API keys in the repo.
 
 Finish with the list of FAILs, most severe first, and the smallest fix for each.

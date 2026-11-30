@@ -52,6 +52,19 @@ describe("package.json scripts", () => {
   it("defines `validate` as the validate script (Requirement 1.7)", () => {
     expect(scripts.validate).toMatch(/scripts\/validate\.ts/);
   });
+
+  it("runs birth-check, record-cache and capture-news with tsx", () => {
+    const files: Record<string, string> = {
+      "birth-check": "birth-check",
+      "record-cache": "record-cache",
+      "capture-news": "capture-news-snapshot",
+    };
+    for (const [name, file] of Object.entries(files)) {
+      expect(scripts[name], name).toMatch(
+        new RegExp(`^tsx(\\s+--\\S+)*\\s+scripts/${file}\\.ts$`),
+      );
+    }
+  });
 });
 
 describe("tsconfig.json", () => {
@@ -81,6 +94,16 @@ describe(".gitignore", () => {
     for (const other of ["", "   ", "# .kiro stays tracked", "# IMPORTANT: never ignore /.kiro", "!.kiro", ".kiro-notes.md", "node_modules/", ".astro/"]) {
       expect(ignoresKiro(other), other).toBe(false);
     }
+  });
+});
+
+describe(".env.example", () => {
+  it("lists the AI variables and leaves the API key empty (Requirements 1.3, 23.4)", () => {
+    const lines = readRootFile(".env.example").split(/\r?\n/);
+    for (const name of ["ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "ANTHROPIC_FALLBACK_MODEL", "CLAYOS_CACHE_ONLY"]) {
+      expect(lines.some((line) => line.startsWith(`${name}=`)), name).toBe(true);
+    }
+    expect(lines).toContain("ANTHROPIC_API_KEY=");
   });
 });
 

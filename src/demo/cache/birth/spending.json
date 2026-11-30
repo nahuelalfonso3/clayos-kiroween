@@ -1,0 +1,72 @@
+{
+  "requests": [
+    "track what I spend"
+  ],
+  "answer": {
+    "classification": "buildable",
+    "genome": {
+      "format": 1,
+      "id": "spending-v1",
+      "species": "spending",
+      "gen": 1,
+      "parents": [],
+      "born": "2026-11-30T17:26:23.909Z",
+      "request": "track what I spend",
+      "purpose": "Log what you spend and see how it adds up over the week.",
+      "environments": [
+        "any"
+      ],
+      "blocks": [
+        {
+          "id": "log",
+          "type": "form",
+          "props": {
+            "fields": [
+              {
+                "name": "entry",
+                "kind": "free-text",
+                "placeholder": "Coffee 180"
+              }
+            ]
+          },
+          "writes": "expenses"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "props": {
+            "template": "This week: {{sum expenses.amount week}}",
+            "locale": "en"
+          },
+          "reads": "expenses"
+        },
+        {
+          "id": "week",
+          "type": "chart",
+          "props": {
+            "days": 7,
+            "field": "amount"
+          },
+          "reads": "expenses"
+        },
+        {
+          "id": "list",
+          "type": "list",
+          "props": {
+            "groupBy": "day",
+            "fields": [
+              "label",
+              "amount"
+            ]
+          },
+          "reads": "expenses"
+        }
+      ],
+      "locked": [],
+      "hypothesis": null
+    },
+    "origin": "model"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T17:26:23.910Z"
+}

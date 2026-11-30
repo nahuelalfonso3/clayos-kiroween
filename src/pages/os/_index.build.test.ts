@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -27,15 +28,17 @@ import { bodyOf, inlineRootDeclarations, metaContent, styleBlocks, titleOf } fro
  *    reachable in-process, and a build would also run under Vitest's
  *    `NODE_ENV=test`. A child process runs exactly what `astro build` runs.
  *  - `outDir` points at the temp directory, so `dist/` is left alone.
- *  - The Vercel adapter is left out of the inline config. It always writes to
- *    `.vercel/output`, wherever `outDir` points, and it only repackages the same
- *    static files, so the page and the CSS are identical with or without it.
- *    `npm run build` (with the adapter) writes the same files to `dist/` and
- *    `.vercel/output/static/`.
+ *  - The Vercel adapter stays in the config: on-demand routes (`/api/*`) need it.
+ *    It always writes to `.vercel/output`, wherever `outDir` points, so the test
+ *    reads the pages from `.vercel/output/static/`, where the adapter build
+ *    writes them. `outDir` still points at the temp directory, so `dist/` is
+ *    left alone.
  * The build reads no clock and no random source, so its output is deterministic.
  */
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+/** Where the adapter build writes the prerendered pages and assets. */
+const STATIC_DIR = join(ROOT, ".vercel", "output", "static");
 const CONFIG_URL = pathToFileURL(join(ROOT, "astro.config.mjs")).href;
 const execFileAsync = promisify(execFile);
 
@@ -44,14 +47,21 @@ const BUILD_SCRIPT = `
 import { build } from "astro";
 const [configUrl, root, outDir] = process.argv.slice(1);
 const { default: config } = await import(configUrl);
-await build({ ...config, adapter: undefined, configFile: false, root, outDir, logLevel: "error" });
+await build({ ...config, configFile: false, root, outDir, logLevel: "error" });
 `;
 const EXPECTED = toCssVariables(DEFAULT_VISUAL_GENOME);
 
 /** A cursor rule that replaces the system cursor, with any spacing a minifier may leave. */
 const CUSTOM_CURSOR = /cursor\s*:\s*(?:url\(|none)/i;
 
-describe("boot page production build (Requirements 10.2 to 10.5, 13.1)", () => {
+/** The key variable name, built from parts so this file never contains it whole. */
+const KEY_NAME = ["ANTHROPIC", "API", "KEY"].join("_");
+/** A random value for this run. It is never the `.env` key. */
+const TEST_KEY = `sk-test-${randomBytes(18).toString("hex")}`;
+const ENDPOINTS = ["birth", "health", "news"];
+const TEXT_FILE = /\.(?:html|js|mjs|css|json|map|txt|webmanifest|svg)$/;
+
+describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.2, 23.3)", () => {
   let outDir = "";
   let html = "";
   /** Every stylesheet the page can load: the built `.css` files plus any extra inline `<style>`. */
@@ -62,14 +72,14 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1)", () => {
     outDir = await mkdtemp(join(tmpdir(), "clayos-boot-page-"));
     await execFileAsync(process.execPath, ["--input-type=module", "--eval", BUILD_SCRIPT, CONFIG_URL, ROOT, outDir], {
       cwd: ROOT,
-      env: { ...process.env, NODE_ENV: "production" },
+      env: { ...process.env, NODE_ENV: "production", [KEY_NAME]: TEST_KEY },
       timeout: 100_000,
     });
 
-    html = await readFile(join(outDir, "os", "index.html"), "utf8");
-    const entries = await readdir(outDir, { recursive: true });
+    html = await readFile(join(STATIC_DIR, "os", "index.html"), "utf8");
+    const entries = await readdir(STATIC_DIR, { recursive: true });
     cssFiles = entries.filter((entry) => entry.endsWith(".css")).sort();
-    const fileCss = await Promise.all(cssFiles.map((file) => readFile(join(outDir, file), "utf8")));
+    const fileCss = await Promise.all(cssFiles.map((file) => readFile(join(STATIC_DIR, file), "utf8")));
     const inlineCss = styleBlocks(html).filter((block) => !block.startsWith(":root {"));
     css = [...fileCss, ...inlineCss].join("\n");
   }, 120_000);
@@ -79,8 +89,8 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1)", () => {
   });
 
   it("serves the page at /os: the build writes os/index.html and no os.html", () => {
-    expect(existsSync(join(outDir, "os", "index.html"))).toBe(true);
-    expect(existsSync(join(outDir, "os.html"))).toBe(false);
+    expect(existsSync(join(STATIC_DIR, "os", "index.html"))).toBe(true);
+    expect(existsSync(join(STATIC_DIR, "os.html"))).toBe(false);
   });
 
   it("has a doctype, lang en, and the title and description from the English catalog", () => {
@@ -130,5 +140,35 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1)", () => {
     expect(html).not.toMatch(CUSTOM_CURSOR);
     expect(css.length).toBeGreaterThan(0);
     expect(css).not.toMatch(CUSTOM_CURSOR);
+  });
+
+  it("serves the three endpoints from the Vercel server function", async () => {
+    const functionDir = join(ROOT, ".vercel", "output", "functions", "_render.func");
+    expect((await stat(functionDir)).isDirectory()).toBe(true);
+    const config = JSON.parse(await readFile(join(ROOT, ".vercel", "output", "config.json"), "utf8")) as {
+      routes: { src?: string; dest?: string }[];
+    };
+    for (const name of ENDPOINTS) {
+      const route = config.routes.find((entry) => entry.src === `^/api/${name}/?$`);
+      expect(route?.dest, `/api/${name}`).toBe("_render");
+      expect(existsSync(join(STATIC_DIR, "api", name))).toBe(false);
+      expect(existsSync(join(STATIC_DIR, "api", `${name}.html`))).toBe(false);
+    }
+  });
+
+  it("serves /os and /os/kit as static files", () => {
+    expect(existsSync(join(STATIC_DIR, "os", "index.html"))).toBe(true);
+    expect(existsSync(join(STATIC_DIR, "os", "kit", "index.html"))).toBe(true);
+  });
+
+  it("ships neither the test key nor the variable name to the client", async () => {
+    const entries = await readdir(STATIC_DIR, { recursive: true });
+    const files = entries.filter((entry) => TEXT_FILE.test(entry));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const content = await readFile(join(STATIC_DIR, file), "utf8");
+      expect(content.includes(TEST_KEY), `${file} has the key`).toBe(false);
+      expect(content.includes(KEY_NAME), `${file} has the variable name`).toBe(false);
+    }
   });
 });

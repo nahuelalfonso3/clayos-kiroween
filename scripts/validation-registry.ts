@@ -48,9 +48,17 @@ import { posix } from "node:path";
 import type { ZodType } from "zod";
 import { AppGenomeSchema } from "../src/core/genome/schema";
 import { VisualGenomeSchema } from "../src/core/visual/schema";
+import { RequestsFileSchema } from "../src/pages/api/_birth/requests-file";
+import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
+import { NewsSnapshotSchema } from "../src/pages/api/_news/news-schema";
 
 /** The schema names used by the built-in entries. Later specs may use any other string. */
-export type BuiltInSchemaName = "visual-genome" | "app-genome";
+export type BuiltInSchemaName =
+  | "visual-genome"
+  | "app-genome"
+  | "cache-entry"
+  | "news-snapshot"
+  | "requests-file";
 
 /** One routing rule: files whose repo-relative path matches `pattern` are validated with `schema`. */
 export interface RegistryEntry {
@@ -72,6 +80,9 @@ export const VALIDATION_REGISTRY: readonly RegistryEntry[] = Object.freeze(
     { pattern: "genomes/apps/**", schemaName: "app-genome", schema: AppGenomeSchema }, // Req 14.9
     { pattern: "src/demo/genomes/**", schemaName: "app-genome", schema: AppGenomeSchema }, // Req 14.9
     { pattern: "powers/**/references/**", schemaName: "app-genome", schema: AppGenomeSchema }, // Req 14.9
+    { pattern: "src/demo/cache/birth/**", schemaName: "cache-entry", schema: CacheEntrySchema }, // Req 20.1
+    { pattern: "src/demo/cache/news-snapshot.json", schemaName: "news-snapshot", schema: NewsSnapshotSchema }, // Req 20.2
+    { pattern: "src/demo/requests.json", schemaName: "requests-file", schema: RequestsFileSchema }, // Req 20.3
   ].map((entry): RegistryEntry => Object.freeze(entry)),
 );
 

@@ -1,0 +1,55 @@
+{
+  "requests": [
+    "A short digest of tech news"
+  ],
+  "answer": {
+    "classification": "buildable",
+    "genome": {
+      "format": 1,
+      "id": "tech-digest-v1",
+      "species": "tech-digest",
+      "gen": 1,
+      "parents": [],
+      "born": "2026-11-30T17:26:34.909Z",
+      "request": "A short digest of tech news",
+      "purpose": "Know what matters in tech today in under two minutes, then get on with your day.",
+      "environments": [
+        "any"
+      ],
+      "blocks": [
+        {
+          "id": "intro",
+          "type": "text",
+          "props": {
+            "template": "{{count news today}} tech stories worth your time",
+            "locale": "en"
+          },
+          "reads": "news"
+        },
+        {
+          "id": "digest",
+          "type": "cards",
+          "props": {
+            "limit": 5,
+            "fields": [
+              "title",
+              "summary",
+              "source"
+            ],
+            "markAsRead": true
+          },
+          "reads": "news"
+        }
+      ],
+      "end": {
+        "when": "allRead",
+        "message": "You're up to date."
+      },
+      "locked": [],
+      "hypothesis": null
+    },
+    "origin": "model"
+  },
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-11-30T17:26:34.910Z"
+}

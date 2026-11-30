@@ -1,0 +1,54 @@
+{
+  "fetchedAt": "2026-11-30T17:27:11.956Z",
+  "stories": [
+    {
+      "id": "hn-50698903",
+      "title": "Nvdriver is a clean-room, open-source Rust Linux kernel driver for Nvidia GPUs",
+      "summary": "375 points · 229 comments",
+      "source": "github.com",
+      "url": "https://github.com/QuixiAI/nvdriver"
+    },
+    {
+      "id": "hn-50699217",
+      "title": "I built an LLM where Gemini 4 wrote the initial weights as code (97% of bytes)",
+      "summary": "335 points · 115 comments",
+      "source": "weights-as-code.pages.dev",
+      "url": "https://weights-as-code.pages.dev/"
+    },
+    {
+      "id": "hn-50698834",
+      "title": "Roc version 0.1.0, eight years in the making",
+      "summary": "298 points · 54 comments",
+      "source": "rtfeldman.com",
+      "url": "https://rtfeldman.com/roc-0.1.0"
+    },
+    {
+      "id": "hn-50701430",
+      "title": "US public sector cyberdefenders can find vulnerabilities with Mythos in GovCloud",
+      "summary": "26 points · 18 comments",
+      "source": "claude.com",
+      "url": "https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud"
+    },
+    {
+      "id": "hn-50699391",
+      "title": "Uncovering Hidden TCP Throttling in the Linux Kernel",
+      "summary": "142 points · 10 comments",
+      "source": "www.cdn77.com",
+      "url": "https://www.cdn77.com/blog/debugging-nginx-linux-contribution"
+    },
+    {
+      "id": "hn-50699057",
+      "title": "AlexNot is a pure-symbolic ARC-AGI-1/2 solver",
+      "summary": "127 points · 19 comments",
+      "source": "ncase.me",
+      "url": "https://ncase.me/alexnot-paper/AlexNot2026.pdf"
+    },
+    {
+      "id": "hn-50698797",
+      "title": "People report Claude sabotages any ML-related projects/tasks",
+      "summary": "781 points · 247 comments",
+      "source": "www.reddit.com",
+      "url": "https://www.reddit.com/r/ClaudeCode/comments/1y73h5x/claude_isnt_just_refusing_ml_work_anymore_people/"
+    }
+  ]
+}
