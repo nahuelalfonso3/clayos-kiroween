@@ -33,5 +33,5 @@
     "durationMs": 240
   },
   "locked": ["type", "shape.radius"],
-  "reason": "You dimmed the screen after 21:00 six nights in a row, so the night environment darkened."
+  "reason": "An example of how the look evolves for someone who dims the screen late at night."
 }
