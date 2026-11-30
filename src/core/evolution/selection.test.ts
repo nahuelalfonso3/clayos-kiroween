@@ -3,7 +3,9 @@ import type { AppGenome } from "../genome/schema";
 import { createRandom } from "../time/random";
 import { systemClock } from "../time/clock";
 import { FITNESS_CONFIG } from "./fitness-config";
-import { baseThreshold, decide, select, survivalReason, undoSelection } from "./selection";
+import en from "../../i18n/en.json";
+import { createTranslator } from "../../i18n/translate";
+import { baseThreshold, decide, select, survivalReason, survivalSentence, undoSelection } from "./selection";
 import type { EngineContext, EvolutionState, FitnessSummary, Specimen, TaskRecord, Trial } from "./types";
 
 const t: EngineContext["t"] = (key, v) => `${key}|${v?.survivor}|${v?.other}`;
@@ -144,6 +146,19 @@ describe("survivalReason", () => {
     expect(run(many("demo-v1", 3)).selection.sentence).toBe("evolution.survived.untested|3|0");
     const few = run([...many("demo-v1", 4), ...many("demo-v2", 4)], ctx(), { dayLimit: true, mode: "real-use" });
     expect(few.selection.sentence).toBe("evolution.survived.too-few|4|4");
+  });
+  it("shows one more decimal for a close time, then explains the win by another factor", () => {
+    const base = { medianSteps: 4 };
+    const fast = survivalReason(sum({ ...base, medianSeconds: 0.65 }), sum({ ...base, medianSeconds: 0.74 }), "focused", "kept");
+    expect(fast).toEqual({ metric: "time", survivor: 0.65, other: 0.74 });
+    const tied = survivalReason(
+      sum({ medianSeconds: 0.001, medianSteps: 1 }),
+      sum({ medianSeconds: 0.004, medianSteps: 2 }),
+      "focused",
+      "kept",
+    );
+    expect(tied).toEqual({ metric: "similar-steps", survivor: 1, other: 2 });
+    expect(survivalSentence(tied, createTranslator(en))).toBe("This version survived: about as fast, with 1 step less.");
   });
   it("falls back to kept when nothing favors the survivor", () => {
     expect(survivalReason(sum(), sum(), "focused", "kept")).toEqual({ metric: "kept", survivor: 5, other: 5 });

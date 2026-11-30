@@ -105,7 +105,7 @@ export interface OpenTask {
   trialId: string | null;
 }
 
-export type SelectionMetric = "steps" | "time" | "abandoned" | "regret" | "kept" | "untested" | "too-few";
+export type SelectionMetric = "steps" | "time" | "abandoned" | "regret" | "similar-steps" | "similar-abandoned" | "similar-regret" | "kept" | "untested" | "too-few";
 
 export interface Selection {
   id: string;

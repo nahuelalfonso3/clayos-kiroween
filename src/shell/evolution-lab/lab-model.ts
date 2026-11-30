@@ -39,7 +39,7 @@ export interface CardChange {
 
 export interface LabCard {
   specimenId: string;
-  /** "SPECIMEN Nº 42" */
+  /** "SPECIMEN · v2" */
   heading: string;
   status: Specimen["status"];
   /** "ALIVE · DOMINANT" for an Incumbent, else the status word. */
@@ -202,7 +202,7 @@ function buildCard(
   const title = appTitle(s.species);
   return {
     specimenId: s.id,
-    heading: t("lab.card.specimen", { n: s.number }),
+    heading: t("lab.card.specimen", { n: s.version }),
     status: s.status,
     badge: isIncumbent ? t("lab.card.alive") : statusWord(s.status, t),
     title: `${title} v${s.version}`,

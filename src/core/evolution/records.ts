@@ -100,7 +100,7 @@ export const SelectionRecordSchema = z.strictObject({
   candidateSummary: SummarySchema,
   fitnessMode: z.enum(["focused", "free"]),
   reason: z.strictObject({
-    metric: z.enum(["steps", "time", "abandoned", "regret", "kept", "untested", "too-few"]),
+    metric: z.enum(["steps", "time", "abandoned", "regret", "similar-steps", "similar-abandoned", "similar-regret", "kept", "untested", "too-few"]),
     survivor: Count,
     other: Count,
   }),

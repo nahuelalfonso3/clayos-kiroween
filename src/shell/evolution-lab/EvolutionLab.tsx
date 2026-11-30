@@ -10,8 +10,8 @@ import { buildLabModel } from "./lab-model";
 import { SpecimenCard } from "./SpecimenCard";
 import { UnbornList } from "./UnbornList";
 
-/** Work_Area width below which the lab stacks into one column (Requirement 16.7). */
-export const LAB_ONE_COLUMN_BELOW = 640;
+/** Lab width below which the Specimen_Card sits under the tree, full width (Requirement 16.7). */
+export const LAB_ONE_COLUMN_BELOW = 1300;
 const UNBORN_COLLECTION = "unborn";
 
 export interface EvolutionLabProps {
@@ -110,7 +110,7 @@ export function EvolutionLab(props: EvolutionLabProps) {
       ref={rootRef}
       data-testid="evolution-lab"
       data-layout={narrow ? "one-column" : "two-column"}
-      className="h-full overflow-auto bg-ground p-6 text-ink"
+      className="min-h-full bg-ground p-6 text-ink"
       style={{
         backgroundImage:
           "linear-gradient(var(--clay-color-border) 1px, transparent 1px), linear-gradient(90deg, var(--clay-color-border) 1px, transparent 1px)",

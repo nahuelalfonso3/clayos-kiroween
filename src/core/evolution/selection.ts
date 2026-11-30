@@ -31,6 +31,8 @@ export function decide(
 }
 
 const round1 = (n: number): number => Math.round(n * 10) / 10;
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+const round3 = (n: number): number => Math.round(n * 1000) / 1000;
 const percent = (rate: number): number => Math.round(rate * 100);
 
 interface MetricReading {
@@ -72,14 +74,34 @@ export function survivalReason(
   fallback: "kept" | "untested" | "too-few",
 ): SurvivalReason {
   if (fallback === "kept") {
-    let best: { m: MetricReading; rel: number } | null = null;
-    for (const m of METRICS) {
-      if (mode === "free" && m.metric === "time") continue;
-      const l = m.raw(loser);
-      const s = m.raw(survivor);
-      if (l <= 0 || s >= l) continue;
-      const rel = (l - s) / l;
-      if (best === null || rel > best.rel) best = { m, rel };
+    const pick = (skipTime: boolean): { m: MetricReading; rel: number } | null => {
+      let best: { m: MetricReading; rel: number } | null = null;
+      for (const m of METRICS) {
+        if ((mode === "free" || skipTime) && m.metric === "time") continue;
+        const l = m.raw(loser);
+        const s = m.raw(survivor);
+        if (l <= 0 || s >= l) continue;
+        const rel = (l - s) / l;
+        if (best === null || rel > best.rel) best = { m, rel };
+      }
+      return best;
+    };
+    const best = pick(false);
+    if (best !== null && best.m.metric === "time") {
+      const a = round1(survivor.medianSeconds);
+      const b = round1(loser.medianSeconds);
+      if (a !== b) return { metric: "time", survivor: a, other: b };
+      // Equal at one decimal: show one more, and if still equal explain the win by another factor.
+      const a2 = round2(survivor.medianSeconds);
+      const b2 = round2(loser.medianSeconds);
+      if (a2 !== b2) return { metric: "time", survivor: a2, other: b2 };
+      const other = pick(true);
+      if (other !== null) {
+        const similar = { steps: "similar-steps", abandoned: "similar-abandoned", regret: "similar-regret" } as const;
+        const metric = similar[other.m.metric as keyof typeof similar];
+        if (metric) return { metric, survivor: other.m.value(survivor), other: other.m.value(loser) };
+      }
+      return { metric: "time", survivor: round3(survivor.medianSeconds), other: round3(loser.medianSeconds) };
     }
     if (best !== null) {
       return { metric: best.m.metric, survivor: best.m.value(survivor), other: best.m.value(loser) };
@@ -90,7 +112,8 @@ export function survivalReason(
 
 /** The Survival_Sentence, worded through `t` (`evolution.survived.<metric>`). */
 export function survivalSentence(reason: SurvivalReason, t: EngineContext["t"]): string {
-  return t(`evolution.survived.${reason.metric}`, { survivor: reason.survivor, other: reason.other });
+  const diff = Math.round((reason.other - reason.survivor) * 10) / 10;
+  return t(`evolution.survived.${reason.metric}`, { survivor: reason.survivor, other: reason.other, diff });
 }
 
 /** The mode's mutation threshold, as used when a Trial ends or a Selection is undone. */

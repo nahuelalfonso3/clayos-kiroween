@@ -356,7 +356,7 @@ A few small additions to the design's interfaces are made here because the requi
   - `npm test`, `npm run validate` and `npm run build` all succeed; the seven property tests run at least 100 cases each; `src/core/evolution/` passes the core boundary and determinism scans.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [-] 17. Record the real Mutation_Cache
+- [x] 17. Record the real Mutation_Cache
   - Needs the network and the key in `.env`; run once at the end. Never print, echo or log the key value, and never read `.env` into the conversation
   - Run `npm run record-cache` (it loads `.env` through `tsx --env-file-if-exists`). It records the six birth Cache_Entries first, then the mutations from those entries, as Requirement 9.3 asks. Confirm it wrote one Mutation_Cache_Entry per distinct Genome_Content_Key of the nine Demo_Path_Genomes (the three Demo_Genomes and the six birth genomes) in `src/demo/cache/mutate/`, each with `recordedWith` and `recordedAt`. If a genome ends without an entry, report it; do not hand-write or edit an entry
   - Run `npm run validate` and confirm the new files are listed as validated, then `npm test`

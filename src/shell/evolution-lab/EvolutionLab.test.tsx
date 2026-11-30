@@ -193,13 +193,13 @@ describe("EvolutionLab", () => {
     await waitFor(() => expect(screen.getByText("1 alive · 1 fossil · 1 unborn")).toBeTruthy());
   });
 
-  it("stacks into one column below 640px and uses two otherwise (16.7)", () => {
+  it("stacks the card under the tree below 1300px and uses two otherwise (16.7)", () => {
     const widths = { value: 500 };
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => widths.value);
     const first = setup();
     expect(screen.getByTestId("evolution-lab").getAttribute("data-layout")).toBe("one-column");
     first.unmount();
-    widths.value = 900;
+    widths.value = 1400;
     setup();
     expect(screen.getByTestId("evolution-lab").getAttribute("data-layout")).toBe("two-column");
   });
