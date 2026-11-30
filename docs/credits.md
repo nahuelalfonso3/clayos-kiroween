@@ -12,5 +12,8 @@ These numbers also feed the "How Kiro built ClayOS" section of the write-up.
 | 2 · desktop-shell | three polish fixes found by opening the build in a browser | Claude Sonnet 5.5 (Medium effort) | 2 | 813 |
 | 3 · app-birth | requirements, design and tasks (one review round: honest recorded cache, demo daily ceiling) | Claude Opus 5.5 (High effort) | 79 | 892 |
 | 3 · app-birth | 18 tasks in one pass (58 min), including recording the real demo cache and a live Hacker News snapshot; then a preview build and a "born just now" label fix: 99 test files, 1,573 tests passing | Claude Sonnet 5.5 (Medium effort) | 136 | 1,028 |
+| 4 · evolution-engine | requirements, design and tasks, with a mutation-critic review gate before any engine code | Claude Opus 5.5 (High effort) | 82 | 1,110 |
+| 4 · evolution-engine | 17 tasks: three mutation-critic review rounds (one REJECT and seven REVISE items fixed before building), the pure engine, `/api/mutate`, the live trial, the Evolution lab and nine real Mutation_Cache entries: 133 test files, 1,839 tests passing | Claude Sonnet 5.5 (Medium effort) | 263 | 1,373 |
+| 4 · evolution-engine | two polish rounds found by running a live trial in a browser: plurals, result card, lab layout, close-result message | Claude Sonnet 5.5 | 7 | 1,380 |
 
-Remaining before Spec 4: about 2,972 for Specs 4–8.
+Remaining before Spec 5: about 2,620 for Specs 5–8.
