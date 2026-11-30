@@ -8,6 +8,8 @@
   "generation.born": "Gen {gen} · born {ago}",
   "generation.evolved": "Gen {gen} · evolved {ago}",
   "generation.ago": "{relative}",
+  "generation.born-now": "Gen {gen} · born just now",
+  "generation.evolved-now": "Gen {gen} · evolved just now",
   "window.close": "Close {title}",
   "window.resize": "Resize {title}",
   "window.work-area": "Desktop",

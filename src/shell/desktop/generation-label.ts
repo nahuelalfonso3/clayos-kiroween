@@ -33,6 +33,10 @@ function relativeTime(born: Date, now: Date): string {
  */
 export function generationLabel({ gen, born, now, t }: GenerationLabelInput): string {
   const bornAt = born instanceof Date ? born : new Date(born);
+  // Under a minute old, or born a few ms ahead of the Clock: never "in 0 minutes".
+  if (now.getTime() - bornAt.getTime() < 60_000) {
+    return t(gen <= 1 ? "generation.born-now" : "generation.evolved-now", { gen });
+  }
   const ago = t("generation.ago", { relative: relativeTime(bornAt, now) });
   return t(gen <= 1 ? "generation.born" : "generation.evolved", { gen, ago });
 }

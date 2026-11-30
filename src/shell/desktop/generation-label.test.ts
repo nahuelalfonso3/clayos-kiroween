@@ -21,4 +21,11 @@ describe("generationLabel (Requirement 5.2)", () => {
     const born = new Date("2025-11-28T09:00:00Z");
     expect(generationLabel({ gen: 1, born, now, t })).toBe("Gen 1 · born 3 hours ago");
   });
+
+  it("says just now under a minute, even when born is slightly ahead of the Clock", () => {
+    const ahead = new Date(now.getTime() + 5);
+    const recent = new Date(now.getTime() - 30_000);
+    expect(generationLabel({ gen: 1, born: ahead, now, t })).toBe("Gen 1 · born just now");
+    expect(generationLabel({ gen: 3, born: recent, now, t })).toBe("Gen 3 · evolved just now");
+  });
 });
