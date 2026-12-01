@@ -25,7 +25,13 @@ Check, in this order, and report each as PASS or FAIL with the evidence:
    - Each entry must pass `npm run validate`, carry a non-empty `recordedWith`, and carry a `recordedAt` that is an ISO 8601 UTC instant.
    - `npm run validate` checks only files that exist, so a missing entry passes it. This check is what catches a missing entry before the video is recorded.
    - Report FAIL naming each missing genome. The fix is `npm run record-cache`.
-5. The demo path works from cache alone (no `ANTHROPIC_API_KEY`, no network):
+5. The visual cache is complete. `src/demo/cache/visual/` must hold one Visual_Cache_Entry that answers the Visual_Demo_Request ("make it feel like a library at night").
+   - Match it by Cache_Key (same rule as the birth cache) against the entry's `requests` list.
+   - The entry must pass `npm run validate`, carry a non-empty `recordedWith`, and carry a `recordedAt` that is an ISO 8601 UTC instant.
+   - Its Gene_Changes applied to `DEFAULT_VISUAL_GENOME` must be accepted by Visual_Acceptance: AA for every Required_Text_Pair and no Locked_Gene touched. This is what makes the third wow moment work from cache alone.
+   - `npm run validate` checks only files that exist, so a missing entry passes it. This check is what catches a missing entry before the video is recorded.
+   - Report FAIL naming the missing or rejected entry. The fix is `npm run record-cache -- --only=visual`.
+6. The demo path works from cache alone (no `ANTHROPIC_API_KEY`, no network):
    - the landing loads, and "Open ClayOS" opens the demo profile in one click, without login;
    - the judge tour appears once and can be dismissed;
    - the three demo requests (7-minute workout, spending, tech news) each give birth to their app, and Dev News ends with "You're up to date.";
@@ -35,7 +41,7 @@ Check, in this order, and report each as PASS or FAIL with the evidence:
    - each visual generation re-themes the whole OS and keeps locked genes;
    - an environment switch shows its reason and Undo works;
    - "What I know about you" lists facts with their source, and deleting one removes it.
-6. `/api/health` reports the model, the fallback and cache-only mode correctly.
-7. No custom cursor, no third-party logos, no API keys in the repo.
+7. `/api/health` reports the model, the fallback and cache-only mode correctly.
+8. No custom cursor, no third-party logos, no API keys in the repo.
 
 Finish with the list of FAILs, most severe first, and the smallest fix for each.

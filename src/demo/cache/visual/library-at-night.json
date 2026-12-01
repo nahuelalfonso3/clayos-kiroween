@@ -1,0 +1,68 @@
+{
+  "requests": [
+    "make it feel like a library at night"
+  ],
+  "changes": [
+    {
+      "path": "colors.ground",
+      "value": "#1C2520"
+    },
+    {
+      "path": "colors.surface",
+      "value": "#25302A"
+    },
+    {
+      "path": "colors.ink",
+      "value": "#EFE6D2"
+    },
+    {
+      "path": "colors.muted",
+      "value": "#AEB5A6"
+    },
+    {
+      "path": "colors.accent",
+      "value": "#C9A45C"
+    },
+    {
+      "path": "colors.onAccent",
+      "value": "#1C1A17"
+    },
+    {
+      "path": "colors.border",
+      "value": "#3A4940"
+    },
+    {
+      "path": "colors.life",
+      "value": "#A8BF98"
+    },
+    {
+      "path": "colors.lifeSoft",
+      "value": "#2F3D33"
+    },
+    {
+      "path": "colors.fossil",
+      "value": "#6F7A70"
+    },
+    {
+      "path": "colors.field",
+      "value": "#2C3831"
+    },
+    {
+      "path": "colors.accentSoft",
+      "value": "#3D3A2A"
+    },
+    {
+      "path": "shape.density",
+      "value": "spacious"
+    },
+    {
+      "path": "motion.durationMs",
+      "value": 320
+    }
+  ],
+  "name": "Night Library",
+  "reason": "Deep green-black walls, warm lamplight brass and parchment ink, with roomier spacing and slower motion, make it feel like a quiet library after dark.",
+  "recordedOn": "visual-arcilla-viva",
+  "recordedWith": "claude-sonnet-5-5",
+  "recordedAt": "2026-12-01T00:09:19.343Z"
+}

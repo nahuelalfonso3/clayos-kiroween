@@ -55,7 +55,7 @@ function linearize(channel: number): number {
 }
 
 /** WCAG 2.1 relative luminance of a `#RRGGBB` color, in `[0, 1]`. */
-function relativeLuminance(color: unknown): number {
+export function relativeLuminance(color: unknown): number {
   const match = typeof color === "string" ? HEX_COLOR.exec(color) : null;
   if (match === null) throw new InvalidColorError(color);
   const red = linearize(Number.parseInt(match[1] as string, 16));

@@ -32,6 +32,11 @@ import { runBirth } from "../src/pages/api/_birth/birth-pipeline";
 import { FIXED_PROMPT } from "../src/pages/api/_birth/prompt";
 import { CacheEntrySchema, lookupCache, type CacheEntry } from "../src/pages/api/_birth/response-cache";
 import { DEMO_PATH_REQUESTS } from "../src/pages/api/_birth/testing/fixture-cache";
+import { DEFAULT_VISUAL_GENOME } from "../src/core/visual/default";
+import { VISUAL_FIXED_PROMPT } from "../src/pages/api/_visual/prompt";
+import { VISUAL_DEMO_REQUEST, VisualCacheEntrySchema } from "../src/pages/api/_visual/visual-cache";
+import { runVisual } from "../src/pages/api/_visual/visual-pipeline";
+import { parseRecordOnly, type RecordGroup } from "./record-only";
 
 export interface RecordCacheDeps {
   /** Defaults to the Anthropic_Adapter built from the environment. Tests pass a FakeAiProvider. */
@@ -43,9 +48,14 @@ export interface RecordCacheDeps {
   mutateOutDir?: string;
   /** Defaults to the six Demo_Path_Requests. */
   requests?: readonly string[];
+  /** Defaults to `src/demo/cache/visual/` of this repository. */
+  visualOutDir?: string;
+  /** Command-line arguments after the script name; defaults to none (all groups). */
+  argv?: readonly string[];
   print?: (line: string) => void;
 }
 
+const DEFAULT_VISUAL_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/visual/", import.meta.url));
 const DEFAULT_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/birth/", import.meta.url));
 const DEFAULT_MUTATE_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/mutate/", import.meta.url));
 
@@ -54,14 +64,29 @@ function safeFileName(species: string): string {
   return species.replace(/[^a-z0-9-]/gi, "-");
 }
 
+interface RecordContext {
+  ai: AiProvider;
+  clock: Clock;
+  random: Random;
+  serverEnv: ServerEnv;
+  print: (line: string) => void;
+}
+
 /** Runs the script and returns the process exit code. */
 export async function main(
   env: Record<string, string | undefined>,
   deps: RecordCacheDeps = {},
 ): Promise<number> {
   const print = deps.print ?? ((line: string) => console.info(line));
-  const serverEnv = readServerEnv(env);
 
+  // The flag is checked before the key, the adapter and any directory work.
+  const only = parseRecordOnly(deps.argv ?? []);
+  if (!only.ok) {
+    print(only.error.message);
+    return 1;
+  }
+
+  const serverEnv = readServerEnv(env);
   if (serverEnv.apiKey === "") {
     print("ANTHROPIC_API_KEY is empty or unset. Set it in .env or the environment, then run again. Nothing was requested or written.");
     return 1;
@@ -70,8 +95,29 @@ export async function main(
   const clock = deps.clock ?? systemClock;
   const ai = deps.ai ?? createAnthropicAdapter({ env: serverEnv });
   const outDir = deps.outDir ?? DEFAULT_OUT_DIR;
+  const mutateOutDir = deps.mutateOutDir ?? DEFAULT_MUTATE_OUT_DIR;
+  const visualOutDir = deps.visualOutDir ?? DEFAULT_VISUAL_OUT_DIR;
   const requests = deps.requests ?? DEMO_PATH_REQUESTS;
-  const random = createRandom(clock.now().getTime());
+  const ctx: RecordContext = { ai, clock, random: createRandom(clock.now().getTime()), serverEnv, print };
+
+  const RECORDERS: Record<RecordGroup, (c: RecordContext) => Promise<number>> = {
+    births: (c) => recordBirths({ ...c, requests, outDir }),
+    mutations: (c) => recordMutations({ ...c, requests, birthDir: outDir, mutateOutDir }),
+    visual: (c) => recordVisual({ ...c, visualOutDir }),
+  };
+
+  let problems = 0;
+  for (const group of only.groups) {
+    print(`${group}:`);
+    problems += await RECORDERS[group](ctx);
+  }
+  print(`Recorded ${only.groups.join(", ")}: ${problems} problem(s).`);
+  return problems === 0 ? 0 : 1;
+}
+
+/** Records one birth Cache_Entry per Demo_Path_Request. Returns the number of problems. */
+async function recordBirths(args: RecordContext & { requests: readonly string[]; outDir: string }): Promise<number> {
+  const { ai, clock, random, serverEnv, print, requests, outDir } = args;
   const writtenSpecies = new Set<string>();
   let failed = 0;
 
@@ -133,18 +179,56 @@ export async function main(
   }
 
   print(`${requests.length - failed} of ${requests.length} entries written.`);
+  return failed;
+}
 
-  const mutationFailures = await recordMutations({
-    ai,
-    clock,
-    random,
-    serverEnv,
-    requests,
-    birthDir: outDir,
-    mutateOutDir: deps.mutateOutDir ?? DEFAULT_MUTATE_OUT_DIR,
-    print,
+/** Records the Visual_Demo_Request answer from the model into `library-at-night.json`. Returns the problem count. */
+async function recordVisual(args: RecordContext & { visualOutDir: string }): Promise<number> {
+  const { ai, clock, random, serverEnv, print, visualOutDir } = args;
+  const label = `"${VISUAL_DEMO_REQUEST}"`;
+  const { answer } = await runVisual(
+    { genome: DEFAULT_VISUAL_GENOME, request: VISUAL_DEMO_REQUEST },
+    {
+      ai,
+      clock,
+      random,
+      cache: [],
+      fixedPrompt: VISUAL_FIXED_PROMPT,
+      primaryModel: serverEnv.primaryModel,
+    },
+  );
+
+  if (answer.kind !== "mutated" || answer.origin === "cache") {
+    const why = answer.kind === "rejected" ? `rejected (${answer.reason.kind})` : "not written by a model";
+    print(`${label} | - | - | not written: ${why}; existing file untouched`);
+    return 1;
+  }
+
+  const model = answer.origin === "fallback-model" ? serverEnv.fallbackModel : serverEnv.primaryModel;
+  const paths = answer.changes.map((change) => change.path).join(", ");
+  const parsed = VisualCacheEntrySchema.safeParse({
+    requests: [VISUAL_DEMO_REQUEST],
+    changes: answer.changes,
+    name: answer.name,
+    reason: answer.reason,
+    recordedOn: DEFAULT_VISUAL_GENOME.id,
+    recordedWith: model,
+    recordedAt: clock.now().toISOString(),
   });
-  return failed + mutationFailures === 0 ? 0 : 1;
+  if (!parsed.success) {
+    print(`${label} | ${model} | ${paths} | not written: the entry failed VisualCacheEntrySchema`);
+    return 1;
+  }
+  try {
+    await mkdir(visualOutDir, { recursive: true });
+    await writeFile(`${visualOutDir.replace(/\/$/, "")}/library-at-night.json`, `${JSON.stringify(parsed.data, null, 2)}\n`, "utf8");
+    print(`${label} | ${model} | ${paths} | written`);
+    return 0;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    print(`${label} | ${model} | ${paths} | not written: ${redact(message, serverEnv.apiKey)}`);
+    return 1;
+  }
 }
 
 /** An empty summary: no Task was ever recorded for a freshly born genome. */
@@ -285,7 +369,7 @@ async function recordMutations(args: {
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
-  main(process.env).then(
+  main(process.env, { argv: process.argv.slice(2) }).then(
     (code) => {
       process.exitCode = code;
     },

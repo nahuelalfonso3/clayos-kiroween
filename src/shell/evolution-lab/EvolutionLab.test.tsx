@@ -115,6 +115,20 @@ function setup(overrides: Partial<EvolutionLabProps> = {}) {
   return { store, ...handlers, ...view };
 }
 
+describe("EvolutionLab Visual DNA control (clayos-visual-dna 1.3)", () => {
+  it("calls onOpenVisualDna from the 'Visual DNA' button", () => {
+    const onOpenVisualDna = vi.fn();
+    setup({ onOpenVisualDna });
+    fireEvent.click(screen.getByRole("button", { name: "Visual DNA" }));
+    expect(onOpenVisualDna).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no 'Visual DNA' button without the callback", () => {
+    setup();
+    expect(screen.queryByRole("button", { name: "Visual DNA" })).toBeNull();
+  });
+});
+
 describe("EvolutionLab", () => {
   it("shows the plate and counts, and the genome JSON as plain text (16.4, 19.2)", () => {
     setup();

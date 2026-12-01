@@ -49,6 +49,11 @@ function mix(from: string, to: string, t: number): string {
   );
 }
 
+/** The re-theme tween still running on `root`, or `null` when none is. */
+export function runningThemeTween(root: Element): gsap.core.Tween | null {
+  return running.get(root) ?? null;
+}
+
 /** Writes `toCssVariables(genome)` onto `root`, tweening colors on a re-theme. */
 export function applyTheme(
   root: StyledRoot,

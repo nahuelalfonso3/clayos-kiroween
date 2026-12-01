@@ -1,0 +1,829 @@
+{
+  "pbtResults": {
+    "2.4 Write property test for AA on every accepted genome": {
+      "status": "passed",
+      "lastRunTimestamp": 1796081380261
+    },
+    "2.5 Write property test for locked genes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796081487888
+    },
+    "10.5 Write property test for apply then Undo": {
+      "status": "passed",
+      "lastRunTimestamp": 1796082650981
+    }
+  },
+  "executionHistory": {
+    "1.1 Implement `src/core/visual/genes.ts` and `src/core/visual/gene-bounds.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908274
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080914807
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080967175
+      }
+    ],
+    "1.2 Grow the Internal_Collections": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908320
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080915271
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080967968
+      }
+    ],
+    "1.3 Implement `src/core/visual/gene-changes.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908347
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080993721
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081021439
+      }
+    ],
+    "1.4 Write example tests for genes, bounds, Gene_Changes and the Internal_Collections": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908380
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081035857
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081083555
+      }
+    ],
+    "2.1 Implement `src/core/visual/acceptance.ts` and `src/core/visual/stamping.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908413
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081036429
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081082775
+      }
+    ],
+    "2.2 Implement the Look_Signal, the Visual_Evolution_Config and `src/core/visual/look-detector.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908440
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081108787
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081177541
+      }
+    ],
+    "2.3 Add the visual candidate generators to `src/core/visual/testing/arbitraries.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908474
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081192874
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081271787
+      }
+    ],
+    "2.4 Write property test for AA on every accepted genome": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908507
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081310322
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081414125
+      }
+    ],
+    "2.5 Write property test for locked genes": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908543
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081452153
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081534839
+      }
+    ],
+    "2.6 Write example tests for acceptance and stamping": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908582
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081193134
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081270988
+      }
+    ],
+    "2.7 Write example tests for the Look_Signal and the Look_Detector": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908613
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081310557
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081413344
+      }
+    ],
+    "3.1 Implement `src/core/visual/lineage.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908698
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081193804
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081272570
+      }
+    ],
+    "3.2 Implement `src/core/visual/visual-records.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908737
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081311224
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081414937
+      }
+    ],
+    "3.3 Write example tests for the lineage and the records": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908764
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081452922
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081535639
+      }
+    ],
+    "4. Checkpoint - pure visual core": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908796
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081562767
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081601592
+      }
+    ],
+    "5.1 Implement the `_visual` schema modules, the cache lookup and the registry entry": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908831
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081618451
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081770231
+      }
+    ],
+    "5.2 Write example tests for the schemas, the cache lookup and the registry entry": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908872
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081798149
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081850871
+      }
+    ],
+    "6.1 Implement `src/pages/api/_visual/prompt.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908905
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081799203
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081852645
+      }
+    ],
+    "6.2 Implement `src/pages/api/_visual/visual-pipeline.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908931
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081891930
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081948761
+      }
+    ],
+    "6.3 Implement `handleVisual` and the `/api/visual` route, updating the build test in the same step": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080908963
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081963887
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082028026
+      }
+    ],
+    "6.4 Write example tests for the pipeline": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909155
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081964600
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082028582
+      }
+    ],
+    "6.5 Write example tests for the endpoint": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909193
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082055080
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082114716
+      }
+    ],
+    "7. Checkpoint - visual endpoint": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909226
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082131819
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082163573
+      }
+    ],
+    "8.1 Implement `scripts/record-only.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909263
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081619072
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081771020
+      }
+    ],
+    "8.2 Extend `scripts/record-cache.ts` with group dispatch and `recordVisual`, keeping the existing tests green in the same step": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909296
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082181942
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082282467
+      }
+    ],
+    "8.3 Write example tests for the Record_Only_Flag parser": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909329
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081799816
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081851931
+      }
+    ],
+    "8.4 Write example tests for the visual recording and the group dispatch": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909370
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082387030
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082525734
+      }
+    ],
+    "9.1 Implement the bundled Visual_Cache and `src/ai/visual-client.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909396
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082182676
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082282872
+      }
+    ],
+    "9.2 Write example tests for the Visual_Client": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909431
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082387809
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082525830
+      }
+    ],
+    "10.1 Scope the theme variables, load the catalog fonts and expose the running tween": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909463
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082183709
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082283939
+      }
+    ],
+    "10.2 Implement the Shipped_Generations and the Fitness_Recorder signal methods": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909498
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082184450
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082284743
+      }
+    ],
+    "10.3 Add the visual strings to `src/i18n/en.json`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909537
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082185055
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082285838
+      }
+    ],
+    "10.4 Implement `src/shell/visual-dna/rejection-text.ts`, `look-host.ts` and `useLookHost.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909566
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082388715
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082526780
+      }
+    ],
+    "10.5 Write property test for apply then Undo": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909595
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082565154
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082720322
+      }
+    ],
+    "10.6 Write example tests for the LookHost": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909645
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082566190
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082719518
+      }
+    ],
+    "11.1 Implement `src/shell/visual-dna/visual-dna-model.ts`": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909688
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082567096
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082718503
+      }
+    ],
+    "11.2 Implement the Visual_DNA_Window components": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909723
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082759139
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082948801
+      }
+    ],
+    "11.3 Wire the LookHost, the Dock tile and the lab control into the Desktop": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909758
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082964383
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083065058
+      }
+    ],
+    "11.4 Write example tests for the view model and the window": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909805
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083080749
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083182218
+      }
+    ],
+    "11.5 Write example tests for the window's parts": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909847
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083081547
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083183032
+      }
+    ],
+    "11.6 Write example tests for the catalog and the entry points": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909886
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083082344
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083183795
+      }
+    ],
+    "12. Final checkpoint - code complete": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909920
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083231096
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083291538
+      }
+    ],
+    "13. Update the demo-keeper agent": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909945
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083292432
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083672994
+      }
+    ],
+    "14. Record the real Visual_Cache_Entry": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796080909979
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083736414
+      },
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083787640
+      }
+    ],
+    "1. Lay the core foundations": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081083610
+      }
+    ],
+    "2. Build the gate, the stamping and the Look_Detector": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081534875
+      }
+    ],
+    "3. Keep the Visual_Lineage": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081535687
+      }
+    ],
+    "5. Define the visual schemas and the Visual_Cache": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796081850917
+      }
+    ],
+    "6. Build the visual pipeline and the endpoint": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082114780
+      }
+    ],
+    "8. Add the Record_Only_Flag and the visual recorder": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082525781
+      }
+    ],
+    "9. Build the Visual_Client": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082525872
+      }
+    ],
+    "10. Build the LookHost in the shell": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796082720458
+      }
+    ],
+    "11. Build the Visual_DNA_Window and wire it in": [
+      {
+        "executionId": "a3c8c261-df8e-444f-96a9-948f0ea65b7d",
+        "chatSessionId": "sess_2303e5e2-36f6-407e-940a-669c2d915550",
+        "timestamp": 1796083183889
+      }
+    ]
+  }
+}

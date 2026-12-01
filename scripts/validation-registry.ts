@@ -52,6 +52,7 @@ import { RequestsFileSchema } from "../src/pages/api/_birth/requests-file";
 import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
 import { MutationCacheEntrySchema } from "../src/pages/api/_mutate/mutation-cache";
 import { NewsSnapshotSchema } from "../src/pages/api/_news/news-schema";
+import { VisualCacheEntrySchema } from "../src/pages/api/_visual/visual-cache";
 
 /** The schema names used by the built-in entries. Later specs may use any other string. */
 export type BuiltInSchemaName =
@@ -60,7 +61,8 @@ export type BuiltInSchemaName =
   | "cache-entry"
   | "news-snapshot"
   | "requests-file"
-  | "mutation-cache-entry";
+  | "mutation-cache-entry"
+  | "visual-cache-entry";
 
 /** One routing rule: files whose repo-relative path matches `pattern` are validated with `schema`. */
 export interface RegistryEntry {
@@ -86,6 +88,7 @@ export const VALIDATION_REGISTRY: readonly RegistryEntry[] = Object.freeze(
     { pattern: "src/demo/cache/news-snapshot.json", schemaName: "news-snapshot", schema: NewsSnapshotSchema }, // Req 20.2
     { pattern: "src/demo/requests.json", schemaName: "requests-file", schema: RequestsFileSchema }, // Req 20.3
     { pattern: "src/demo/cache/mutate/**", schemaName: "mutation-cache-entry", schema: MutationCacheEntrySchema }, // Req 9.10
+    { pattern: "src/demo/cache/visual/**", schemaName: "visual-cache-entry", schema: VisualCacheEntrySchema }, // Req 9.7
   ].map((entry): RegistryEntry => Object.freeze(entry)),
 );
 

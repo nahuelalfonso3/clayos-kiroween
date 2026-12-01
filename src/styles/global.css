@@ -51,7 +51,8 @@
  * the AA text rule does not apply. Reach them with arbitrary-value utilities
  * such as bg-(--clay-dot-clay) and shadow-(--clay-shadow-window).
  */
-:root {
+:root,
+[data-clay-theme-scope] {
   --clay-dot-clay: color-mix(in oklab, var(--clay-color-accent) 55%, var(--clay-color-surface));
   --clay-dot-honey: color-mix(in oklab, var(--clay-color-accent-soft) 72%, var(--clay-color-accent));
   --clay-dot-sage: color-mix(in oklab, var(--clay-color-life) 52%, var(--clay-color-surface));

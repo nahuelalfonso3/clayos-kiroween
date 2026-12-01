@@ -9,6 +9,7 @@ import type {
   MutationSource,
 } from "../../core/evolution/types";
 import type { DataStore } from "../../core/store";
+import { LookSignalSchema, type LookSignal } from "../../core/visual";
 import type { SinkEvent } from "../renderer/GenomeRenderer";
 
 /** An App_Window_Event: a window of a genome opened or closed. */
@@ -36,6 +37,10 @@ export interface FitnessRecorder {
   recordSink(event: SinkEvent): void;
   /** One App_Window_Event becomes one `window` input. */
   recordWindow(event: AppWindowEvent): void;
+  /** Stores one Look_Signal in `look-signals`, on the same write queue. Invalid signals are dropped. */
+  recordLookSignal(signal: LookSignal): void;
+  /** Removes one Look_Signal from `look-signals`, on the same write queue. */
+  forgetLookSignal(id: string): void;
   /** Any other engine input (requestMutation, stopTrial, revive, ...). */
   dispatch(input: EvolutionInput): void;
   subscribe(listener: (state: EvolutionState) => void): () => void;
@@ -43,6 +48,7 @@ export interface FitnessRecorder {
   settled(): Promise<void>;
 }
 
+const LOOK_SIGNALS = "look-signals";
 const COLLECTIONS: readonly EvolutionCollection[] = ["specimens", "tasks", "selections"];
 
 export function createFitnessRecorder(deps: FitnessRecorderDeps): FitnessRecorder {
@@ -69,6 +75,17 @@ export function createFitnessRecorder(deps: FitnessRecorderDeps): FitnessRecorde
     });
   }
 
+  /** Runs one write after the queued ones; a failure never blocks the queue. */
+  function enqueue(write: () => Promise<void>): void {
+    writes = writes.then(async () => {
+      try {
+        await write();
+      } catch {
+        // A lost signal only delays the look detector; nothing else depends on it.
+      }
+    });
+  }
+
   loop.subscribe((step) => {
     persist(step.state);
     if (step.effects.length > 0) deps.onEffects(step.effects, step);
@@ -88,6 +105,14 @@ export function createFitnessRecorder(deps: FitnessRecorderDeps): FitnessRecorde
         species: event.species,
         at: event.at,
       });
+    },
+    recordLookSignal(signal) {
+      const parsed = LookSignalSchema.safeParse(signal);
+      if (!parsed.success) return;
+      enqueue(() => deps.store.put(deps.profileId, LOOK_SIGNALS, parsed.data));
+    },
+    forgetLookSignal(id) {
+      enqueue(() => deps.store.remove(deps.profileId, LOOK_SIGNALS, id));
     },
     dispatch: (input) => loop.dispatch(input),
     subscribe(listener) {

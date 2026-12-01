@@ -48,7 +48,12 @@ import * as list from "../notifications/notifications";
 import { NotificationCenter } from "../notifications/NotificationCenter";
 import { RequestBar, type RequestBarHandle, type RequestEvent } from "../request-bar/RequestBar";
 import { createIdbKeyvalBackend } from "../store/idb-keyval-backend";
-import { DEFAULT_VISUAL_GENOME } from "../../core/visual";
+import { LookSignalSchema, loadLineage, type LookSignal } from "../../core/visual";
+import { createVisualClient } from "../../ai/visual-client";
+import { BUNDLED_VISUALS } from "../../ai/bundled-cache";
+import { createLookHost, type LookHost } from "../visual-dna/look-host";
+import { SHIPPED_GENERATIONS } from "../visual-dna/shipped-generations";
+import { VisualDnaWindow } from "../visual-dna/VisualDnaWindow";
 import { applyTheme } from "../theme/theme-applier";
 import { GenomeRenderer, type SinkEvent } from "../renderer/GenomeRenderer";
 import { TopBar } from "../topbar/TopBar";
@@ -122,6 +127,16 @@ const SELECTIONS_SCHEMA: CollectionSchema = {
   fields: ["species", "mode", "at", "incumbentId", "candidateId", "survivorId", "fossilId", "incumbentSummary", "candidateSummary", "fitnessMode", "reason", "sentence"],
   systemSource: false,
 };
+const VISUALS_SCHEMA: CollectionSchema = {
+  name: "visuals",
+  fields: ["kind", "genome", "genomeId", "origin", "status", "enteredAt", "replacedAt", "cause", "locked", "pattern", "at"],
+  systemSource: false,
+};
+const LOOK_SIGNALS_SCHEMA: CollectionSchema = {
+  name: "look-signals",
+  fields: ["at", "groundLuminanceDelta", "scaleDelta"],
+  systemSource: false,
+};
 const timerScheduler: Scheduler = {
   every(fn, ms) {
     const handle = globalThis.setInterval(fn, ms);
@@ -130,7 +145,7 @@ const timerScheduler: Scheduler = {
 };
 
 function defineShellCollections(store: DataStore): void {
-  for (const schema of [EXPENSES_COLLECTION, APPS_SCHEMA, UNBORN_SCHEMA, SPECIMENS_SCHEMA, TASKS_SCHEMA, SELECTIONS_SCHEMA]) {
+  for (const schema of [EXPENSES_COLLECTION, APPS_SCHEMA, UNBORN_SCHEMA, SPECIMENS_SCHEMA, TASKS_SCHEMA, SELECTIONS_SCHEMA, VISUALS_SCHEMA, LOOK_SIGNALS_SCHEMA]) {
     store.defineCollection(DEMO_PROFILE_ID, { ...schema, fields: [...schema.fields] });
   }
 }
@@ -214,9 +229,71 @@ export function Desktop({
     return () => observer.disconnect();
   }, [workAreaRef]);
 
+  const [lookHost, setLookHost] = useState<LookHost | null>(null);
+  const lookHostRef = useRef<LookHost | null>(null);
+  lookHostRef.current = lookHost;
+
+  // The LookHost: reads the saved look, applies it without a tween, and keeps it saved.
   useEffect(() => {
-    applyTheme(document.documentElement, DEFAULT_VISUAL_GENOME);
-  }, []);
+    if (!boot) return;
+    let cancelled = false;
+    void (async () => {
+      const read = async (name: string): Promise<readonly unknown[]> => {
+        try {
+          return await boot.store.read(DEMO_PROFILE_ID, name);
+        } catch {
+          return [];
+        }
+      };
+      const [records, rawSignals] = await Promise.all([read("visuals"), read("look-signals")]);
+      if (cancelled) return;
+      const signals: LookSignal[] = [];
+      for (const raw of rawSignals) {
+        const parsed = LookSignalSchema.safeParse(raw);
+        if (parsed.success) signals.push(parsed.data);
+      }
+      const loaded = loadLineage(SHIPPED_GENERATIONS, [...records]);
+      const notify = (n: list.ShellNotification): void => setNotifications((c) => list.add(c, n));
+      const reducedMotion = (): boolean =>
+        typeof globalThis.matchMedia === "function" && globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const host = createLookHost({
+        store: boot.store,
+        profileId: DEMO_PROFILE_ID,
+        clock,
+        random,
+        t,
+        root: document.documentElement,
+        reducedMotion,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        shipped: SHIPPED_GENERATIONS,
+        client: createVisualClient({
+          fetch: (...args) => globalThis.fetch(...args),
+          bundled: { visuals: BUNDLED_VISUALS },
+          takenIds: () => new Set((lookHostRef.current?.getState().generations ?? []).map((g) => g.genome.id)),
+        }),
+        recorder: {
+          recordLookSignal: (signal) => recorderRef.current?.recordLookSignal(signal),
+          forgetLookSignal: (id) => recorderRef.current?.forgetLookSignal(id),
+        },
+        initial: { records: [...records], signals },
+        notify,
+      });
+      const lineage = host.getState();
+      const current = lineage.generations.find((g) => g.genome.id === lineage.currentId)?.genome;
+      if (current) applyTheme(document.documentElement, current, { animate: false });
+      if (loaded.unreadable) {
+        notify({
+          id: "visual-unreadable",
+          title: t("visual.unreadable.title"),
+          reason: t("visual.unreadable.reason"),
+        });
+      }
+      setLookHost(host);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [boot, clock, random]);
   useEffect(() => {
     let cancelled = false;
     /** Adds saved genomes that pass the schema after the Demo_Genomes (Requirement 19.8). */
@@ -497,6 +574,10 @@ export function Desktop({
       const focusedSpecies =
         evoRef.current.specimens.find((s) => s.id === focused)?.species ??
         apps.find((a) => a.id === focused)?.species;
+      if (feature === "visual-dna") {
+        dispatch({ type: "open", id: "visual-dna", kind: "placeholder", width: 880 });
+        return;
+      }
       setLabSpecies(focusedSpecies ?? apps[0]?.species ?? "");
       setLabScroll(feature === "fossil-record" ? { nonce: Date.now() } : null);
       dispatch({ type: "open", id: "evolution-lab", kind: "placeholder", width: 880 });
@@ -630,7 +711,9 @@ export function Desktop({
               : t("birth.forming.title")
             : isApp
               ? appTitle(app?.species ?? win.id)
-              : t(`placeholder.${win.id}.title`);
+              : win.id === "visual-dna"
+                ? t("visual.title")
+                : t(`placeholder.${win.id}.title`);
           const label =
             !view && isApp && app?.gen !== undefined && app.born
               ? generationLabel({ gen: app.gen, born: app.born, now, t })
@@ -692,7 +775,10 @@ export function Desktop({
                   onLock={onLock}
                   onStop={(species) => labDispatch({ kind: "stopTrial", species, at: clock.now() })}
                   onRequest={handleRequest}
+                  onOpenVisualDna={() => openPlaceholder("visual-dna")}
                 />
+              ) : !isApp && win.id === "visual-dna" && lookHost ? (
+                <VisualDnaWindow host={lookHost} t={t} locale="en" narrow={workWidth < 640} />
               ) : !isApp ? (
                 <p className="p-6 text-[15px] text-muted">{t("placeholder.body")}</p>
               ) : view && genomeInput === undefined ? (

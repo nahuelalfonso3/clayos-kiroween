@@ -10,6 +10,8 @@ export const INTERNAL_COLLECTIONS: readonly string[] = [
   "specimens",
   "tasks",
   "selections",
+  "visuals",
+  "look-signals",
 ];
 
 /**

@@ -6,6 +6,7 @@ import { RequestsFileSchema } from "../src/pages/api/_birth/requests-file";
 import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
 import { MutationCacheEntrySchema } from "../src/pages/api/_mutate/mutation-cache";
 import { NewsSnapshotSchema } from "../src/pages/api/_news/news-schema";
+import { VisualCacheEntrySchema } from "../src/pages/api/_visual/visual-cache";
 import { VALIDATION_REGISTRY, routeFile, type RegistryEntry } from "./validation-registry";
 
 // Unit tests for the Validation_Registry and its router (Requirements 14.1, 14.8, 14.9, 14.10, 14.12).
@@ -30,6 +31,7 @@ describe("VALIDATION_REGISTRY", () => {
       { pattern: "src/demo/cache/news-snapshot.json", schemaName: "news-snapshot", schema: NewsSnapshotSchema },
       { pattern: "src/demo/requests.json", schemaName: "requests-file", schema: RequestsFileSchema },
       { pattern: "src/demo/cache/mutate/**", schemaName: "mutation-cache-entry", schema: MutationCacheEntrySchema },
+      { pattern: "src/demo/cache/visual/**", schemaName: "visual-cache-entry", schema: VisualCacheEntrySchema },
     ]);
   });
 
@@ -128,6 +130,43 @@ describe("routeFile with the built-in registry", () => {
   });
 });
 
+describe("visual cache routing (Requirements 9.7, 9.9)", () => {
+  const valid = {
+    requests: ["make it feel like a library at night"],
+    changes: [{ path: "colors.accent", value: "#112233" }],
+    name: "Library at night",
+    reason: "Warm lamplight on dark wood.",
+    recordedOn: "visual-arcilla-viva",
+    recordedWith: "some-model",
+    recordedAt: "2026-01-05T12:00:00.000Z",
+  };
+
+  it("routes src/demo/cache/visual/x.json to visual-cache-entry and keeps other paths on their schemas", () => {
+    const routed = routeFile("src/demo/cache/visual/x.json");
+    expect(routed?.schemaName).toBe("visual-cache-entry");
+    expect(routed?.schema).toBe(VisualCacheEntrySchema);
+    expect(routeFile("src/demo/cache/birth/x.json")?.schema).toBe(CacheEntrySchema);
+    expect(routeFile("src/demo/cache/mutate/x.json")?.schema).toBe(MutationCacheEntrySchema);
+    expect(routeFile("genomes/visual/x.json")?.schema).toBe(VisualGenomeSchema);
+    expect(routeFile("src/demo/genomes/x.json")?.schema).toBe(AppGenomeSchema);
+  });
+
+  it("accepts a complete entry", () => {
+    expect(VisualCacheEntrySchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("fails an entry without recordedWith", () => {
+    const { recordedWith: _omit, ...rest } = valid;
+    expect(VisualCacheEntrySchema.safeParse(rest).success).toBe(false);
+  });
+
+  it("fails an entry with a non-UTC recordedAt", () => {
+    expect(
+      VisualCacheEntrySchema.safeParse({ ...valid, recordedAt: "2026-01-05T12:00:00+02:00" }).success,
+    ).toBe(false);
+  });
+});
+
 describe("routeFile path handling", () => {
   it("normalizes a leading ./ and repeated separators", () => {
     expect(routeFile("./genomes/visual/x.json")?.schemaName).toBe("visual-genome");
@@ -188,7 +227,7 @@ describe("routeFile with a custom registry", () => {
     expect(routeFile("src/demo/week/x.json")).toBeNull();
     expect(routeFile("src/demo/week/x.json", extended)).toBe(cache);
     // The built-in registry itself is untouched.
-    expect(VALIDATION_REGISTRY).toHaveLength(8);
+    expect(VALIDATION_REGISTRY).toHaveLength(9);
   });
 
   it("does not let an appended entry take over a path an earlier entry already matches", () => {

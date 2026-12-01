@@ -12,11 +12,19 @@ function withBlock(block: unknown): AppGenome {
 }
 
 describe("INTERNAL_COLLECTIONS", () => {
-  it("lists the five collections the shell keeps for itself", () => {
-    expect([...INTERNAL_COLLECTIONS]).toEqual(["apps", "unborn", "specimens", "tasks", "selections"]);
+  it("lists the seven collections the shell keeps for itself", () => {
+    expect([...INTERNAL_COLLECTIONS]).toEqual([
+      "apps",
+      "unborn",
+      "specimens",
+      "tasks",
+      "selections",
+      "visuals",
+      "look-signals",
+    ]);
   });
 
-  it.each(["specimens", "tasks", "selections"])("rejects a binding to %s", (name) => {
+  it.each(["specimens", "tasks", "selections", "visuals", "look-signals"])("rejects a binding to %s", (name) => {
     const g = withBlock({ id: "x", type: "list", props: {}, reads: name });
     expect(isBindableGenome(g, [...SCHEMA, { name, fields: [], systemSource: false }], undefined)).toBe(false);
   });

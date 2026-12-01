@@ -31,6 +31,7 @@ describe("Dock", () => {
       "Ask for a new app",
       "Open the Evolution lab",
       "Open the Fossil record",
+      "Open Visual DNA",
     ]);
     const monograms = screen.getAllByRole("button").slice(0, 3).map((b) => b.textContent);
     expect(monograms).toEqual(["Wo", "Sp", "Dn"]);
@@ -60,6 +61,22 @@ describe("Dock", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open the Fossil record" }));
     expect(onOpenPlaceholder).toHaveBeenNthCalledWith(1, "evolution-lab");
     expect(onOpenPlaceholder).toHaveBeenNthCalledWith(2, "fossil-record");
+  });
+
+  it("puts the Visual_DNA_Tile right after the Fossil_Record_Tile, 44px target (1.1)", () => {
+    setup();
+    const buttons = screen.getAllByRole("button");
+    const fossil = screen.getByRole("button", { name: "Open the Fossil record" });
+    const tile = screen.getByRole("button", { name: "Open Visual DNA" });
+    expect(buttons.indexOf(tile)).toBe(buttons.indexOf(fossil) + 1);
+    expect(tile.className).toContain("h-11");
+    expect(tile.className).toContain("w-11");
+  });
+
+  it("calls the placeholder callback with visual-dna", () => {
+    const { onOpenPlaceholder } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Open Visual DNA" }));
+    expect(onOpenPlaceholder).toHaveBeenCalledWith("visual-dna");
   });
 
   it("names the navigation landmark (7.9)", () => {

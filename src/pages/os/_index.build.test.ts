@@ -58,7 +58,7 @@ const CUSTOM_CURSOR = /cursor\s*:\s*(?:url\(|none)/i;
 const KEY_NAME = ["ANTHROPIC", "API", "KEY"].join("_");
 /** A random value for this run. It is never the `.env` key. */
 const TEST_KEY = `sk-test-${randomBytes(18).toString("hex")}`;
-const ENDPOINTS = ["birth", "health", "mutate", "news"];
+const ENDPOINTS = ["birth", "health", "mutate", "news", "visual"];
 const TEXT_FILE = /\.(?:html|js|mjs|css|json|map|txt|webmanifest|svg)$/;
 
 describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.2, 23.3)", () => {

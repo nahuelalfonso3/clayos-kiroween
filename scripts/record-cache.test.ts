@@ -13,6 +13,7 @@ import { stamp } from "../src/pages/api/_birth/stamping";
 import { MutationCacheEntrySchema } from "../src/pages/api/_mutate/mutation-cache";
 import { FakeAiProvider } from "../src/pages/api/_ai/testing/fake-ai-provider";
 import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
+import { VISUAL_DEMO_REQUEST, VisualCacheEntrySchema } from "../src/pages/api/_visual/visual-cache";
 import { main } from "./record-cache";
 
 // Example tests for `npm run record-cache` (Requirements 22.1, 22.2, 22.4, 22.5, 22.6).
@@ -47,6 +48,13 @@ const notYetOutput = {
   explanation: "I'd need a messaging piece for that.",
   needs: "A messaging piece.",
   closest: "A contact list with quick-call buttons.",
+};
+
+/** A change Arcilla viva accepts: only the motion duration moves. */
+const VISUAL_OUTPUT = {
+  changes: [{ path: "motion.durationMs", value: 320 }],
+  name: "Lamplight",
+  reason: "A slower motion feels like reading by a lamp.",
 };
 
 function answer(output: unknown, model = "test-primary"): ProviderResult {
@@ -104,6 +112,7 @@ class BirthThenMutationProvider implements AiProvider {
     this.calls.push(input);
     const birth = this.births[index];
     if (birth) return birth;
+    if (input.requestContext.startsWith("Current genome:")) return answer(VISUAL_OUTPUT);
     const m = index - this.births.length;
     const demo = DEMO_GENOMES[m];
     if (demo) return answer(acceptedWire(demo));
@@ -116,6 +125,7 @@ function run(
   ai: AiProvider,
   env: Record<string, string | undefined> = ENV,
   requests: readonly string[] = [REQUEST],
+  argv: readonly string[] = [],
 ) {
   const lines: string[] = [];
   const promise = main(env, {
@@ -123,6 +133,8 @@ function run(
     clock: fixedClock(NOW),
     outDir: dir,
     mutateOutDir: join(dir, "mutate"),
+    visualOutDir: join(dir, "visual"),
+    argv,
     requests,
     print: (line) => lines.push(line),
   });
@@ -159,8 +171,8 @@ describe("record-cache main", () => {
     const { promise, lines } = run(ai, ENV, [REQUEST, REQUEST_B]);
     expect(await promise, lines.join("\n")).toBe(0);
 
-    // 2 birth calls, then 3 Demo_Genomes and one birth key: 4 mutation calls, not 5.
-    expect(ai.calls).toHaveLength(6);
+    // 2 birth calls, then 3 Demo_Genomes and one birth key: 4 mutation calls, not 5, then 1 visual call.
+    expect(ai.calls).toHaveLength(7);
     const files = (await readdir(join(dir, "mutate"))).sort();
     const demoFiles = DEMO_GENOMES.map(fileFor);
     const birthGenome = stamp(
@@ -243,5 +255,126 @@ describe("record-cache main", () => {
     expect(await readdir(dir)).toEqual(["spending.json"]);
     expect(await readFile(join(dir, "spending.json"), "utf8")).toBe(SENTINEL);
     expect(lines.join("\n")).toContain("fallback-template");
+  });
+});
+
+/** Every file directly in `d` with its content; `{}` when the directory does not exist. */
+async function snap(d: string): Promise<Record<string, string>> {
+  let names: string[];
+  try {
+    names = (await readdir(d, { withFileTypes: true })).filter((e) => e.isFile()).map((e) => e.name).sort();
+  } catch {
+    return {};
+  }
+  const out: Record<string, string> = {};
+  for (const name of names) out[name] = await readFile(join(d, name), "utf8");
+  return out;
+}
+
+describe("record-cache visual recording and group dispatch", () => {
+  it("--only=visual records one visual entry and leaves the birth and mutate directories alone", async () => {
+    await mkdir(join(dir, "mutate"), { recursive: true });
+    await writeFile(join(dir, "spending.json"), SENTINEL, "utf8");
+    await writeFile(join(dir, "mutate", "seed.json"), SENTINEL, "utf8");
+    const birthBefore = await snap(dir);
+    const mutateBefore = await snap(join(dir, "mutate"));
+
+    const ai = new FakeAiProvider([answer(VISUAL_OUTPUT)]);
+    const { promise, lines } = run(ai, ENV, [REQUEST], ["--only=visual"]);
+    expect(await promise, lines.join("\n")).toBe(0);
+
+    expect(ai.calls).toHaveLength(1);
+    expect(ai.calls[0]?.requestContext).toContain(VISUAL_DEMO_REQUEST);
+
+    const entry = VisualCacheEntrySchema.parse(
+      JSON.parse(await readFile(join(dir, "visual", "library-at-night.json"), "utf8")),
+    );
+    expect(entry.requests).toEqual([VISUAL_DEMO_REQUEST]);
+    expect(entry.changes).toEqual(VISUAL_OUTPUT.changes);
+    expect(entry.name).toBe(VISUAL_OUTPUT.name);
+    expect(entry.reason).toBe(VISUAL_OUTPUT.reason);
+    expect(entry.recordedOn).toBe("visual-arcilla-viva");
+    expect(entry.recordedWith).toBe("test-primary");
+    expect(entry.recordedAt).toBe(NOW.toISOString());
+
+    const report = lines.join("\n");
+    expect(lines[0]).toBe("visual:");
+    expect(report).toContain(`"${VISUAL_DEMO_REQUEST}" | test-primary | motion.durationMs | written`);
+    expect(report).toContain("Recorded visual: 0 problem(s).");
+    expect(report).not.toContain("births:");
+    expect(report).not.toContain("mutations:");
+    expect(report).not.toContain(REQUEST);
+    expect(report).not.toContain("demo genome");
+
+    expect(await snap(dir)).toEqual(birthBefore);
+    expect(await snap(join(dir, "mutate"))).toEqual(mutateBefore);
+  });
+
+  it("a rejected visual answer leaves the existing file unchanged, names the request and exits non-zero", async () => {
+    await mkdir(join(dir, "visual"), { recursive: true });
+    await writeFile(join(dir, "visual", "library-at-night.json"), SENTINEL, "utf8");
+    // The script is exhausted, so both calls fail and nothing reaches acceptance.
+    const { promise, lines } = run(new FakeAiProvider([]), ENV, [REQUEST], ["--only=visual"]);
+    expect(await promise).toBe(1);
+    expect(await snap(join(dir, "visual"))).toEqual({ "library-at-night.json": SENTINEL });
+    expect(lines.join("\n")).toContain(`"${VISUAL_DEMO_REQUEST}"`);
+    expect(lines.join("\n")).toContain("not written");
+  });
+
+  it("--only=mutations builds the mutations from the seeded birth entry and touches no other directory", async () => {
+    const seed = run(new FakeAiProvider([answer(buildableOutput)]), ENV, [REQUEST], ["--only=births"]);
+    expect(await seed.promise, seed.lines.join("\n")).toBe(0);
+    await mkdir(join(dir, "visual"), { recursive: true });
+    await writeFile(join(dir, "visual", "library-at-night.json"), SENTINEL, "utf8");
+    const birthBefore = await snap(dir);
+    const visualBefore = await snap(join(dir, "visual"));
+
+    const ai = new BirthThenMutationProvider([]);
+    const { promise, lines } = run(ai, ENV, [REQUEST], ["--only=mutations"]);
+    expect(await promise, lines.join("\n")).toBe(0);
+
+    // Three Demo_Genomes plus the seeded birth genome, and no visual call.
+    expect(ai.calls).toHaveLength(4);
+    expect(ai.calls.some((c) => c.requestContext.startsWith("Current genome:"))).toBe(false);
+    expect(await readdir(join(dir, "mutate"))).toHaveLength(4);
+    const report = lines.join("\n");
+    expect(report).toContain("mutations:");
+    expect(report).toContain(`spending-v1 | "${REQUEST}" | changeProp | test-primary | written`);
+    expect(report).not.toContain("births:");
+    expect(report).not.toContain("visual:");
+    expect(await snap(dir)).toEqual(birthBefore);
+    expect(await snap(join(dir, "visual"))).toEqual(visualBefore);
+  });
+
+  it("--only=mutations without the birth entry prints 'record the births first' and exits 1", async () => {
+    const { promise, lines } = run(new BirthThenMutationProvider([]), ENV, [REQUEST], ["--only=mutations"]);
+    expect(await promise).toBe(1);
+    expect(lines.join("\n")).toContain(`"${REQUEST}" | no birth Cache_Entry | - | - | not written: record the births first`);
+    expect(await snap(dir)).toEqual({});
+  });
+
+  it("--only=fonts exits 1 listing the accepted values, with no call and no directory changed", async () => {
+    const ai = FakeAiProvider.throwing();
+    const { promise, lines } = run(ai, ENV, [REQUEST], ["--only=fonts"]);
+    expect(await promise).toBe(1);
+    expect(lines.join("\n")).toContain("births, mutations, visual");
+    expect(ai.calls).toHaveLength(0);
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  it("with no argv the calls arrive as births, then mutations, then the visual request", async () => {
+    const ai = new BirthThenMutationProvider([answer(buildableOutput)]);
+    const { promise, lines } = run(ai, ENV, [REQUEST], []);
+    expect(await promise, lines.join("\n")).toBe(0);
+
+    // 1 birth, 3 Demo_Genomes + 1 birth genome, 1 visual.
+    expect(ai.calls).toHaveLength(6);
+    expect(ai.calls[0]?.requestContext).toContain(REQUEST);
+    for (const call of ai.calls.slice(1, 5)) expect(call.requestContext.startsWith("Current genome:")).toBe(false);
+    expect(ai.calls[5]?.requestContext.startsWith("Current genome:")).toBe(true);
+    expect(ai.calls[5]?.requestContext).toContain(VISUAL_DEMO_REQUEST);
+    const headers = lines.filter((l) => /^(births|mutations|visual):$/.test(l));
+    expect(headers).toEqual(["births:", "mutations:", "visual:"]);
+    expect(lines.at(-1)).toBe("Recorded births, mutations, visual: 0 problem(s).");
   });
 });

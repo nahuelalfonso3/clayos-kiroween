@@ -1,5 +1,11 @@
 import fc from "fast-check";
+import { FONT_CATALOG, VISUAL_GENE_BOUNDS } from "../gene-bounds";
+import type { GeneChange } from "../gene-changes";
+import { GENE_PATHS, type GenePath } from "../genes";
+import { detectLook } from "../look-detector";
+import type { LookSignal } from "../look-signal";
 import type { VisualGenome } from "../schema";
+import { VISUAL_EVOLUTION_CONFIG } from "../visual-evolution-config";
 
 /**
  * fast-check arbitraries for the visual genome (format 1) and for colors.
@@ -380,3 +386,218 @@ export function arbVisualGenomeWithPairs(pairColors: fc.Arbitrary<PairColors>): 
  * by Property 9.
  */
 export const arbVisualGenomeAaMixed: fc.Arbitrary<VisualGenome> = arbVisualGenomeWithPairs(arbPairColorsMixed);
+
+// ---------------------------------------------------------------------------
+// Gene changes, locked lists and candidate change sets
+// ---------------------------------------------------------------------------
+
+/** One proposed change to one gene, as the three paths produce it. */
+type Change = GeneChange;
+
+const FONT_ROLES = ["display", "ui", "mono"] as const;
+
+/** A font family of the catalog for one role (`type.display`, `type.ui` or `type.mono`). */
+function arbCatalogFont(role: (typeof FONT_ROLES)[number]): fc.Arbitrary<string> {
+  return fc.constantFrom(...FONT_CATALOG.filter((font) => font.role === role).map((font) => font.family));
+}
+
+/** A value inside the bounds for `path` (colors are always valid `#RRGGBB`). */
+function arbInBoundsValue(path: GenePath): fc.Arbitrary<string | number> {
+  switch (path) {
+    case "type.display":
+      return arbCatalogFont("display");
+    case "type.ui":
+      return arbCatalogFont("ui");
+    case "type.mono":
+      return arbCatalogFont("mono");
+    case "type.scale":
+      return fc.double({
+        min: VISUAL_GENE_BOUNDS.scale.min,
+        max: VISUAL_GENE_BOUNDS.scale.max,
+        noNaN: true,
+        noDefaultInfinity: true,
+      });
+    case "shape.radius":
+      return fc.integer({ min: VISUAL_GENE_BOUNDS.radius.min, max: VISUAL_GENE_BOUNDS.radius.max });
+    case "shape.density":
+      return fc.constantFrom(...VISUAL_GENE_BOUNDS.density);
+    case "motion.style":
+      return fc.constantFrom(...VISUAL_GENE_BOUNDS.motionStyle);
+    case "motion.durationMs":
+      return fc.integer({ min: VISUAL_GENE_BOUNDS.durationMs.min, max: VISUAL_GENE_BOUNDS.durationMs.max });
+    default:
+      return arbColor;
+  }
+}
+
+/** A finite, non-integer number in `[min, max]`. */
+function arbFraction(min: number, max: number): fc.Arbitrary<number> {
+  return fc.double({ min, max, noNaN: true, noDefaultInfinity: true }).filter((n) => !Number.isInteger(n));
+}
+
+/**
+ * A value that is certainly outside the bounds for `path`: a wrong type, a number
+ * past either end, a fraction where an integer is required, or a string off the
+ * list. For a color gene it is a malformed color or a number (the gate owns colors).
+ */
+function arbOutOfBoundsValue(path: GenePath): fc.Arbitrary<string | number> {
+  switch (path) {
+    case "type.display":
+    case "type.ui":
+    case "type.mono":
+      return fc.oneof(
+        fc.constantFrom("Comic Sans MS", "Arial", "", "geist", "Geist; color: red"),
+        fc.integer(),
+        fc.string().filter((s) => !FONT_CATALOG.some((font) => font.family === s)),
+      );
+    case "type.scale":
+      return fc.oneof(
+        fc.constantFrom(0, -1, 0.874, 1.501, 100),
+        fc.double({ min: -10, max: 0.87, noNaN: true, noDefaultInfinity: true }),
+        fc.double({ min: 1.51, max: 100, noNaN: true, noDefaultInfinity: true }),
+        fc.constantFrom("1", "big"),
+      );
+    case "shape.radius":
+      return fc.oneof(
+        fc.integer({ min: -100, max: -1 }),
+        fc.integer({ min: VISUAL_GENE_BOUNDS.radius.max + 1, max: 1000 }),
+        arbFraction(0.1, 27.9),
+        fc.constantFrom("18", "round"),
+      );
+    case "motion.durationMs":
+      return fc.oneof(
+        fc.integer({ min: -1000, max: -1 }),
+        fc.integer({ min: VISUAL_GENE_BOUNDS.durationMs.max + 1, max: 10000 }),
+        arbFraction(0.1, 599.9),
+        fc.constantFrom("240", "slow"),
+      );
+    case "shape.density":
+      return fc.oneof(
+        fc.constantFrom("", "tight", "Compact", "huge"),
+        fc.integer(),
+        fc.string().filter((s) => !(VISUAL_GENE_BOUNDS.density as readonly string[]).includes(s)),
+      );
+    case "motion.style":
+      return fc.oneof(
+        fc.constantFrom("", "calm", "Organic", "bouncy"),
+        fc.integer(),
+        fc.string().filter((s) => !(VISUAL_GENE_BOUNDS.motionStyle as readonly string[]).includes(s)),
+      );
+    default:
+      return fc.oneof(arbMalformedColor, fc.integer({ min: -1000, max: 0xffffff }));
+  }
+}
+
+/** Any one of the 20 Gene_Paths. */
+const arbGenePath: fc.Arbitrary<GenePath> = fc.constantFrom(...GENE_PATHS);
+
+/** A change at `path`, inside the bounds when `inBounds` is true and outside them otherwise. */
+function arbChangeAt(path: GenePath, inBounds: boolean): fc.Arbitrary<Change> {
+  return (inBounds ? arbInBoundsValue(path) : arbOutOfBoundsValue(path)).map((value) => ({ path, value }));
+}
+
+/** One Gene_Change at any path, in or out of bounds (about half each). */
+export const arbGeneChange: fc.Arbitrary<Change> = fc
+  .tuple(arbGenePath, fc.boolean())
+  .chain(([path, inBounds]) => arbChangeAt(path, inBounds));
+
+/**
+ * A locked list for `genome`. Entries are drawn from: the genome's own Gene_Paths,
+ * wider paths (`type`, `shape`, `colors`, `motion`, `colors.ground`), paths that name
+ * no gene (`cursor`, `type.nope`, `colors.ground.x`) and arbitrary strings.
+ */
+export function arbLockedList(genome: VisualGenome): fc.Arbitrary<string[]> {
+  const widerPaths = ["type", "shape", "colors", "motion"];
+  const namingNoGene = ["cursor", "colors.nope", "type.scale.x", "shape.", "Type", "locked", ""];
+  const entry = fc.oneof(
+    { weight: 4, arbitrary: arbGenePath },
+    { weight: 3, arbitrary: fc.constantFrom(...widerPaths) },
+    { weight: 2, arbitrary: fc.constantFrom(...namingNoGene) },
+    { weight: 1, arbitrary: fc.string() },
+    // Whatever the genome already locks, so a list can repeat it.
+    { weight: 1, arbitrary: genome.locked.length > 0 ? fc.constantFrom(...genome.locked) : arbGenePath },
+  );
+  return fc.array(entry, { maxLength: 6 });
+}
+
+/** A hand edit: exactly one change, in or out of bounds. `genome` is the genome being edited. */
+export function arbHandEdit(_genome: VisualGenome): fc.Arbitrary<Change[]> {
+  return arbGeneChange.map((change) => [change]);
+}
+
+/**
+ * What the model may return: 1 to 20 changes at distinct paths, each in bounds or
+ * out of bounds with equal chance, so about half are in bounds.
+ */
+export function arbModelOutput(_genome: VisualGenome): fc.Arbitrary<Change[]> {
+  return fc
+    .shuffledSubarray([...GENE_PATHS], { minLength: 1, maxLength: 20 })
+    .chain((paths) => fc.tuple(...paths.map((path) => fc.boolean().chain((inBounds) => arbChangeAt(path, inBounds)))));
+}
+
+/** The instant the generated look signals are measured from. Fixed, so draws replay. */
+const LOOK_NOW = new Date("2026-12-10T12:00:00.000Z");
+const LOOK_ZONES = ["UTC", "America/Argentina/Buenos_Aires", "Europe/Madrid", "Asia/Tokyo"] as const;
+const HOUR_MS = 3_600_000;
+
+/** A Look_Signal inside or just outside the 7-day window, darkening, brightening, enlarging or neutral. */
+const arbLookSignal: fc.Arbitrary<LookSignal> = fc
+  .record({
+    id: fc.uuid(),
+    ageHours: fc.integer({ min: 0, max: 9 * 24 }),
+    groundLuminanceDelta: fc.constantFrom(-0.4, -0.05, 0, 0.1, 0.3),
+    scaleDelta: fc.constantFrom(-0.125, 0, 0.125, 0.25),
+  })
+  .map(({ ageHours, ...rest }) => ({ ...rest, at: new Date(LOOK_NOW.getTime() - ageHours * HOUR_MS).toISOString() }));
+
+/** The night-dimming change set for `genome` at one of the configured dim factors. */
+function arbNightDimming(genome: VisualGenome): fc.Arbitrary<Change[]> {
+  return fc.constantFrom(...VISUAL_EVOLUTION_CONFIG.nightDimming.dimFactors).map((factor) => [
+    { path: "colors.ground", value: dim(genome.colors.ground, factor) },
+    { path: "colors.surface", value: dim(genome.colors.surface, factor) },
+  ]);
+}
+
+/** The text-enlarging change set: one step up `type.scale`, capped like the detector does. */
+function arbTextEnlarging(genome: VisualGenome): fc.Arbitrary<Change[]> {
+  const step = VISUAL_EVOLUTION_CONFIG.textEnlarging.step;
+  return fc.integer({ min: 1, max: 3 }).map((steps) => [
+    { path: "type.scale", value: Math.min(genome.type.scale + step * steps, VISUAL_GENE_BOUNDS.scale.max) },
+  ]);
+}
+
+/** Multiplies each channel of a `#RRGGBB` color by `factor`. */
+function dim(color: string, factor: number): string {
+  const channel = (start: number) =>
+    Math.round(Number.parseInt(color.slice(start, start + 2), 16) * factor)
+      .toString(16)
+      .padStart(2, "0")
+      .toUpperCase();
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+/**
+ * The output of `detectLook` on generated signals (null results are dropped, and the
+ * draw falls back to a text-enlarging set so the arbitrary never produces nothing).
+ */
+function arbDetectedLook(genome: VisualGenome): fc.Arbitrary<Change[]> {
+  return fc
+    .tuple(fc.array(arbLookSignal, { minLength: 3, maxLength: 12 }), fc.constantFrom(...LOOK_ZONES))
+    .chain(([signals, timeZone]) => {
+      const proposal = detectLook({ signals, current: genome, past: [], now: LOOK_NOW, timeZone });
+      return proposal === null ? arbTextEnlarging(genome) : fc.constant(proposal.changes);
+    });
+}
+
+/**
+ * The change sets a Look_Proposal can carry: night-dimming, text-enlarging, or
+ * what `detectLook` returns for generated signals.
+ */
+export function arbLookProposalChanges(genome: VisualGenome): fc.Arbitrary<Change[]> {
+  return fc.oneof(arbNightDimming(genome), arbTextEnlarging(genome), arbDetectedLook(genome));
+}
+
+/** The union of the three paths into the gate: a hand edit, a model answer and a Look_Proposal. */
+export function arbCandidateChanges(genome: VisualGenome): fc.Arbitrary<Change[]> {
+  return fc.oneof(arbHandEdit(genome), arbModelOutput(genome), arbLookProposalChanges(genome));
+}

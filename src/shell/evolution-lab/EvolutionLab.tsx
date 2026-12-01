@@ -30,6 +30,8 @@ export interface EvolutionLabProps {
   onLock: (genomeId: string, path: string) => void;
   onStop: (species: string) => void;
   onRequest: (event: RequestEvent) => void;
+  /** Opens the Visual_DNA_Window. The "Visual DNA" button shows only when it is given. */
+  onOpenVisualDna?: () => void;
 }
 
 function useUnborn(store: DataStore, profileId: string): readonly StoreRecord[] {
@@ -121,6 +123,15 @@ export function EvolutionLab(props: EvolutionLabProps) {
         <p className="font-mono text-[12px] tracking-widest text-muted uppercase">{model.plate}</p>
         <h1 className="font-display text-[60px] leading-none text-ink">{t("lab.title")}</h1>
         <p className="font-ui text-[15px] text-muted">{model.counts}</p>
+        {props.onOpenVisualDna ? (
+          <button
+            type="button"
+            onClick={props.onOpenVisualDna}
+            className="min-h-11 w-fit rounded-[4px] border border-border bg-field px-4 font-ui text-[14px] text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            {t("lab.visual-dna")}
+          </button>
+        ) : null}
         <label className="mt-2 flex flex-wrap items-center gap-3 font-ui text-[14px] text-muted">
           {t("lab.family-picker")}
           <select

@@ -109,6 +109,96 @@ describe("Spanish catalog (Requirement 13.2)", () => {
   });
 });
 
+describe("visual DNA catalog (clayos-visual-dna 1.3, 15.2, 15.4)", () => {
+  const VISUAL_KEYS = [
+    "dock.visual-dna",
+    "lab.visual-dna",
+    "visual.title",
+    "visual.eyebrow",
+    "visual.intro",
+    "visual.generations.label",
+    "visual.genes.label",
+    "visual.why.label",
+    "visual.card.gen",
+    "visual.card.parent",
+    "visual.card.born",
+    "visual.origin.installed",
+    "visual.origin.example",
+    "visual.origin.evolved",
+    "visual.origin.asked",
+    "visual.origin.edited",
+    "visual.cause",
+    "visual.gene.lock",
+    "visual.gene.lock.partial",
+    "visual.gene.lock.open",
+    "visual.editor.apply",
+    "visual.editor.lock",
+    "visual.editor.unlock",
+    "visual.editor.locked",
+    "visual.editor.form.color",
+    "visual.editor.form.range",
+    "visual.editor.form.choice",
+    "visual.edited.reason",
+    "visual.edited.title",
+    "visual.reject.contrast.pair",
+    "visual.ask.placeholder",
+    "visual.ask.submit",
+    "visual.ask.safety",
+    "visual.ask.waiting",
+    "visual.ask.still-works",
+    "visual.restored.title",
+    "visual.restored.reason",
+    "visual.undo.too-late.title",
+    "visual.undo.too-late.reason",
+    "visual.unreadable.title",
+    "visual.unreadable.reason",
+  ];
+  /** Typed_Error codes the Visual_Client can receive, plus a failed call. */
+  const ERROR_SLUGS = [
+    "method-not-allowed",
+    "too-large",
+    "invalid-input",
+    "rate-limited",
+    "daily-cap-reached",
+    "cache-only",
+    "failed",
+  ];
+  /** Rejection_Reason kinds, plus the no-answer case. */
+  const REJECT_SLUGS = ["invalid", "locked", "bounds", "contrast", "no-change", "no-answer"];
+
+  it("has every new key", () => {
+    for (const key of VISUAL_KEYS) {
+      expect(catalog[key], `key "${key}"`).toBeTypeOf("string");
+      expect(key).toMatch(KEY_PATTERN);
+    }
+  });
+
+  it("has a title and a one-sentence reason for every error code and failed", () => {
+    for (const slug of ERROR_SLUGS) {
+      expect(catalog[`visual.error.${slug}.title`], `${slug} title`).toBeTypeOf("string");
+      expect(catalog[`visual.error.${slug}.reason`], `${slug} reason`).toBeTypeOf("string");
+    }
+  });
+
+  it("has a title and a one-sentence reason for every Rejection_Reason and no-answer", () => {
+    for (const slug of REJECT_SLUGS) {
+      expect(catalog[`visual.reject.${slug}.title`], `${slug} title`).toBeTypeOf("string");
+      expect(catalog[`visual.reject.${slug}.reason`], `${slug} reason`).toBeTypeOf("string");
+    }
+  });
+
+  it("keeps every reason short: one sentence", () => {
+    const keys = [
+      ...ERROR_SLUGS.map((s) => `visual.error.${s}.reason`),
+      ...REJECT_SLUGS.map((s) => `visual.reject.${s}.reason`),
+    ];
+    for (const key of keys) {
+      const sentences = (catalog[key] as string).split(/(?<=[.!?])\s+/).filter(Boolean);
+      expect(sentences.length, key).toBe(1);
+    }
+  });
+});
+
 describe("evolution catalog (clayos-evolution Requirements 12, 13, 14, 15, 18, 19)", () => {
   const NEW_KEYS = [
     "evolution.first-nickname",
