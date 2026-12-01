@@ -28,7 +28,7 @@ export interface DesktopState {
 }
 
 export type WindowAction =
-  | { type: "open"; id: string; kind: ManagedWindow["kind"]; width?: number }
+  | { type: "open"; id: string; kind: ManagedWindow["kind"]; width?: number; fullHeight?: boolean }
   | { type: "focus"; id: string }
   | { type: "close"; id: string }
   | { type: "moveTo"; id: string; x: number; y: number }
@@ -42,6 +42,8 @@ export const MIN_WIDTH = 320;
 export const MIN_HEIGHT = 200;
 export const CASCADE = 32;
 export const NARROW = 640;
+/** Gap kept above and below a window opened at the full Work_Area height. */
+export const EDGE_MARGIN = 16;
 
 const DEFAULT_WIDTH = 560;
 const DEFAULT_HEIGHT = 480;
@@ -109,7 +111,13 @@ function focus(state: DesktopState, id: string): DesktopState {
   };
 }
 
-function open(state: DesktopState, id: string, kind: ManagedWindow["kind"], preferredWidth?: number): DesktopState {
+function open(
+  state: DesktopState,
+  id: string,
+  kind: ManagedWindow["kind"],
+  preferredWidth?: number,
+  fullHeight = false,
+): DesktopState {
   if (typeof id !== "string") return state;
   if (find(state, id)) return focus(state, id);
   const safeKind = kind === "placeholder" ? "placeholder" : "app";
@@ -120,13 +128,14 @@ function open(state: DesktopState, id: string, kind: ManagedWindow["kind"], pref
     undefined,
   );
   const x = latest ? latest.x + CASCADE : CASCADE;
-  const y = latest ? latest.y + CASCADE : CASCADE;
+  const y = fullHeight ? EDGE_MARGIN : latest ? latest.y + CASCADE : CASCADE;
+  const height = fullHeight ? Math.max(MIN_HEIGHT, work.height - 2 * EDGE_MARGIN) : DEFAULT_HEIGHT;
   const width = work.width < NARROW ? work.width : (preferredWidth ?? DEFAULT_WIDTH);
 
   const win: ManagedWindow = {
     id,
     kind: safeKind,
-    ...clampRect(work, x, y, width, DEFAULT_HEIGHT),
+    ...clampRect(work, x, y, width, height),
     z: state.nextZ,
     openOrder: state.nextOpenOrder,
   };
@@ -170,7 +179,7 @@ export function windowReducer(state: DesktopState, action: WindowAction): Deskto
   try {
     switch (action.type) {
       case "open":
-        return open(state, action.id, action.kind, action.width);
+        return open(state, action.id, action.kind, action.width, action.fullHeight === true);
       case "focus":
         return focus(state, action.id);
       case "close":

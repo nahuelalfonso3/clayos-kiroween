@@ -43,6 +43,16 @@ describe("open placement", () => {
     expect(win(s, "a")).toMatchObject({ x: CASCADE, y: CASCADE, width: 560, height: 480 });
   });
 
+  it("opens at the full Work_Area height minus the margins when asked", () => {
+    const s = run(initDesktop({ width: 1440, height: 800 }), { type: "open", id: "a", kind: "placeholder", width: 880, fullHeight: true });
+    expect(win(s, "a")).toMatchObject({ y: 16, height: 768, width: 880 });
+  });
+  it("keeps a full-height window inside a short Work_Area", () => {
+    const s = run(initDesktop({ width: 1440, height: 150 }), { type: "open", id: "a", kind: "placeholder", fullHeight: true });
+    const a = win(s, "a");
+    expect(a.y).toBeGreaterThanOrEqual(0);
+    expect(a.y + a.height).toBeLessThanOrEqual(150);
+  });
   it("clamps the first window to a small Work_Area (2.8)", () => {
     const s = run(initDesktop({ width: 700, height: 400 }), open("a"));
     expect(win(s, "a")).toMatchObject({ width: 560, height: 400, y: 0 });

@@ -575,7 +575,7 @@ export function Desktop({
         evoRef.current.specimens.find((s) => s.id === focused)?.species ??
         apps.find((a) => a.id === focused)?.species;
       if (feature === "visual-dna") {
-        dispatch({ type: "open", id: "visual-dna", kind: "placeholder", width: 880 });
+        dispatch({ type: "open", id: "visual-dna", kind: "placeholder", width: 880, fullHeight: true });
         return;
       }
       setLabSpecies(focusedSpecies ?? apps[0]?.species ?? "");
