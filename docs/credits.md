@@ -15,5 +15,7 @@ These numbers also feed the "How Kiro built ClayOS" section of the write-up.
 | 4 · evolution-engine | requirements, design and tasks, with a mutation-critic review gate before any engine code | Claude Opus 5.5 (High effort) | 82 | 1,110 |
 | 4 · evolution-engine | 17 tasks: three mutation-critic review rounds (one REJECT and seven REVISE items fixed before building), the pure engine, `/api/mutate`, the live trial, the Evolution lab and nine real Mutation_Cache entries: 133 test files, 1,839 tests passing | Claude Sonnet 5.5 (Medium effort) | 263 | 1,373 |
 | 4 · evolution-engine | two polish rounds found by running a live trial in a browser: plurals, result card, lab layout, close-result message | Claude Sonnet 5.5 | 7 | 1,380 |
+| 5 · visual-dna | requirements, design and tasks (one review round: honest "Example" labels for the shipped looks, a record-only flag so the demo's recordings stay untouched) | Claude Opus 5.5 (High effort) | 126 | 1,506 |
+| 5 · visual-dna | 14 tasks in one pass (48 min): one acceptance gate for every look, `/api/visual`, the pure look detector, the Visual DNA window and a real recording of "make it feel like a library at night"; then two wording fixes: 158 test files, 2,067 tests passing | Claude Sonnet 5.5 (Medium effort) | 138 | 1,644 |
 
-Remaining before Spec 5: about 2,620 for Specs 5–8.
+Remaining before Spec 6: about 2,356 for Specs 6–8.
