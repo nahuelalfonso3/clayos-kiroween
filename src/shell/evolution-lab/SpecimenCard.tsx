@@ -54,7 +54,7 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species }: S
         <section aria-label={card.survived.label} className="flex flex-col gap-2 border-t border-border pt-4">
           <h3 className="font-ui text-[15px] font-semibold text-ink">{card.survived.label}</h3>
           <p className="font-ui text-[14px] text-ink">{card.survived.sentence}</p>
-          <p className="font-ui text-[13px] text-muted">{card.survived.fitness}</p>
+          {card.survived.fitness ? <p className="font-ui text-[13px] text-muted">{card.survived.fitness}</p> : null}
           <ul className="flex flex-col gap-1 font-ui text-[14px]">
             {card.survived.changes.map((c) => (
               <li key={c.label} className="flex justify-between gap-4">

@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Clock } from "../../core/time/clock";
 import type { Translator } from "../../i18n/translate";
+import type { EnvironmentId } from "../../core/environments";
+import type { EnvironmentView } from "../environments/environment-host";
+import { EnvironmentMenu } from "../environments/EnvironmentMenu";
 import { EnvironmentChip } from "./EnvironmentChip";
 import { formatDate, formatTime, minuteKey } from "./clock-format";
 
@@ -13,15 +16,37 @@ import { formatDate, formatTime, minuteKey } from "./clock-format";
 export interface TopBarProps {
   readonly clock: Clock;
   readonly t: Translator;
-  /** The instant the Desktop started; the Default_Environment's start time. */
-  readonly startedAt: Date;
+  /** The Environment_Host's view: Current_Environment, pin and Switch_Reason. */
+  readonly environment?: EnvironmentView;
+  readonly onPin?: (env: EnvironmentId) => void;
+  readonly onUnpin?: () => void;
+  /** Until the Desktop passes `environment`: the start of the Everyday fallback. */
+  readonly startedAt?: Date;
   /** IANA zone; the device's zone when omitted. */
   readonly timeZone?: string;
   /** Time_Recovered_Counter label (an estimate); hidden when absent. */
   readonly timeRecovered?: string | null;
 }
 
-export function TopBar({ clock, t, startedAt, timeZone, timeRecovered }: TopBarProps) {
+export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZone, timeRecovered }: TopBarProps) {
+  const [open, setOpen] = useState(false);
+  const chipRef = useRef<HTMLButtonElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const current: EnvironmentId = environment?.state.current ?? "everyday";
+  const sinceDate = environment ? new Date(environment.state.since) : (startedAt ?? clock.now());
+  const pin = environment?.state.pin ?? null;
+  const name = t(`environment.name.${current}`);
+  const sinceTime = formatTime(sinceDate, timeZone);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+
   const [now, setNow] = useState<Date>(() => clock.now());
 
   useEffect(() => {
@@ -38,10 +63,32 @@ export function TopBar({ clock, t, startedAt, timeZone, timeRecovered }: TopBarP
     <header className="flex h-12 shrink-0 items-center justify-between px-4 font-ui text-[14px] text-ink">
       <div className="flex items-center gap-3">
         <span className="font-display text-[20px]">{t("topbar.wordmark")}</span>
-        <EnvironmentChip
-          name={t("environment.default.name")}
-          since={t("environment.default.since", { time: formatTime(startedAt, timeZone) })}
-        />
+        <div ref={wrapRef} className="relative">
+          <EnvironmentChip
+            ref={chipRef}
+            environment={current}
+            name={name}
+            since={t("environment.since", { time: sinceTime })}
+            label={t("environment.chip", { name, time: sinceTime })}
+            pinned={pin !== null}
+            pinnedLabel={t("environment.pinned")}
+            expanded={open}
+            onToggle={() => setOpen((v) => !v)}
+          />
+          {open ? (
+            <EnvironmentMenu
+              t={t}
+              reason={environment?.reason ?? null}
+              pin={pin}
+              onPin={(env) => onPin?.(env)}
+              onUnpin={() => onUnpin?.()}
+              onClose={(returnFocus) => {
+                setOpen(false);
+                if (returnFocus) chipRef.current?.focus();
+              }}
+            />
+          ) : null}
+        </div>
       </div>
       <div className="flex items-center gap-3 text-[13px]">
         {timeRecovered ? (

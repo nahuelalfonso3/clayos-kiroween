@@ -40,6 +40,7 @@ export {
   type LookAction,
   type LookChange,
   type LookOutcome,
+  type LookProposalEntry,
   type VisualGeneration,
   type VisualLineage,
   type VisualOrigin,

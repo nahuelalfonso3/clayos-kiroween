@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createInMemoryStore, DEMO_PROFILE_ID, StoreError, type DataStore } from "../../core/store";
 import { fixedClock } from "../../core/time/clock";
 import { createRandom } from "../../core/time/random";
+import type { FitnessMode } from "../../core/evolution/types";
 import { GenomeRenderer, type SinkEvent } from "./GenomeRenderer";
 
 const PROFILE = DEMO_PROFILE_ID;
@@ -218,6 +219,59 @@ describe("GenomeRenderer end condition", () => {
     await markAllRead(2);
     expect(screen.queryByText("You're up to date.")).toBeNull();
     expect(screen.getByText("story 0")).toBeTruthy();
+  });
+});
+
+describe("GenomeRenderer mode (12.4, 12.5)", () => {
+  const input = genome([cardsBlock({ markAsRead: true })], { end: { when: "allRead", message: "You're up to date." } });
+  async function seeded() {
+    const store = newStore();
+    await store.put(PROFILE, "stories", { id: "s0", title: "story 0" });
+    return store;
+  }
+  function mount(store: DataStore, mode: FitnessMode, sink: (e: SinkEvent) => void) {
+    const element = (m: FitnessMode) => (
+      <GenomeRenderer
+        input={input}
+        store={store}
+        profileId={PROFILE}
+        clock={fixedClock(INSTANT)}
+        random={createRandom(1)}
+        sink={sink}
+        mode={m}
+      />
+    );
+    const utils = render(element(mode));
+    return { setMode: (m: FitnessMode) => utils.rerender(element(m)) };
+  }
+  async function markRead() {
+    await screen.findByText("story 0");
+    fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
+  }
+
+  it("free: reaching allRead stays ready with no End_Message and the sink still gets taskFinished", async () => {
+    const sink = vi.fn();
+    mount(await seeded(), "free", sink);
+    await markRead();
+    await waitFor(() => expect(sink.mock.calls.some(([e]) => (e as SinkEvent).type === "taskFinished")).toBe(true));
+    expect(screen.queryByText("You're up to date.")).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("focused: the End_Message is drawn", async () => {
+    mount(await seeded(), "focused", vi.fn());
+    await markRead();
+    expect(await screen.findByRole("status")).toBeTruthy();
+    expect(screen.getAllByText("You're up to date.").length).toBeGreaterThan(0);
+  });
+
+  it("switching free to focused draws the End_Message on the next render", async () => {
+    const view = mount(await seeded(), "free", vi.fn());
+    await markRead();
+    await waitFor(() => expect(screen.queryByText("story 0")).not.toBeNull());
+    expect(screen.queryByRole("status")).toBeNull();
+    view.setMode("focused");
+    expect((await screen.findByRole("status")).textContent).toBe("You're up to date.");
   });
 });
 

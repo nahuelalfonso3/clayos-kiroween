@@ -1,4 +1,4 @@
-import type { EvolutionState, Selection } from "./types";
+import { isForgotten, type EvolutionState, type Selection } from "./types";
 
 /**
  * Time_Recovered: an estimate, in milliseconds, of the time evolution gave back.
@@ -10,14 +10,15 @@ import type { EvolutionState, Selection } from "./types";
  * Selection (and at or after `since`) and before the end of its credit interval.
  * The interval ends at the next Selection of the species with a different
  * survivor, or at the survivor's `diedAt`. Same-survivor Selections never cut it.
- * Tasks inside Trial windows are deliberately not counted.
+ * Tasks inside Trial windows are deliberately not counted. A Forgotten_Selection
+ * adds nothing (its numbers are gone) but still ends an earlier credit interval.
  */
 export function timeRecovered(state: EvolutionState, opts: { since?: Date } = {}): number {
   const since = opts.since ? opts.since.getTime() : Number.NEGATIVE_INFINITY;
   let total = 0;
 
   state.selections.forEach((s, index) => {
-    if (s.survivorId !== s.candidateId || s.fitnessMode === "free") return;
+    if (isForgotten(s) || s.survivorId !== s.candidateId || s.fitnessMode === "free") return;
     const perTaskMs = Math.max(0, s.incumbentSummary.medianSeconds - s.candidateSummary.medianSeconds) * 1000;
     if (perTaskMs === 0) return;
 
@@ -44,6 +45,7 @@ export function timeRecovered(state: EvolutionState, opts: { since?: Date } = {}
 function coveredEarlier(state: EvolutionState, s: Selection, index: number, startedAt: number, since: number): boolean {
   for (let i = 0; i < index; i += 1) {
     const prev = state.selections[i]!;
+    if (isForgotten(prev)) continue;
     if (prev.survivorId !== s.survivorId || prev.survivorId !== prev.candidateId || prev.fitnessMode === "free") continue;
     if (Math.max(0, prev.incumbentSummary.medianSeconds - prev.candidateSummary.medianSeconds) === 0) continue;
     if (startedAt >= Math.max(Date.parse(prev.at), since) && startedAt < creditEnd(state, prev, i)) return true;

@@ -1,10 +1,10 @@
-import type { FitnessSummary, Selection } from "../../core/evolution/types";
+import { isForgotten, type FitnessSummary, type SelectionEntry } from "../../core/evolution/types";
 import type { Translator } from "../../i18n/translate";
 import { LIVE_TRIAL_TASKS, formatCount, formatSeconds } from "./TrialMeter";
 
 export interface EarlyResultCardProps {
   t: Translator;
-  selection: Selection;
+  selection: SelectionEntry;
   /** Version_Numbers of the two versions, for the column titles. */
   versions: { incumbent: number; candidate: number };
   onUndo: () => void;
@@ -29,10 +29,12 @@ function numbers(t: Translator, summary: FitnessSummary, locale?: string): strin
 
 /** The Early_Result_Card: label, both versions' numbers, the Survival_Sentence and an Undo (Requirements 13.4, 13.6, 13.9). */
 export function EarlyResultCard({ t, selection, versions, onUndo, onClose, locale }: EarlyResultCardProps) {
-  const rows = [
-    { id: selection.incumbentId, version: versions.incumbent, summary: selection.incumbentSummary },
-    { id: selection.candidateId, version: versions.candidate, summary: selection.candidateSummary },
-  ];
+  const rows = isForgotten(selection)
+    ? []
+    : [
+        { id: selection.incumbentId, version: versions.incumbent, summary: selection.incumbentSummary },
+        { id: selection.candidateId, version: versions.candidate, summary: selection.candidateSummary },
+      ];
   return (
     <section
       data-testid="early-result-card"

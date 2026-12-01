@@ -31,7 +31,7 @@ export { IndexedDbStoreAdapter, type IndexedDbStoreOptions } from "./indexeddb-s
 export { createListenerRegistry, type ListenerRegistry } from "./listeners";
 export { MemoryBackend } from "./memory-backend";
 export { InMemoryStore, type InMemoryStoreOptions } from "./memory-store";
-export { createProfile, DEMO_PROFILE_ID } from "./profiles";
+export { createProfile, DEMO_PROFILE_ID, isOwnProfileId } from "./profiles";
 export {
   CollectionSchemaSchema,
   StoreError,

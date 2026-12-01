@@ -131,3 +131,37 @@ describe("diffVisualRecords", () => {
     expect(diffVisualRecords(two, one).removes).toEqual(["gen:visual-m"]);
   });
 });
+
+describe("proposal records (Requirement 10.9)", () => {
+  const start = loadLineage(shipped, []);
+
+  it("loads a Spec 5 proposal record without the new fields", () => {
+    const l = loadLineage(shipped, [
+      { id: `proposal:night-dimming@${T1}`, kind: "proposal", pattern: "night-dimming", at: T1 },
+    ]);
+    expect(l.proposals).toEqual([{ pattern: "night-dimming", at: T1 }]);
+  });
+
+  it("round-trips a proposal with signalIds and generationId", () => {
+    const l = run(start, {
+      type: "proposed",
+      pattern: "text-enlarging",
+      at: T2,
+      signalIds: ["e1", "e2", "e3"],
+      generationId: "visual-larger",
+    });
+    const records = toVisualRecords(l, shipped);
+    const proposal = records.find((r) => r.kind === "proposal");
+    expect(proposal).toMatchObject({ signalIds: ["e1", "e2", "e3"], generationId: "visual-larger" });
+    expect(loadLineage(shipped, records).proposals).toEqual(l.proposals);
+  });
+
+  it("round-trips a proposal without the new fields and writes none", () => {
+    const l = run(start, { type: "proposed", pattern: "night-dimming", at: T3 });
+    const records = toVisualRecords(l, shipped);
+    const proposal = records.find((r) => r.kind === "proposal") as Record<string, unknown>;
+    expect("signalIds" in proposal).toBe(false);
+    expect("generationId" in proposal).toBe(false);
+    expect(loadLineage(shipped, records).proposals).toEqual(l.proposals);
+  });
+});

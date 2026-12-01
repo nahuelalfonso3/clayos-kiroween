@@ -432,6 +432,45 @@ describe("findCoreBoundaryViolations (Requirement 2.3)", () => {
 });
 
 // ---------------------------------------------------------------------------
+// findCoreBoundaryViolations over src/core/environments/ and src/core/memory/ (Requirement 1.4)
+// ---------------------------------------------------------------------------
+
+describe("findCoreBoundaryViolations over the new core folders (Requirement 1.4)", () => {
+  const NEW_FOLDER_FILES = ["src/core/environments/x.ts", "src/core/memory/x.ts"];
+
+  describe.each(NEW_FOLDER_FILES)("%s", (path) => {
+    it.each([
+      ["react", 'import React from "react";', "react"],
+      ["src/shell/", 'import { x } from "../../shell/x";', "../../shell/x"],
+      ["src/kit/", 'import { x } from "../../kit/list";', "../../kit/list"],
+      ["src/ai/", 'import { x } from "../../ai/client";', "../../ai/client"],
+      ["src/pages/", 'import { x } from "../../pages/os/index";', "../../pages/os/index"],
+    ])("reports an import of %s", (_label, content, specifier) => {
+      const findings = boundary(content, path);
+      expect(findings).toHaveLength(1);
+      expect(findings[0]).toMatchObject({ file: path, line: 1 });
+      expect(findings[0]?.reason).toContain(`"${specifier}"`);
+    });
+
+    it("reports a call to fetch", () => {
+      const findings = boundary('fetch("/x");', path);
+      expect(findings).toHaveLength(1);
+      expect(findings[0]).toMatchObject({ file: path, line: 1 });
+      expect(findings[0]?.reason).toContain('"fetch"');
+    });
+
+    it("does not report a clean module importing zod and src/core/time/", () => {
+      const clean = text(
+        'import { z } from "zod";',
+        'import type { Clock } from "../time/clock";',
+        "export const a = z.string();",
+      );
+      expect(boundary(clean, path)).toEqual([]);
+    });
+  });
+});
+
+// ---------------------------------------------------------------------------
 // findKitBoundaryViolations (Requirement 10.3)
 // ---------------------------------------------------------------------------
 

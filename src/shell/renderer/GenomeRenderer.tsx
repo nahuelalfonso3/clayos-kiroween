@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import type { Clock } from "../../core/time/clock";
 import type { Random } from "../../core/time/random";
+import type { FitnessMode } from "../../core/evolution/types";
 import type { DataStore } from "../../core/store/types";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
@@ -30,6 +31,8 @@ export interface GenomeRendererProps {
   clock: Clock;
   random: Random;
   sink: (event: SinkEvent) => void;
+  /** Focused (default): an app that can end ends. Free: blocks stay ready (Requirements 12.4, 12.5). */
+  mode?: FitnessMode;
 }
 
 const t = createTranslator(en);
@@ -160,12 +163,13 @@ function BlockHost(props: BlockHostProps): ReactElement {
 
 /** Binds a genome to the store and draws it with the kit (Requirements 20, 21). */
 export function GenomeRenderer(props: GenomeRendererProps): ReactElement {
-  const { input, store, profileId, clock, random, sink } = props;
+  const { input, store, profileId, clock, random, sink, mode = "focused" } = props;
   const resolved = useMemo(() => resolveBlocks(input), [input]);
   const genome = resolved.kind === "ready" ? resolved.genome : null;
   const genomeId = genome?.id ?? "";
   const endWhen = genome?.end?.when;
-  const [isEnded, setIsEnded] = useState(false);
+  const [reached, setReached] = useState(false);
+  const isEnded = reached && mode === "focused";
 
   // Blocks already shown; only blocks outside it fade in (Requirement 21).
   const knownIds = useRef<Set<string>>(new Set());
@@ -179,12 +183,12 @@ export function GenomeRenderer(props: GenomeRendererProps): ReactElement {
 
   // A different genome starts a new app run: it is not ended yet.
   useEffect(() => {
-    setIsEnded(false);
+    setReached(false);
   }, [genomeId]);
 
   const onReportEnd = useCallback(
     (condition: EndCondition): void => {
-      if (endMatches(endWhen, condition)) setIsEnded(true);
+      if (endMatches(endWhen, condition)) setReached(true);
     },
     [endWhen],
   );

@@ -3,7 +3,7 @@ import { summarize } from "../../core/evolution/fitness";
 import { latinName } from "../../core/evolution/latin-name";
 import { lockablePaths } from "../../core/evolution/paths";
 import { incumbentOf, runningTrial, trialTasks } from "../../core/evolution/trials";
-import type { EvolutionState, Selection, Specimen, Translate } from "../../core/evolution/types";
+import { isForgotten, type EvolutionState, type SelectionEntry, type Specimen, type Translate } from "../../core/evolution/types";
 import { appTitle } from "../desktop/app-identity";
 import { toRoman } from "./roman";
 
@@ -142,8 +142,8 @@ function trialDay(s: Specimen, now: Date, config: FitnessConfig): { d: number; t
   return { d: Math.min(total, Math.floor(elapsed / DAY_MS) + 1), total };
 }
 
-function latestSurvival(state: EvolutionState, id: string): Selection | undefined {
-  let found: Selection | undefined;
+function latestSurvival(state: EvolutionState, id: string): SelectionEntry | undefined {
+  let found: SelectionEntry | undefined;
   for (const sel of state.selections) {
     if (sel.survivorId === id && (!found || sel.at >= found.at)) found = sel;
   }
@@ -174,7 +174,10 @@ function buildCard(
 
   let survived: LabCard["survived"] = null;
   const sel = latestSurvival(state, s.id);
-  if (sel) {
+  if (sel && isForgotten(sel)) {
+    // Forgotten: the stored sentence only, no fitness numbers.
+    survived = { label: t("lab.card.why-survived"), sentence: sel.sentence, fitness: "", changes: [] };
+  } else if (sel) {
     const mine = sel.incumbentId === s.id ? sel.incumbentSummary : sel.candidateSummary;
     const theirs = sel.incumbentId === s.id ? sel.candidateSummary : sel.incumbentSummary;
     // before = the version it replaced (or beat), after = the survivor.

@@ -12,7 +12,8 @@ function withBlock(block: unknown): AppGenome {
 }
 
 describe("INTERNAL_COLLECTIONS", () => {
-  it("lists the seven collections the shell keeps for itself", () => {
+  it("lists the eleven collections the shell keeps for itself", () => {
+    expect(INTERNAL_COLLECTIONS).toHaveLength(11);
     expect([...INTERNAL_COLLECTIONS]).toEqual([
       "apps",
       "unborn",
@@ -21,10 +22,14 @@ describe("INTERNAL_COLLECTIONS", () => {
       "selections",
       "visuals",
       "look-signals",
+      "environment",
+      "environment-use",
+      "study-blocks",
+      "settings",
     ]);
   });
 
-  it.each(["specimens", "tasks", "selections", "visuals", "look-signals"])("rejects a binding to %s", (name) => {
+  it.each(["specimens", "tasks", "selections", "visuals", "look-signals", "environment", "environment-use", "study-blocks", "settings"])("rejects a binding to %s", (name) => {
     const g = withBlock({ id: "x", type: "list", props: {}, reads: name });
     expect(isBindableGenome(g, [...SCHEMA, { name, fields: [], systemSource: false }], undefined)).toBe(false);
   });

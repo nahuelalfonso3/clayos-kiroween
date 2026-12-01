@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import type { Translator } from "../../i18n/translate";
 import { appMonogram, appTitle } from "../desktop/app-identity";
+import { SettingsIcon } from "../settings/SettingsIcon";
 import { DnaIcon } from "../visual-dna/DnaIcon";
 import { AppTile } from "./AppTile";
 
-export type PlaceholderFeature = "evolution-lab" | "fossil-record" | "visual-dna";
+export type PlaceholderFeature = "evolution-lab" | "fossil-record" | "visual-dna" | "settings";
 
 export interface DockApp {
   id: string;
@@ -137,6 +138,18 @@ export function Dock({
             className={`${TILE} bg-(--clay-color-ink) text-(--clay-color-surface)`}
           >
             <DnaIcon />
+          </button>
+          <span className="h-1 w-1" aria-hidden="true" />
+        </div>
+        <div className="flex shrink-0 flex-col items-center gap-0.5">
+          <button
+            type="button"
+            aria-label={t("dock.settings")}
+            data-settings-tile=""
+            onClick={() => onOpenPlaceholder("settings")}
+            className={`${TILE} bg-(--clay-color-ink) text-(--clay-color-surface)`}
+          >
+            <SettingsIcon />
           </button>
           <span className="h-1 w-1" aria-hidden="true" />
         </div>

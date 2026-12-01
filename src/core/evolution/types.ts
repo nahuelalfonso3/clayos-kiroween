@@ -125,12 +125,38 @@ export interface Selection {
   sentence: string;
 }
 
+/**
+ * A Selection whose Fitness_Summaries and numbers were deleted from the
+ * Memory_Window. It keeps who survived and a one-line sentence, nothing else.
+ */
+export interface ForgottenSelection {
+  id: string;
+  species: string;
+  mode: TrialMode;
+  at: string;
+  incumbentId: string;
+  candidateId: string;
+  survivorId: string;
+  fossilId: string;
+  fitnessMode: FitnessMode;
+  forgotten: true;
+  reason: { metric: SelectionMetric };
+  /** t("memory.forgotten.selection") */
+  sentence: string;
+}
+
+export type SelectionEntry = Selection | ForgottenSelection;
+
+export function isForgotten(s: SelectionEntry): s is ForgottenSelection {
+  return "forgotten" in s && s.forgotten === true;
+}
+
 export interface EvolutionState {
   specimens: readonly Specimen[];
   tasks: readonly TaskRecord[];
   /** By genome id; memory only. */
   openTasks: Readonly<Record<string, OpenTask>>;
-  selections: readonly Selection[];
+  selections: readonly SelectionEntry[];
   pilotMode: boolean;
   nextSpecimenNumber: number;
   /** By species; memory only. */
@@ -247,6 +273,8 @@ export interface EngineContext {
   runMode: "interactive" | "compressed";
   /** "focused" by default; a later spec wires the user setting. */
   fitnessMode: FitnessMode;
+  /** The mode in force for a species when its Selection is decided; wins over `fitnessMode`. */
+  modeOf?: (species: string) => FitnessMode;
   /** Store_Schema, Internal_Collections excluded. */
   schema: readonly CollectionSchema[];
   /** For sentences. */

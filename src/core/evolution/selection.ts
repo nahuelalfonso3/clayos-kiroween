@@ -149,7 +149,7 @@ export function select(
   const tagged = records.filter((r) => r.trialId === trial.id);
   const incSummary = summarize(tagged.filter((r) => r.genomeId === incumbent.id));
   const candSummary = summarize(tagged.filter((r) => r.genomeId === candidate.id));
-  const mode = ctx.fitnessMode;
+  const mode = ctx.modeOf?.(incumbent.species) ?? ctx.fitnessMode;
 
   const window = ctx.config.trialWindow[trial.mode];
   const minOnDayLimit = "minTasksOnDayLimit" in window ? window.minTasksOnDayLimit : 0;

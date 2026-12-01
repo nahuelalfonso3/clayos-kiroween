@@ -244,6 +244,22 @@ describe("select", () => {
   });
 });
 
+describe("select with modeOf", () => {
+  const records = () => [...many("demo-v1", 3, { steps: 5 }), ...many("demo-v2", 3, { steps: 5 })];
+
+  it("stores the per-species mode and leaves other species on ctx.fitnessMode", () => {
+    const free = run(records(), ctx({ modeOf: (s) => (s === "demo" ? "free" : "focused") })).selection;
+    expect(free.fitnessMode).toBe("free");
+    const other = run(records(), ctx({ modeOf: (s) => (s === "other" ? "free" : "focused") })).selection;
+    expect(other.fitnessMode).toBe("focused");
+  });
+
+  it("keeps today's behavior without modeOf", () => {
+    expect(run(records(), ctx({ fitnessMode: "free" })).selection.fitnessMode).toBe("free");
+    expect(run(records()).selection.fitnessMode).toBe("focused");
+  });
+});
+
 describe("undoSelection", () => {
   const winCandidate = () => run([...many("demo-v1", 3, { steps: 5 }), ...many("demo-v2", 3, { steps: 2 })]);
   const undoAt = new Date("2026-11-25T11:00:00Z");

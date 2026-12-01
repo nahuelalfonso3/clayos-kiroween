@@ -105,6 +105,17 @@ describe(".env.example", () => {
     }
     expect(lines).toContain("ANTHROPIC_API_KEY=");
   });
+
+  it("describes CLAYOS_CACHE_ONLY with `true`, not `1` (Requirement 19.7)", () => {
+    const lines = readRootFile(".env.example").split(/\r?\n/);
+    const index = lines.findIndex((line) => line.startsWith("CLAYOS_CACHE_ONLY="));
+    expect(index).toBeGreaterThan(0);
+    const comment = lines[index - 1] ?? "";
+    expect(comment).toBe(
+      "# Set to true to answer only from the cached demo responses and never call the model.",
+    );
+    expect(comment).not.toMatch(/\b1\b/);
+  });
 });
 
 describe("fast-check", () => {

@@ -1,5 +1,4 @@
 import { execFile } from "node:child_process";
-import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,7 +8,13 @@ import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import en from "../../i18n/en.json";
 import { DEFAULT_VISUAL_GENOME, toCssVariables } from "../../core/visual";
-import { bodyOf, inlineRootDeclarations, metaContent, styleBlocks, titleOf } from "./_boot-page-html";
+import {
+  bodyOf,
+  inlineRootDeclarations,
+  metaContent,
+  styleBlocks,
+  titleOf,
+} from "./_boot-page-html";
 
 /**
  * Integration tests for the production build of the /os boot page
@@ -42,12 +47,15 @@ const STATIC_DIR = join(ROOT, ".vercel", "output", "static");
 const CONFIG_URL = pathToFileURL(join(ROOT, "astro.config.mjs")).href;
 const execFileAsync = promisify(execFile);
 
-/** Runs in the child process. Arguments: config URL, project root, output directory. */
+/**
+ * Runs in the child process. Arguments: config URL, project root, output directory,
+ * and an empty directory for `vite.envDir`, so the project's `.env` is never read.
+ */
 const BUILD_SCRIPT = `
 import { build } from "astro";
-const [configUrl, root, outDir] = process.argv.slice(1);
+const [configUrl, root, outDir, envDir] = process.argv.slice(1);
 const { default: config } = await import(configUrl);
-await build({ ...config, configFile: false, root, outDir, logLevel: "error" });
+await build({ ...config, vite: { ...config.vite, envDir }, configFile: false, root, outDir, logLevel: "error" });
 `;
 const EXPECTED = toCssVariables(DEFAULT_VISUAL_GENOME);
 
@@ -56,13 +64,28 @@ const CUSTOM_CURSOR = /cursor\s*:\s*(?:url\(|none)/i;
 
 /** The key variable name, built from parts so this file never contains it whole. */
 const KEY_NAME = ["ANTHROPIC", "API", "KEY"].join("_");
-/** A random value for this run. It is never the `.env` key. */
-const TEST_KEY = `sk-test-${randomBytes(18).toString("hex")}`;
+/** The prefix of an Anthropic key. No output file may contain it. */
+const KEY_PREFIX = ["sk", "ant", ""].join("-");
+/** The variables the build must not need (Requirement 19.1). */
+const REMOVED_VARIABLES = [
+  KEY_NAME,
+  "ANTHROPIC_MODEL",
+  "ANTHROPIC_FALLBACK_MODEL",
+  "CLAYOS_CACHE_ONLY",
+];
+
+/** The environment of the child build: this process's, without the four variables. */
+function buildEnvironment(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "production" };
+  for (const name of REMOVED_VARIABLES) delete env[name];
+  return env;
+}
 const ENDPOINTS = ["birth", "health", "mutate", "news", "visual"];
 const TEXT_FILE = /\.(?:html|js|mjs|css|json|map|txt|webmanifest|svg)$/;
 
 describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.2, 23.3)", () => {
   let outDir = "";
+  let envDir = "";
   let html = "";
   /** Every stylesheet the page can load: the built `.css` files plus any extra inline `<style>`. */
   let css = "";
@@ -70,22 +93,40 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
 
   beforeAll(async () => {
     outDir = await mkdtemp(join(tmpdir(), "clayos-boot-page-"));
-    await execFileAsync(process.execPath, ["--input-type=module", "--eval", BUILD_SCRIPT, CONFIG_URL, ROOT, outDir], {
-      cwd: ROOT,
-      env: { ...process.env, NODE_ENV: "production", [KEY_NAME]: TEST_KEY },
-      timeout: 100_000,
-    });
+    envDir = await mkdtemp(join(tmpdir(), "clayos-empty-env-"));
+    await execFileAsync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "--eval",
+        BUILD_SCRIPT,
+        CONFIG_URL,
+        ROOT,
+        outDir,
+        envDir,
+      ],
+      {
+        cwd: ROOT,
+        env: buildEnvironment(),
+        timeout: 100_000,
+      },
+    );
 
     html = await readFile(join(STATIC_DIR, "os", "index.html"), "utf8");
     const entries = await readdir(STATIC_DIR, { recursive: true });
     cssFiles = entries.filter((entry) => entry.endsWith(".css")).sort();
-    const fileCss = await Promise.all(cssFiles.map((file) => readFile(join(STATIC_DIR, file), "utf8")));
-    const inlineCss = styleBlocks(html).filter((block) => !block.startsWith(":root {"));
+    const fileCss = await Promise.all(
+      cssFiles.map((file) => readFile(join(STATIC_DIR, file), "utf8")),
+    );
+    const inlineCss = styleBlocks(html).filter(
+      (block) => !block.startsWith(":root {"),
+    );
     css = [...fileCss, ...inlineCss].join("\n");
   }, 120_000);
 
   afterAll(async () => {
     if (outDir) await rm(outDir, { recursive: true, force: true });
+    if (envDir) await rm(envDir, { recursive: true, force: true });
   });
 
   it("serves the page at /os: the build writes os/index.html and no os.html", () => {
@@ -97,7 +138,9 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
     expect(html).toMatch(/^<!doctype html>/i);
     expect(html).toMatch(/<html lang="en">/);
     expect(html).toMatch(/<meta charset="utf-8">/);
-    expect(metaContent(html, "viewport")).toBe("width=device-width, initial-scale=1");
+    expect(metaContent(html, "viewport")).toBe(
+      "width=device-width, initial-scale=1",
+    );
     expect(titleOf(html)).toBe(en["os.title"]);
     expect(metaContent(html, "description")).toBe(en["os.description"]);
   });
@@ -109,7 +152,9 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
   });
 
   it("paints the body with the genome utilities", () => {
-    expect(bodyOf(html).attributes.trim()).toBe('class="bg-ground text-ink font-ui"');
+    expect(bodyOf(html).attributes.trim()).toBe(
+      'class="bg-ground text-ink font-ui"',
+    );
   });
 
   it("mounts exactly one island and ships its hydration script", () => {
@@ -121,7 +166,9 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
   });
 
   it("loads its stylesheet from /_astro/ and that file is in the build", () => {
-    const links = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1] ?? "");
+    const links = [
+      ...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g),
+    ].map((match) => match[1] ?? "");
     expect(links.length).toBeGreaterThan(0);
     for (const href of links) {
       expect(href).toMatch(/^\/_astro\/[^/]+\.css$/);
@@ -130,9 +177,13 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
   });
 
   it("generates the utilities the body uses, reading the --clay-* variables", () => {
-    expect(css).toMatch(/\.bg-ground\s*\{\s*background-color:\s*var\(--clay-color-ground\)/);
+    expect(css).toMatch(
+      /\.bg-ground\s*\{\s*background-color:\s*var\(--clay-color-ground\)/,
+    );
     expect(css).toMatch(/\.text-ink\s*\{\s*color:\s*var\(--clay-color-ink\)/);
-    expect(css).toMatch(/\.font-ui\s*\{\s*font-family:\s*var\(--clay-type-ui\)/);
+    expect(css).toMatch(
+      /\.font-ui\s*\{\s*font-family:\s*var\(--clay-type-ui\)/,
+    );
   });
 
   it("sets no custom cursor in the page or in any built CSS", () => {
@@ -142,14 +193,24 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
     expect(css).not.toMatch(CUSTOM_CURSOR);
   });
 
-  it("serves the four endpoints from the Vercel server function", async () => {
-    const functionDir = join(ROOT, ".vercel", "output", "functions", "_render.func");
+  it("builds with no environment variables and serves the five endpoints from the Vercel server function", async () => {
+    const functionDir = join(
+      ROOT,
+      ".vercel",
+      "output",
+      "functions",
+      "_render.func",
+    );
     expect((await stat(functionDir)).isDirectory()).toBe(true);
-    const config = JSON.parse(await readFile(join(ROOT, ".vercel", "output", "config.json"), "utf8")) as {
+    const config = JSON.parse(
+      await readFile(join(ROOT, ".vercel", "output", "config.json"), "utf8"),
+    ) as {
       routes: { src?: string; dest?: string }[];
     };
     for (const name of ENDPOINTS) {
-      const route = config.routes.find((entry) => entry.src === `^/api/${name}/?$`);
+      const route = config.routes.find(
+        (entry) => entry.src === `^/api/${name}/?$`,
+      );
       expect(route?.dest, `/api/${name}`).toBe("_render");
       expect(existsSync(join(STATIC_DIR, "api", name))).toBe(false);
       expect(existsSync(join(STATIC_DIR, "api", `${name}.html`))).toBe(false);
@@ -161,14 +222,18 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
     expect(existsSync(join(STATIC_DIR, "os", "kit", "index.html"))).toBe(true);
   });
 
-  it("ships neither the test key nor the variable name to the client", async () => {
+  it("ships neither a key prefix nor the variable name to the client", async () => {
     const entries = await readdir(STATIC_DIR, { recursive: true });
     const files = entries.filter((entry) => TEXT_FILE.test(entry));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
       const content = await readFile(join(STATIC_DIR, file), "utf8");
-      expect(content.includes(TEST_KEY), `${file} has the key`).toBe(false);
-      expect(content.includes(KEY_NAME), `${file} has the variable name`).toBe(false);
+      expect(content.includes(KEY_PREFIX), `${file} has a key prefix`).toBe(
+        false,
+      );
+      expect(content.includes(KEY_NAME), `${file} has the variable name`).toBe(
+        false,
+      );
     }
   });
 });

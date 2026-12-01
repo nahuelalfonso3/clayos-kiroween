@@ -281,3 +281,103 @@ describe("evolution catalog (clayos-evolution Requirements 12, 13, 14, 15, 18, 1
     expect(labKeys).toBeGreaterThan(10);
   });
 });
+
+describe("adapt catalog (clayos-adapt Requirements 4.4, 20.2)", () => {
+  const ENVS = ["everyday", "morning", "study", "night"];
+  const REASON_KEYS = [
+    "environment.reason.calendar.study",
+    "environment.reason.block-ended.everyday",
+    "environment.reason.clock-night.night",
+    "environment.reason.clock-morning.morning",
+    "environment.reason.clock-day.everyday",
+    ...ENVS.map((e) => `environment.reason.pin.${e}`),
+    ...ENVS.map((e) => `environment.reason.unpin.${e}`),
+  ];
+  const ADAPT_KEYS = [
+    ...ENVS.map((e) => `environment.name.${e}`),
+    "environment.since",
+    "environment.pinned",
+    "environment.chip",
+    "environment.menu.label",
+    "environment.menu.pin",
+    "environment.menu.unpin",
+    "environment.switched.title",
+    "environment.look.kept.locked",
+    "environment.look.kept.gone",
+    "environment.look.kept.other",
+    "environment.first-up",
+    ...REASON_KEYS,
+    "calendar.import",
+    "calendar.remove",
+    "calendar.status",
+    "calendar.status.none",
+    "calendar.imported.title",
+    "calendar.imported.reason",
+    "calendar.imported-none.reason",
+    "calendar.too-large.title",
+    "calendar.too-large.reason",
+    "calendar.unreadable.title",
+    "calendar.unreadable.reason",
+    "memory.title",
+    "memory.intro",
+    "memory.empty",
+    "memory.edit",
+    "memory.delete",
+    "memory.gone",
+    "memory.forgotten.selection",
+    "memory.forgotten.cause",
+    "memory.look-removed.title",
+    "memory.look-removed.reason",
+    "memory.delete-failed.title",
+    "memory.delete-failed.reason",
+    "settings.title",
+    "settings.mode.label",
+    "dock.settings",
+    "window.menu",
+    "window.mode.follow",
+    "window.mode.focused",
+    "window.mode.free",
+    "profile.start",
+    "profile.back-to-demo",
+    "profile.born.title",
+    "profile.born.reason",
+    "profile.unsaved.title",
+    "profile.unsaved.reason",
+    "share.title",
+    "share.text",
+    "share.copy-text",
+    "share.copy-json",
+    "share.never-sent",
+  ];
+  const oneSentence = (text: string) => text.split(/(?<=[.!?])\s+/).filter(Boolean).length === 1;
+
+  it("has every key, and every key matches the key pattern", () => {
+    for (const key of ADAPT_KEYS) {
+      expect(catalog[key], `key "${key}"`).toBeTypeOf("string");
+      expect(key).toMatch(KEY_PATTERN);
+    }
+  });
+
+  it("writes every environment reason as exactly one sentence", () => {
+    const keys = entries.map(([key]) => key).filter((key) => key.startsWith("environment.reason."));
+    expect(keys.length).toBeGreaterThanOrEqual(REASON_KEYS.length);
+    for (const key of keys) {
+      expect(oneSentence(catalog[key] as string), key).toBe(true);
+    }
+  });
+
+  it("pairs every .title under calendar, memory, profile and share with a one-sentence .reason", () => {
+    // memory.title and share.title name a window; memory.intro and share.text pair with them instead.
+    const exempt = new Set(["memory.title", "share.title"]);
+    const titles = entries
+      .map(([key]) => key)
+      .filter((key) => /^(calendar|memory|profile|share)\..*\.?title$/.test(key) && key.endsWith(".title"))
+      .filter((key) => !exempt.has(key));
+    expect(titles.length).toBeGreaterThan(0);
+    for (const title of titles) {
+      const reason = title.replace(/\.title$/, ".reason");
+      expect(catalog[reason], `${reason} for ${title}`).toBeTypeOf("string");
+      expect(oneSentence(catalog[reason] as string), reason).toBe(true);
+    }
+  });
+});

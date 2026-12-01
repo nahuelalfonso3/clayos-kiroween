@@ -134,6 +134,40 @@ describe("buildLabModel: Why it survived", () => {
     expect(survived?.changes[2]).toEqual({ label: "Left halfway", before: "50%", after: "0%" });
   });
 
+  it("shows the stored sentence and no fitness numbers for a Forgotten_Selection", () => {
+    const forgotten: EvolutionState = {
+      ...state,
+      selections: [
+        {
+          id: "sel-1",
+          species: "spending",
+          mode: "live",
+          at: "2026-11-26T10:00:00.000Z",
+          incumbentId: "spending-v3",
+          candidateId: "spending-v2",
+          survivorId: "spending-v2",
+          fossilId: "spending-v3",
+          fitnessMode: "focused",
+          forgotten: true,
+          reason: { metric: "steps" },
+          sentence: "I forgot the numbers behind this one.",
+        },
+      ],
+    };
+    const m = buildLabModel(forgotten, {
+      species: "spending",
+      installedOrder: ["spending"],
+      t,
+      now: new Date("2026-11-27T00:00:00Z"),
+      selectedId: "spending-v2",
+    });
+    expect(m.card?.survived).toMatchObject({
+      sentence: "I forgot the numbers behind this one.",
+      fitness: "",
+      changes: [],
+    });
+  });
+
   it("has no survived block for a specimen that never won a Selection", () => {
     const other = buildLabModel(withSelection, {
       species: "spending",

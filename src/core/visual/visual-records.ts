@@ -4,6 +4,7 @@ import { checkAa } from "./contrast";
 import { DEFAULT_VISUAL_GENOME } from "./default";
 import type {
   CauseOfDeath,
+  LookProposalEntry,
   VisualGeneration,
   VisualLineage,
   VisualOrigin,
@@ -51,6 +52,8 @@ const ProposalRecordSchema = z.strictObject({
   kind: z.literal("proposal"),
   pattern: z.enum(["night-dimming", "text-enlarging"]),
   at: Iso,
+  signalIds: z.array(z.string()).exactOptional(),
+  generationId: z.string().exactOptional(),
 });
 
 export const VisualRecordSchema = z.discriminatedUnion("kind", [
@@ -139,7 +142,12 @@ export function loadLineage(shipped: readonly VisualGenome[], records: readonly 
 
   const proposals = parsed
     .filter((r): r is z.infer<typeof ProposalRecordSchema> => r.kind === "proposal")
-    .map((r) => ({ pattern: r.pattern as LookPattern, at: r.at }))
+    .map((r) => {
+      const entry: LookProposalEntry = { pattern: r.pattern as LookPattern, at: r.at };
+      if (r.signalIds !== undefined) entry.signalIds = [...r.signalIds];
+      if (r.generationId !== undefined) entry.generationId = r.generationId;
+      return entry;
+    })
     .sort((a, b) => cmp(a.at, b.at) || cmp(a.pattern, b.pattern));
 
   // The latest `current` wins; the others read as fossils.
@@ -229,7 +237,10 @@ export function toVisualRecords(lineage: VisualLineage, shipped: readonly Visual
     }
   }
   for (const p of lineage.proposals) {
-    out.push({ id: proposalId(p), kind: "proposal", pattern: p.pattern, at: p.at });
+    const rec: StoreRecord = { id: proposalId(p), kind: "proposal", pattern: p.pattern, at: p.at };
+    if (p.signalIds !== undefined) rec.signalIds = [...p.signalIds];
+    if (p.generationId !== undefined) rec.generationId = p.generationId;
+    out.push(rec);
   }
   return out;
 }

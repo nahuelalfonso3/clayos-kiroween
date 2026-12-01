@@ -14,6 +14,13 @@ export const DEMO_PROFILE_ID = "demo";
 /** Every "Start your own" id starts with this, so none can equal `DEMO_PROFILE_ID`. */
 const OWN_PROFILE_PREFIX = "own-";
 
+const OWN_PROFILE_ID_PATTERN = /^own-[0-9a-f]{16}$/;
+
+/** True only for `own-` followed by exactly 16 lowercase hex characters. */
+export function isOwnProfileId(id: string): boolean {
+  return OWN_PROFILE_ID_PATTERN.test(id);
+}
+
 /** One `nextU32` draw as exactly 8 lowercase hex characters. */
 function hex32(value: number): string {
   return value.toString(16).padStart(8, "0");

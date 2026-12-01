@@ -44,6 +44,8 @@ export interface EvolutionLoop {
   dispatch(input: EvolutionInput): void;
   /** Resolves when no proposal is in flight and the queue is empty. */
   settled(): Promise<void>;
+  /** Replaces the state and keeps the listeners. An answer still in flight is applied to the new state. */
+  reset(state: EvolutionState): void;
   /** Applies each item in order, awaiting every proposal before the next item. Returns every applied step. */
   runScript(items: readonly ScriptItem[]): Promise<LoopStep[]>;
   subscribe(listener: LoopListener): () => void;
@@ -148,5 +150,10 @@ export function createEvolutionLoop(
     };
   }
 
-  return { getState: () => state, dispatch, settled, runScript, subscribe };
+  function reset(next: EvolutionState): void {
+    state = next;
+    lastToken = null;
+  }
+
+  return { getState: () => state, dispatch, settled, reset, runScript, subscribe };
 }

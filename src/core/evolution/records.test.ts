@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import spendingJson from "../../demo/genomes/spending-v1.json";
 import { AppGenomeSchema } from "../genome/schema";
 import { createEvolutionState } from "./engine";
-import { diffRecords, fromRecords, META_ID, toRecords } from "./records";
-import type { EvolutionState, Selection, Specimen, TaskRecord } from "./types";
+import { diffRecords, fromRecords, META_ID, SelectionRecordSchema, toRecords } from "./records";
+import type { EvolutionState, ForgottenSelection, Selection, Specimen, TaskRecord } from "./types";
 
 const genome = AppGenomeSchema.parse(spendingJson);
 const ISO = "2026-11-24T09:00:00.000Z";
@@ -70,6 +70,36 @@ const full = (): EvolutionState => ({
   selections: [selection],
   pilotMode: true,
   nextSpecimenNumber: 3,
+});
+
+const forgotten: ForgottenSelection = {
+  id: "s2",
+  species: genome.species,
+  mode: "live",
+  at: ISO,
+  incumbentId: genome.id,
+  candidateId: "spending-v2",
+  survivorId: genome.id,
+  fossilId: "spending-v2",
+  fitnessMode: "focused",
+  forgotten: true,
+  reason: { metric: "kept" },
+  sentence: "I forgot the numbers.",
+};
+
+describe("Forgotten_Selection records", () => {
+  it("passes SelectionRecordSchema and round-trips", () => {
+    expect(SelectionRecordSchema.safeParse(forgotten).success).toBe(true);
+    const state: EvolutionState = { ...full(), selections: [selection, forgotten] };
+    expect(fromRecords(toRecords(state)).selections).toEqual([selection, forgotten]);
+  });
+
+  it("rejects a decided record marked forgotten and a forgotten record with summaries", () => {
+    expect(SelectionRecordSchema.safeParse({ ...selection, forgotten: true }).success).toBe(false);
+    expect(
+      SelectionRecordSchema.safeParse({ ...forgotten, incumbentSummary: summary, candidateSummary: summary }).success,
+    ).toBe(false);
+  });
 });
 
 describe("records", () => {

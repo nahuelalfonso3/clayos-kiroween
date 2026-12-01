@@ -6,12 +6,17 @@ import type { DataStore, StoreRecord } from "../../core/store";
 import { fixedClock } from "../../core/time/clock";
 import { createRandom } from "../../core/time/random";
 import type { LookSignal, VisualGenome } from "../../core/visual";
-import { DEFAULT_VISUAL_GENOME } from "../../core/visual";
+import { DEFAULT_VISUAL_GENOME, acceptVisual } from "../../core/visual";
 import { createTranslator } from "../../i18n/translate";
 import en from "../../i18n/en.json";
 import type { VisualClient } from "../../ai/visual-client";
 import type { ShellNotification } from "../notifications/notifications";
 import { createLookHost, type LookHost } from "./look-host";
+
+vi.mock("../../core/visual", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../core/visual")>();
+  return { ...actual, acceptVisual: vi.fn(actual.acceptVisual) };
+});
 
 // Requirements 5.6, 5.10 to 5.12, 10.4 to 10.7, 11.1, 11.3, 11.4, 13.1 to 13.5, 14.1, 14.7.
 
@@ -23,6 +28,13 @@ function shippedSet(): VisualGenome[] {
   const base = DEFAULT_VISUAL_GENOME;
   const dusk = { ...structuredClone(base), id: "visual-dusk", name: "Dusk", gen: 2, parents: [base.id] };
   return [structuredClone(base), dusk];
+}
+
+/** Like `shippedSet`, but Dusk has its own ground so wearing it changes a gene. */
+function distinctShipped(): VisualGenome[] {
+  const [base, dusk] = shippedSet() as [VisualGenome, VisualGenome];
+  dusk.colors = { ...dusk.colors, ground: "#E9E2D3" };
+  return [base, dusk];
 }
 
 function nightSignal(day: number): LookSignal {
@@ -286,6 +298,75 @@ describe("LookHost", () => {
       s.host.setGeneLock("colors.border", true);
       await s.host.settled();
       expect((await real.read(PROFILE, "visuals")).some((r) => r.id === `gen:${editedId}`)).toBe(true);
+    });
+  });
+
+  describe("wear", () => {
+    it("switches to the target once, keeps the replaced generation available, and stays quiet", () => {
+      const s = setup({ shipped: distinctShipped() });
+      vi.mocked(acceptVisual).mockClear();
+      const outcome = s.host.wear("visual-dusk");
+      expect(outcome.kind).toBe("worn");
+      expect(vi.mocked(acceptVisual)).toHaveBeenCalledTimes(1);
+      expect(s.host.getState().currentId).toBe("visual-dusk");
+      const replaced = s.host.getState().generations.find((g) => g.genome.id === DEFAULT_VISUAL_GENOME.id)!;
+      expect(replaced.status).toBe("available");
+      expect(replaced.cause).toBeUndefined();
+      expect(s.recorder.recordLookSignal).not.toHaveBeenCalled();
+      expect(s.notes).toEqual([]);
+    });
+
+    it("returns already for the current look and gone for a missing target", () => {
+      const s = setup({ shipped: distinctShipped() });
+      const before = s.host.getState();
+      expect(s.host.wear(DEFAULT_VISUAL_GENOME.id)).toEqual({ kind: "already" });
+      expect(s.host.wear("visual-nope")).toEqual({ kind: "gone" });
+      expect(s.host.getState()).toBe(before);
+    });
+
+    it("keeps the look with locked when the target differs in a locked gene", () => {
+      const s = setup({ shipped: distinctShipped() });
+      s.host.setGeneLock("colors.ground", true);
+      const before = s.host.getState();
+      const outcome = s.host.wear("visual-dusk");
+      expect(outcome).toMatchObject({ kind: "kept", reason: { kind: "locked" } });
+      expect(s.host.getState()).toBe(before);
+    });
+
+    it("reports user: true for a restore and user: false for a wear", () => {
+      const a = setup({ shipped: distinctShipped() });
+      const restored: { user: boolean; currentId: string }[] = [];
+      a.host.onLookChange((c) => restored.push(c));
+      a.host.restore("visual-dusk");
+      expect(restored).toMatchObject([{ user: true, currentId: "visual-dusk" }]);
+
+      const b = setup({ shipped: distinctShipped() });
+      const worn: { user: boolean; changeId: string }[] = [];
+      b.host.onLookChange((c) => worn.push(c));
+      const outcome = b.host.wear("visual-dusk");
+      expect(worn).toHaveLength(1);
+      expect(worn[0]!.user).toBe(false);
+      expect(outcome.kind === "worn" && b.host.isLatest(worn[0]!.changeId)).toBe(true);
+    });
+  });
+
+  describe("proposal provenance and reload", () => {
+    it("saves a proposal with its signalIds and generationId", () => {
+      const s = setup({ signals: [nightSignal(5), nightSignal(6), nightSignal(7)] });
+      const [proposal] = s.host.getState().proposals;
+      expect([...proposal!.signalIds!].sort()).toEqual(["signal-seed-5", "signal-seed-6", "signal-seed-7"]);
+      expect(proposal!.generationId).toBe(s.host.getState().currentId);
+    });
+
+    it("falls back to the nearest ancestor when reload removes the current generation, and reports it", async () => {
+      const s = setup();
+      s.host.editGene({ path: "colors.accent", value: "#8F4A28" }, "Accent");
+      await s.host.settled();
+      const edited = current(s.host).genome;
+      const result = s.host.reload([], []);
+      expect(result).toEqual({ currentRemoved: true, removedName: edited.name ?? edited.id });
+      expect(s.host.getState().currentId).toBe(DEFAULT_VISUAL_GENOME.id);
+      expect(s.host.getState().history).toEqual([]);
     });
   });
 });

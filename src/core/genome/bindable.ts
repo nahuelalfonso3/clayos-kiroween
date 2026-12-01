@@ -12,6 +12,10 @@ export const INTERNAL_COLLECTIONS: readonly string[] = [
   "selections",
   "visuals",
   "look-signals",
+  "environment",
+  "environment-use",
+  "study-blocks",
+  "settings",
 ];
 
 /**

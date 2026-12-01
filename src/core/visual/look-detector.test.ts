@@ -179,6 +179,25 @@ describe.each(ZONES)("detectLook in $zone", ({ zone, offsetHours }) => {
     });
   });
 
+  describe("signal provenance (Requirement 10.9)", () => {
+    it("night-dimming lists exactly the signals that counted", () => {
+      const counted = threeNights();
+      const daytime = dimming(local(27, 14));
+      const tooOld = dimming(local(10, 22));
+      const notDimming = enlarging(local(28, 22));
+      const proposal = run([...counted, daytime, tooOld, notDimming]);
+      expect(proposal?.pattern).toBe("night-dimming");
+      expect([...(proposal?.signalIds ?? [])].sort()).toEqual(counted.map((s) => s.id).sort());
+    });
+
+    it("text-enlarging lists the enlarging signals", () => {
+      const counted = [enlarging(local(26, 10)), enlarging(local(27, 10)), enlarging(local(28, 10))];
+      const proposal = run([...counted, dimming(local(27, 14))]);
+      expect(proposal?.pattern).toBe("text-enlarging");
+      expect([...(proposal?.signalIds ?? [])].sort()).toEqual(counted.map((s) => s.id).sort());
+    });
+  });
+
   describe("combination and purity (Requirements 12.7, 12.9, 13.5)", () => {
     const both = () => [
       ...[26, 27, 28].map((day) => ({ ...dimming(local(day, 22)), scaleDelta: 0.125 })),

@@ -83,7 +83,8 @@ describe("Desktop birth", () => {
     );
 
     // Undo removes window and tile.
-    fireEvent.click(screen.getByRole("button", { name: t("notification.undo") }));
+    // The newest card is the birth; an Environment switch card may sit below it.
+    fireEvent.click(screen.getAllByRole("button", { name: t("notification.undo") })[0]!);
     await waitFor(() => expect(dockLabels()).not.toContain(tile));
     await waitFor(() => expect(document.querySelector('[data-window-id="reading-log-v1"]')).toBeNull());
   });

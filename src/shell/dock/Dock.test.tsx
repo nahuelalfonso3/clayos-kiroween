@@ -32,6 +32,7 @@ describe("Dock", () => {
       "Open the Evolution lab",
       "Open the Fossil record",
       "Open Visual DNA",
+      "Open Settings",
     ]);
     const monograms = screen.getAllByRole("button").slice(0, 3).map((b) => b.textContent);
     expect(monograms).toEqual(["Wo", "Sp", "Dn"]);
@@ -71,6 +72,18 @@ describe("Dock", () => {
     expect(buttons.indexOf(tile)).toBe(buttons.indexOf(fossil) + 1);
     expect(tile.className).toContain("h-11");
     expect(tile.className).toContain("w-11");
+  });
+
+  it("puts the Settings_Tile right after the Visual_DNA_Tile, found by dock.settings, 44px target (6.2, 14.1)", () => {
+    const { onOpenPlaceholder } = setup();
+    const buttons = screen.getAllByRole("button");
+    const dna = screen.getByRole("button", { name: t("dock.visual-dna") });
+    const settings = screen.getByRole("button", { name: t("dock.settings") });
+    expect(buttons.indexOf(settings)).toBe(buttons.indexOf(dna) + 1);
+    expect(settings.className).toContain("h-11");
+    expect(settings.className).toContain("w-11");
+    fireEvent.click(settings);
+    expect(onOpenPlaceholder).toHaveBeenCalledWith("settings");
   });
 
   it("calls the placeholder callback with visual-dna", () => {

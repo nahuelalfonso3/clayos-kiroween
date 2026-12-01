@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fixedClock, type Clock } from "../../core/time/clock";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
+import type { EnvironmentView } from "../environments/environment-host";
 import { TopBar } from "./TopBar";
 
 const t = createTranslator(en);
@@ -11,6 +12,47 @@ const t = createTranslator(en);
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+});
+
+function view(current: "everyday" | "morning" | "study" | "night", pin: "study" | null = null): EnvironmentView {
+  return {
+    state: {
+      current,
+      since: "2025-11-26T07:00:00Z",
+      pin,
+      hold: null,
+      homeLook: null,
+      lookHabits: {},
+      appRules: {},
+    },
+    blocks: [],
+    lastImport: null,
+    reason: null,
+    featured: [],
+  };
+}
+
+describe("TopBar environment chip (5.1, 5.2)", () => {
+  const at = new Date("2025-11-26T07:42:10Z");
+  const props = { clock: fixedClock(at), t, timeZone: "UTC" };
+
+  it("shows the dot variable, the name and 'since 7:00' for the Current_Environment", () => {
+    const { getByRole, getByTestId } = render(<TopBar {...props} environment={view("morning")} />);
+    const chip = getByRole("button", { name: /Morning environment, since 7:00/ });
+    expect(chip.textContent).toContain("Morning");
+    expect(chip.textContent).toContain("since 7:00");
+    expect(getByTestId("environment-dot").className).toContain("--clay-dot-honey");
+    expect(chip.getAttribute("aria-haspopup")).toBe("menu");
+  });
+
+  it("shows the pin icon with its accessible name only while pinned", () => {
+    const a = render(<TopBar {...props} environment={view("study")} />);
+    expect(a.queryByRole("img", { name: "Pinned" })).toBeNull();
+    a.unmount();
+    const b = render(<TopBar {...props} environment={view("study", "study")} />);
+    expect(b.getByRole("img", { name: "Pinned" })).toBeTruthy();
+    expect(b.getByTestId("environment-dot").className).toContain("--clay-dot-clay");
+  });
 });
 
 describe("TopBar", () => {

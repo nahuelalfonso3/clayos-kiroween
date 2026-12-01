@@ -6,6 +6,8 @@ import {
   acceptVisual,
   applyGeneChanges,
   detectLook,
+  geneValue,
+  GENE_PATHS,
   diffVisualRecords,
   isLockedGene,
   loadLineage,
@@ -20,6 +22,7 @@ import {
   type GenePath,
   type LookAction,
   type LookSignal,
+  type RejectionReason,
   type VisualGenome,
   type VisualLineage,
 } from "../../core/visual";
@@ -33,6 +36,17 @@ import type { RejectionLike } from "./rejection-text";
 
 const VISUALS = "visuals";
 
+export type WearOutcome =
+  | { kind: "worn"; changeId: string }
+  | { kind: "already" }
+  | { kind: "kept"; reason: RejectionReason }
+  | { kind: "gone" };
+export interface LookChangeInfo {
+  changeId: string;
+  currentId: string;
+  user: boolean;
+  at: string;
+}
 export interface LookHost {
   getState(): VisualLineage;
   subscribe(listener: (lineage: VisualLineage) => void): () => void;
@@ -41,6 +55,15 @@ export interface LookHost {
   ask(request: string): Promise<AskOutcome>;
   restore(id: string): void;
   undo(changeId: string): void;
+  /** Switches to an existing generation without a Look_Signal, Notification or detector run. */
+  wear(targetId: string): WearOutcome;
+  isLatest(changeId: string): boolean;
+  onLookChange(listener: (change: LookChangeInfo) => void): () => void;
+  onLookUndo(listener: (changeId: string) => void): () => void;
+  reload(
+    records: readonly unknown[],
+    signals: readonly LookSignal[],
+  ): { currentRemoved: boolean; removedName: string | null };
   /** Resolves when the queued writes have finished or failed. */
   settled(): Promise<void>;
 }
@@ -72,13 +95,19 @@ export function createLookHost(deps: LookHostDeps): LookHost {
   let lineage: VisualLineage = loaded;
   let signals: LookSignal[] = [...deps.initial.signals];
   const listeners = new Set<(l: VisualLineage) => void>();
+  const changeListeners = new Set<(c: LookChangeInfo) => void>();
+  const undoListeners = new Set<(changeId: string) => void>();
 
   // Records known to be in the store. A failed write leaves them behind, so the next diff retries.
   const persisted = new Map<string, StoreRecord>();
-  for (const raw of deps.initial.records) {
-    const parsed = VisualRecordSchema.safeParse(raw);
-    if (parsed.success) persisted.set(parsed.data.id, raw as StoreRecord);
+  function resetPersisted(records: readonly unknown[]): void {
+    persisted.clear();
+    for (const raw of records) {
+      const parsed = VisualRecordSchema.safeParse(raw);
+      if (parsed.success) persisted.set(parsed.data.id, raw as StoreRecord);
+    }
   }
+  resetPersisted(deps.initial.records);
   let writes: Promise<void> = Promise.resolve();
 
   function save(): void {
@@ -122,7 +151,12 @@ export function createLookHost(deps: LookHostDeps): LookHost {
 
   const newChangeId = (): string => freshId("look", (id) => lineage.history.some((c) => c.id === id));
 
-  function commit(prev: VisualLineage, next: VisualLineage, notification?: ShellNotification): void {
+  function commit(
+    prev: VisualLineage,
+    next: VisualLineage,
+    notification?: ShellNotification,
+    change?: { changeId: string; user: boolean; at: string },
+  ): void {
     lineage = next;
     if (prev.currentId !== next.currentId) {
       applyTheme(deps.root, currentGenome(next), { reducedMotion: deps.reducedMotion() });
@@ -130,6 +164,10 @@ export function createLookHost(deps: LookHostDeps): LookHost {
     save();
     for (const listener of [...listeners]) listener(lineage);
     if (notification) deps.notify(notification);
+    if (change) {
+      const info: LookChangeInfo = { ...change, currentId: lineage.currentId };
+      for (const listener of [...changeListeners]) listener(info);
+    }
   }
 
   function undoNotification(id: string, title: string, reason: string): ShellNotification {
@@ -154,11 +192,15 @@ export function createLookHost(deps: LookHostDeps): LookHost {
     if (!proposal) return;
     const at = deps.clock.now().toISOString();
     const prev = lineage;
-    const proposed: LookAction = { type: "proposed", pattern: proposal.pattern, at };
-    const withProposal = lookReducer(prev, proposed).lineage;
     const accepted = acceptVisual(current, applyGeneChanges(current, proposal.changes));
     if (accepted.kind === "rejected") {
-      commit(prev, withProposal);
+      const proposed: LookAction = {
+        type: "proposed",
+        pattern: proposal.pattern,
+        at,
+        signalIds: proposal.signalIds,
+      };
+      commit(prev, lookReducer(prev, proposed).lineage);
       return;
     }
     const night = proposal.pattern === "night-dimming";
@@ -166,6 +208,14 @@ export function createLookHost(deps: LookHostDeps): LookHost {
       ? t("visual.evolved.night.reason", { nights: proposal.counts.nights ?? 0 })
       : t("visual.evolved.text.reason", { count: proposal.counts.signals ?? 0 });
     const genome = stampVisual(current, accepted.genome, { name: proposal.name, reason, takenIds: takenIds() });
+    const proposed: LookAction = {
+      type: "proposed",
+      pattern: proposal.pattern,
+      at,
+      signalIds: proposal.signalIds,
+      generationId: genome.id,
+    };
+    const withProposal = lookReducer(prev, proposed).lineage;
     const changeId = newChangeId();
     const born = lookReducer(withProposal, { type: "born", changeId, genome, origin: "evolved", at });
     commit(
@@ -176,6 +226,7 @@ export function createLookHost(deps: LookHostDeps): LookHost {
         t(night ? "visual.evolved.night.title" : "visual.evolved.text.title"),
         reason,
       ),
+      { changeId, user: false, at },
     );
   }
 
@@ -208,7 +259,11 @@ export function createLookHost(deps: LookHostDeps): LookHost {
         at: now.toISOString(),
         signalId: signal.id,
       }).lineage;
-      commit(prev, next, undoNotification(changeId, t("visual.edited.title"), genome.reason));
+      commit(prev, next, undoNotification(changeId, t("visual.edited.title"), genome.reason), {
+        changeId,
+        user: true,
+        at: now.toISOString(),
+      });
       saveSignal(signal);
       runDetector();
       return { kind: "accepted", genome };
@@ -242,14 +297,9 @@ export function createLookHost(deps: LookHostDeps): LookHost {
       });
       const changeId = newChangeId();
       const prev = lineage;
-      const next = lookReducer(prev, {
-        type: "born",
-        changeId,
-        genome,
-        origin: "asked",
-        at: deps.clock.now().toISOString(),
-      }).lineage;
-      commit(prev, next, undoNotification(changeId, answer.name, answer.reason));
+      const at = deps.clock.now().toISOString();
+      const next = lookReducer(prev, { type: "born", changeId, genome, origin: "asked", at }).lineage;
+      commit(prev, next, undoNotification(changeId, answer.name, answer.reason), { changeId, user: true, at });
       return { kind: "born", genome };
     },
 
@@ -281,6 +331,7 @@ export function createLookHost(deps: LookHostDeps): LookHost {
           t("visual.restored.title", { name: target.genome.name ?? target.genome.id }),
           t("visual.restored.reason", { gen: target.genome.gen }),
         ),
+        { changeId, user: true, at: now.toISOString() },
       );
       saveSignal(signal);
       runDetector();
@@ -300,6 +351,7 @@ export function createLookHost(deps: LookHostDeps): LookHost {
       }
       if (step.outcome !== "applied") return;
       commit(prev, step.lineage);
+      for (const listener of [...undoListeners]) listener(changeId);
       if (entry?.signalId !== undefined) {
         const signalId = entry.signalId;
         signals = signals.filter((s) => s.id !== signalId);
@@ -307,6 +359,53 @@ export function createLookHost(deps: LookHostDeps): LookHost {
       }
     },
 
+    wear(targetId) {
+      const target = lineage.generations.find((g) => g.genome.id === targetId);
+      if (!target) return { kind: "gone" };
+      const current = currentGenome();
+      const changes = GENE_PATHS.filter((path) => geneValue(target.genome, path) !== geneValue(current, path)).map(
+        (path) => ({ path, value: geneValue(target.genome, path) }),
+      );
+      const result = acceptVisual(current, applyGeneChanges(current, changes));
+      if (result.kind === "rejected") {
+        return result.reason.kind === "no-change" ? { kind: "already" } : { kind: "kept", reason: result.reason };
+      }
+      const changeId = newChangeId();
+      const prev = lineage;
+      const at = deps.clock.now().toISOString();
+      const step = lookReducer(prev, { type: "wear", changeId, id: targetId, at });
+      if (step.outcome !== "applied") return { kind: "already" };
+      commit(prev, step.lineage, undefined, { changeId, user: false, at });
+      return { kind: "worn", changeId };
+    },
+    isLatest(changeId) {
+      return lineage.history[lineage.history.length - 1]?.id === changeId;
+    },
+    onLookChange(listener) {
+      changeListeners.add(listener);
+      return () => {
+        changeListeners.delete(listener);
+      };
+    },
+    onLookUndo(listener) {
+      undoListeners.add(listener);
+      return () => {
+        undoListeners.delete(listener);
+      };
+    },
+    reload(records, nextSignals) {
+      const previous = currentGenome();
+      const { unreadable: _u, ...fresh } = loadLineage(deps.shipped, records);
+      const currentRemoved = !fresh.generations.some((g) => g.genome.id === previous.id);
+      lineage = { ...fresh, history: [] };
+      signals = [...nextSignals];
+      resetPersisted(records);
+      if (lineage.currentId !== previous.id) {
+        applyTheme(deps.root, currentGenome(), { reducedMotion: deps.reducedMotion() });
+      }
+      for (const listener of [...listeners]) listener(lineage);
+      return { currentRemoved, removedName: currentRemoved ? (previous.name ?? previous.id) : null };
+    },
     async settled() {
       let seen: Promise<void>;
       do {

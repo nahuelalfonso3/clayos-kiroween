@@ -80,6 +80,52 @@ describe("createFitnessRecorder", () => {
     expect(read("specimens").some((r) => r.id === genome.id)).toBe(true);
   });
 
+  it("counts each Task start as one Environment use, and a step writes nothing", async () => {
+    const fake = fakeStore();
+    const recorder = createFitnessRecorder({
+      store: fake.store,
+      profileId: "demo",
+      ctx,
+      source,
+      onEffects: vi.fn(),
+      currentEnvironment: () => "morning",
+      timeZone: "UTC",
+    });
+    const key = `use:morning:2026-11-24:${genome.species}`;
+    recorder.dispatch({ kind: "addNewborn", genome, nickname: "First", at: T0 });
+    recorder.recordSink({ type: "taskStarted", genomeId: genome.id, blockId: "log", at: T0 });
+    await recorder.settled();
+    expect(fake.read("environment-use")).toMatchObject([{ id: key, count: 1, environment: "morning" }]);
+    recorder.recordSink({ type: "step", genomeId: genome.id, blockId: "log", at: T0 });
+    await recorder.settled();
+    expect(fake.read("environment-use")).toMatchObject([{ id: key, count: 1 }]);
+    recorder.recordSink({ type: "taskFinished", genomeId: genome.id, blockId: "log", at: T0 });
+    recorder.recordSink({ type: "taskStarted", genomeId: genome.id, blockId: "log", at: T0 });
+    await recorder.settled();
+    expect(fake.read("environment-use")).toMatchObject([{ id: key, count: 2 }]);
+    expect(recorder.getEnvironmentUse()).toMatchObject([{ species: genome.species, count: 2 }]);
+  });
+
+  it("reload replaces the state and the uses, and the next diff writes nothing", async () => {
+    const source1 = setup();
+    source1.recorder.dispatch({ kind: "addNewborn", genome, nickname: "First", at: T0 });
+    const reloaded = source1.recorder.getState();
+
+    const fake = fakeStore();
+    const recorder = createFitnessRecorder({ store: fake.store, profileId: "demo", ctx, source, onEffects: vi.fn() });
+    const use = { species: "spending", environment: "night" as const, day: "2026-11-23", count: 4, lastAt: T0.toISOString() };
+    recorder.reload({ state: reloaded, uses: [use] });
+    expect(recorder.getState()).toEqual(reloaded);
+    expect(recorder.getEnvironmentUse()).toEqual([use]);
+
+    const put = vi.spyOn(fake.store, "put");
+    const remove = vi.spyOn(fake.store, "remove");
+    recorder.recordSink({ type: "step", genomeId: genome.id, blockId: "log", at: T0 });
+    await recorder.settled();
+    expect(put).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
   it("notifies subscribers and hands effects over in the same pass", () => {
     const onEffects = vi.fn();
     const { recorder } = setup(onEffects);

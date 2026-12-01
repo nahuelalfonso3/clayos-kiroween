@@ -37,14 +37,34 @@ export type LookChange =
       replacedId: string;
       replacedFormer: Former;
       signalId?: string;
+    }
+  | {
+      id: string;
+      kind: "wear";
+      restoredId: string;
+      restoredFormer: Former;
+      replacedId: string;
+      replacedFormer: Former;
+      /** Never set for a wear; present so every change kind can be read the same way. */
+      signalId?: undefined;
     };
+
+/** A Look_Proposal and where it came from (Requirement 10.9). */
+export interface LookProposalEntry {
+  pattern: LookPattern;
+  at: string;
+  /** The look signals that made the pattern. */
+  signalIds?: readonly string[];
+  /** The generation the accepted proposal created. */
+  generationId?: string;
+}
 
 export interface VisualLineage {
   generations: readonly VisualGeneration[];
   currentId: string;
   /** The Undo stack, memory only. The last entry is the top. */
   history: readonly LookChange[];
-  proposals: readonly { pattern: LookPattern; at: string }[];
+  proposals: readonly LookProposalEntry[];
 }
 
 export type LookAction =
@@ -57,9 +77,10 @@ export type LookAction =
       signalId?: string;
     }
   | { type: "restore"; changeId: string; id: string; at: string; signalId?: string }
+  | { type: "wear"; changeId: string; id: string; at: string }
   | { type: "undo"; changeId: string }
   | { type: "setLocked"; locked: string[] }
-  | { type: "proposed"; pattern: LookPattern; at: string };
+  | { type: "proposed"; pattern: LookPattern; at: string; signalIds?: readonly string[]; generationId?: string };
 
 export type LookOutcome = "applied" | "not-latest" | "ignored";
 
@@ -160,6 +181,32 @@ export function lookReducer(
         },
       };
     }
+    case "wear": {
+      const old = current(lineage);
+      const target = lineage.generations.find((g) => g.genome.id === action.id);
+      if (!old || !target || target === old) return ignored(lineage);
+      const worn = withFormer(target, { status: "current" });
+      // The replaced generation is not a casualty: it stays available.
+      const change: LookChange = {
+        id: action.changeId,
+        kind: "wear",
+        restoredId: target.genome.id,
+        restoredFormer: formerOf(target),
+        replacedId: old.genome.id,
+        replacedFormer: formerOf(old),
+      };
+      return {
+        outcome: "applied",
+        lineage: {
+          ...lineage,
+          generations: lineage.generations.map((g) =>
+            g === old ? withFormer(g, { status: "available" }) : g === target ? worn : g,
+          ),
+          currentId: target.genome.id,
+          history: [...lineage.history, change],
+        },
+      };
+    }
     case "undo": {
       const index = lineage.history.findIndex((c) => c.id === action.changeId);
       if (index < 0) return ignored(lineage);
@@ -171,7 +218,7 @@ export function lookReducer(
         const id = g.genome.id;
         if (change.kind === "born" && id === change.bornId) continue;
         if (id === change.replacedId) generations.push(withFormer(g, change.replacedFormer));
-        else if (change.kind === "restore" && id === change.restoredId) {
+        else if ((change.kind === "restore" || change.kind === "wear") && id === change.restoredId) {
           generations.push(withFormer(g, change.restoredFormer));
         } else generations.push(g);
       }
@@ -189,11 +236,12 @@ export function lookReducer(
         lineage: { ...lineage, generations: lineage.generations.map((g) => (g === old ? replaced : g)) },
       };
     }
-    case "proposed":
-      return {
-        outcome: "applied",
-        lineage: { ...lineage, proposals: [...lineage.proposals, { pattern: action.pattern, at: action.at }] },
-      };
+    case "proposed": {
+      const entry: LookProposalEntry = { pattern: action.pattern, at: action.at };
+      if (action.signalIds !== undefined) entry.signalIds = [...action.signalIds];
+      if (action.generationId !== undefined) entry.generationId = action.generationId;
+      return { outcome: "applied", lineage: { ...lineage, proposals: [...lineage.proposals, entry] } };
+    }
   }
 }
 

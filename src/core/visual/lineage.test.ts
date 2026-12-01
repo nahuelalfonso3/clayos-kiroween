@@ -189,3 +189,52 @@ describe("setLocked and proposed (Requirements 13.5, 14.7)", () => {
     expect(l.history).toEqual([]);
   });
 });
+
+describe("wear (Requirements 7.4, 7.8)", () => {
+  it("makes the target current and leaves the replaced generation available with no cause", () => {
+    const l = run(fresh(), { type: "wear", changeId: "w1", id: dusk.id, at: T1 });
+    expect(l.currentId).toBe(dusk.id);
+    expect(find(l, dusk.id).status).toBe("current");
+    const replaced = find(l, arcilla.id);
+    expect(replaced.status).toBe("available");
+    expect(replaced.replacedAt).toBeUndefined();
+    expect(replaced.cause).toBeUndefined();
+    expect(l.history).toHaveLength(1);
+    expect(l.history[0]).toMatchObject({ kind: "wear", restoredId: dusk.id, replacedId: arcilla.id });
+  });
+
+  it("undo of a wear restores both generations", () => {
+    const base = fresh();
+    const worn = run(base, { type: "wear", changeId: "w1", id: dusk.id, at: T1 });
+    const { lineage, outcome } = lookReducer(worn, { type: "undo", changeId: "w1" });
+    expect(outcome).toBe("applied");
+    expect(lineage.currentId).toBe(arcilla.id);
+    expect(find(lineage, arcilla.id)).toEqual(find(base, arcilla.id));
+    expect(find(lineage, dusk.id)).toEqual(find(base, dusk.id));
+    expect(lineage.history).toEqual([]);
+  });
+
+  it("is ignored for the current or an unknown generation", () => {
+    const l = fresh();
+    expect(lookReducer(l, { type: "wear", changeId: "w1", id: arcilla.id, at: T1 })).toEqual({
+      lineage: l,
+      outcome: "ignored",
+    });
+    expect(lookReducer(l, { type: "wear", changeId: "w2", id: "visual-nope", at: T1 }).outcome).toBe("ignored");
+  });
+});
+
+describe("proposed provenance (Requirement 10.9)", () => {
+  it("keeps signalIds and generationId", () => {
+    const l = run(fresh(), {
+      type: "proposed",
+      pattern: "night-dimming",
+      at: T3,
+      signalIds: ["s1", "s2"],
+      generationId: "visual-night",
+    });
+    expect(l.proposals).toEqual([
+      { pattern: "night-dimming", at: T3, signalIds: ["s1", "s2"], generationId: "visual-night" },
+    ]);
+  });
+});

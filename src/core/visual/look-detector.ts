@@ -14,6 +14,8 @@ export interface LookProposal {
   /** "Dimmed night" or "Larger text". */
   name: string;
   counts: { nights?: number; signals?: number };
+  /** Ids of the signals that made the pattern. */
+  signalIds: string[];
 }
 
 const DAY_MS = 86_400_000;
@@ -126,12 +128,16 @@ export function detectLook(input: {
     isLockedGene("colors.ground", current.locked) || isLockedGene("colors.surface", current.locked);
   if (!nightLocked && !quiet("night-dimming")) {
     const nights = new Set<string>();
+    const nightSignalIds: string[] = [];
     for (const signal of signals) {
       if (!(signal.groundLuminanceDelta < 0)) continue;
       const at = inWindow(signal, config.nightDimming.withinDays);
       if (at === null) continue;
       const key = nightKey(at, timeZone, config.nightWindow.startHour, config.nightWindow.endHour);
-      if (key !== null) nights.add(key);
+      if (key !== null) {
+        nights.add(key);
+        nightSignalIds.push(signal.id);
+      }
     }
     if (nights.size >= config.nightDimming.distinctNights) {
       return {
@@ -139,6 +145,7 @@ export function detectLook(input: {
         changes: nightChanges(current, config.nightDimming.dimFactors),
         name: "Dimmed night",
         counts: { nights: nights.size },
+        signalIds: nightSignalIds,
       };
     }
   }
@@ -146,8 +153,12 @@ export function detectLook(input: {
   // text-enlarging
   if (!isLockedGene("type.scale", current.locked) && !quiet("text-enlarging")) {
     let count = 0;
+    const enlargingIds: string[] = [];
     for (const signal of signals) {
-      if (signal.scaleDelta > 0 && inWindow(signal, config.textEnlarging.withinDays) !== null) count += 1;
+      if (signal.scaleDelta > 0 && inWindow(signal, config.textEnlarging.withinDays) !== null) {
+        count += 1;
+        enlargingIds.push(signal.id);
+      }
     }
     if (count >= config.textEnlarging.signals) {
       const raised = Math.min(current.type.scale + config.textEnlarging.step, VISUAL_GENE_BOUNDS.scale.max);
@@ -156,6 +167,7 @@ export function detectLook(input: {
         changes: [{ path: "type.scale", value: raised }],
         name: "Larger text",
         counts: { signals: count },
+        signalIds: enlargingIds,
       };
     }
   }

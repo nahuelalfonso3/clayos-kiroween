@@ -103,6 +103,20 @@ describe("createEvolutionLoop", () => {
     expect(loop.getState().specimens.every((s) => s.status !== "on trial")).toBe(true);
   });
 
+  it("keeps listeners after reset and starts the next step from the new state", () => {
+    const loop = createEvolutionLoop(makeCtx(), new FakeMutationSource({ then: "none" }));
+    const seen: number[] = [];
+    loop.subscribe((step) => seen.push(step.state.specimens.length));
+    loop.dispatch(birth);
+    expect(seen).toEqual([1]);
+    const fresh = createEvolutionLoop(makeCtx(), new FakeMutationSource({ then: "none" })).getState();
+    loop.reset(fresh);
+    expect(loop.getState().specimens).toHaveLength(0);
+    loop.dispatch(birth);
+    expect(seen).toEqual([1, 1]);
+    expect(loop.getState().specimens).toHaveLength(1);
+  });
+
   it("gives equal states when the same script runs twice", async () => {
     await fc.assert(
       fc.asyncProperty(arbEngineScript, async ({ inputs, instants }) => {

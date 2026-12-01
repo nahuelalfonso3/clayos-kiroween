@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { timeRecovered } from "./time-recovered";
-import type { EvolutionState, FitnessSummary, Selection, Specimen, TaskRecord } from "./types";
+import type { EvolutionState, FitnessSummary, ForgottenSelection, Selection, SelectionEntry, Specimen, TaskRecord } from "./types";
 
 const T0 = Date.UTC(2026, 10, 24, 9, 0, 0);
 const iso = (minutes: number) => new Date(T0 + minutes * 60_000).toISOString();
@@ -60,7 +60,7 @@ const task = (genomeId: string, minutes: number, outcome: TaskRecord["outcome"] 
 
 const spec = (id: string, diedAt?: string) => ({ id, species: "spending", ...(diedAt ? { diedAt } : {}) }) as unknown as Specimen;
 
-const stateOf = (selections: Selection[], tasks: TaskRecord[], specimens: Specimen[] = []): EvolutionState => ({
+const stateOf = (selections: SelectionEntry[], tasks: TaskRecord[], specimens: Specimen[] = []): EvolutionState => ({
   specimens,
   tasks,
   openTasks: {},
@@ -127,6 +127,25 @@ describe("timeRecovered", () => {
     expect(timeRecovered(stateOf([s1, s2], tasks))).toBe(2000);
     // Reversed record order: s1 now cuts s2 at minute 10 (v3 earns nothing); s1 is uncut.
     expect(timeRecovered(stateOf([s2, s1], tasks))).toBe(9000 * 2);
+  });
+
+  it("adds nothing for a Forgotten_Selection", () => {
+    const forgotten: ForgottenSelection = {
+      id: "f1",
+      species: "spending",
+      mode: "real-use",
+      at: iso(10),
+      incumbentId: "v1",
+      candidateId: "v2",
+      survivorId: "v2",
+      fossilId: "v1",
+      fitnessMode: "focused",
+      forgotten: true,
+      reason: { metric: "time" },
+      sentence: "Forgotten.",
+    };
+    const tasks = [task("v2", 20), task("v2", 40)];
+    expect(timeRecovered(stateOf([forgotten], tasks))).toBe(0);
   });
 
   it("honors since", () => {

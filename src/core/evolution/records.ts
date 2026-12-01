@@ -2,7 +2,7 @@ import { z } from "zod";
 import { AppGenomeSchema } from "../genome/schema";
 import type { StoreRecord } from "../store";
 import { createEvolutionState } from "./engine";
-import type { EvolutionState, Selection, Specimen, TaskRecord } from "./types";
+import type { EvolutionState, SelectionEntry, Specimen, TaskRecord } from "./types";
 
 /**
  * Store records of the Evolution_Engine (design, "Store records").
@@ -87,7 +87,9 @@ export const TaskRecordSchema = z.strictObject({
   trialId: z.string().nullable(),
 });
 
-export const SelectionRecordSchema = z.strictObject({
+const SelectionMetricSchema = z.enum(["steps", "time", "abandoned", "regret", "similar-steps", "similar-abandoned", "similar-regret", "kept", "untested", "too-few"]);
+
+const DecidedSelectionRecordSchema = z.strictObject({
   id: z.string().min(1),
   species: z.string(),
   mode: z.enum(["real-use", "pilot", "live", "compressed"]),
@@ -100,12 +102,30 @@ export const SelectionRecordSchema = z.strictObject({
   candidateSummary: SummarySchema,
   fitnessMode: z.enum(["focused", "free"]),
   reason: z.strictObject({
-    metric: z.enum(["steps", "time", "abandoned", "regret", "similar-steps", "similar-abandoned", "similar-regret", "kept", "untested", "too-few"]),
+    metric: SelectionMetricSchema,
     survivor: Count,
     other: Count,
   }),
   sentence: z.string(),
 });
+
+/** A Selection whose summaries and numbers were forgotten: no summaries, only the metric and a sentence. */
+const ForgottenSelectionRecordSchema = z.strictObject({
+  id: z.string().min(1),
+  species: z.string(),
+  mode: z.enum(["real-use", "pilot", "live", "compressed"]),
+  at: Iso,
+  incumbentId: z.string(),
+  candidateId: z.string(),
+  survivorId: z.string(),
+  fossilId: z.string(),
+  fitnessMode: z.enum(["focused", "free"]),
+  forgotten: z.literal(true),
+  reason: z.strictObject({ metric: SelectionMetricSchema }),
+  sentence: z.string(),
+});
+
+export const SelectionRecordSchema = z.union([DecidedSelectionRecordSchema, ForgottenSelectionRecordSchema]);
 
 export type EvolutionRecords = Readonly<Record<EvolutionCollection, readonly StoreRecord[]>>;
 
@@ -173,7 +193,7 @@ export function fromRecords(collections: Partial<Record<EvolutionCollection, rea
     if (parsed.success) tasks.push(parsed.data);
   }
 
-  const selections: Selection[] = [];
+  const selections: SelectionEntry[] = [];
   for (const raw of collections.selections ?? []) {
     const parsed = SelectionRecordSchema.safeParse(raw);
     if (parsed.success) selections.push(parsed.data);
