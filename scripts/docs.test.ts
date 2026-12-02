@@ -92,3 +92,59 @@ describe("README.md deploy section", () => {
     expect(readme).not.toContain(KEY_PREFIX);
   });
 });
+
+// Example tests for the landing, PWA and simulated-week sections (Requirements 17.1 to 17.4, 14.7).
+describe("README.md landing, week and install sections", () => {
+  const readme = read("README.md");
+  const section = (title: string): string => {
+    const s = readme.indexOf(`## ${title}`);
+    if (s === -1) return "";
+    const e = readme.indexOf("\n## ", s + 1);
+    return readme.slice(s, e === -1 ? undefined : e);
+  };
+
+  it("names PUBLIC_SITE_URL and the QR placeholder", () => {
+    const site = section("Site URL and QR code");
+    expect(site).toContain("`PUBLIC_SITE_URL`");
+    expect(site).toContain("https");
+    expect(site.toLowerCase()).toContain("placeholder");
+  });
+
+  it("describes simulate-week with both flags and never written by hand", () => {
+    const week = section("The simulated week");
+    expect(week).toContain("npm run simulate-week");
+    expect(week).toContain("--seed=");
+    expect(week).toContain("--record");
+    expect(week).toContain("never written by hand");
+    expect(week).toContain("Simulated week");
+  });
+
+  it("gives the three refresh commands in order", () => {
+    const week = section("The simulated week");
+    const a = week.indexOf("npm run record-cache");
+    const b = week.indexOf("npm run simulate-week -- --record", a);
+    const c = week.indexOf("npm run validate", b);
+    expect(a).toBeGreaterThanOrEqual(0);
+    expect(b).toBeGreaterThan(a);
+    expect(c).toBeGreaterThan(b);
+  });
+
+  it("gives the desktop and phone install steps", () => {
+    const install = section("Install ClayOS");
+    expect(install).toContain("**Install**");
+    expect(install).toMatch(/browser menu/);
+    expect(install).toContain("Android");
+    expect(install).toContain("install prompt");
+    expect(install).toContain("iPhone");
+    expect(install).toContain("Share");
+    expect(install).toContain("Add to Home Screen");
+  });
+
+  it("never presents the simulated week as a pilot result", () => {
+    const week = section("The simulated week");
+    const hits = [...week.matchAll(/pilot result/gi)];
+    for (const hit of hits) {
+      expect(week.slice(Math.max(0, hit.index - 6), hit.index).toLowerCase()).toBe("not a ");
+    }
+  });
+});

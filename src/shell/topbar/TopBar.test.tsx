@@ -5,6 +5,7 @@ import { fixedClock, type Clock } from "../../core/time/clock";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
 import type { EnvironmentView } from "../environments/environment-host";
+import { DemoWeekContext } from "../week/demo-week-context";
 import { TopBar } from "./TopBar";
 
 const t = createTranslator(en);
@@ -76,6 +77,20 @@ describe("TopBar", () => {
     expect(a.queryByTestId("time-recovered")).toBeNull();
     a.unmount();
     const b = render(<TopBar {...props} timeRecovered="~23 min back (estimate)" />);
+    expect(b.getByTestId("time-recovered").textContent).toBe("~23 min back (estimate)");
+  });
+
+  it("prefixes the estimate with the Simulated_Label only while the demo week is active (14.4)", () => {
+    const at = new Date("2025-11-26T07:42:10Z");
+    const props = { clock: fixedClock(at), t, startedAt: at, timeZone: "UTC", timeRecovered: "~23 min back (estimate)" };
+    const a = render(
+      <DemoWeekContext.Provider value={{ active: true, seed: null, records: [] }}>
+        <TopBar {...props} />
+      </DemoWeekContext.Provider>,
+    );
+    expect(a.getByTestId("time-recovered").textContent).toBe("Simulated week · ~23 min back (estimate)");
+    a.unmount();
+    const b = render(<TopBar {...props} />);
     expect(b.getByTestId("time-recovered").textContent).toBe("~23 min back (estimate)");
   });
 

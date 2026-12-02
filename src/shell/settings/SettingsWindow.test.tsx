@@ -134,6 +134,21 @@ describe("SettingsWindow", () => {
     expect(onOpenShare).toHaveBeenCalledOnce();
   });
 
+  it("the judge tour control follows Share my week, is named, and calls onShowTour", () => {
+    const onShowTour = vi.fn();
+    setup({ onShowTour });
+    const share = screen.getByRole("button", { name: en["settings.open-share"] });
+    const tour = screen.getByRole("button", { name: en["settings.show-tour"] });
+    expect(share.compareDocumentPosition(tour) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(tour);
+    expect(onShowTour).toHaveBeenCalledOnce();
+  });
+
+  it("offers no judge tour control without a handler", () => {
+    setup();
+    expect(screen.queryByRole("button", { name: en["settings.show-tour"] })).toBeNull();
+  });
+
   it("every control has an accessible name", () => {
     const { container } = setup({ hasOwnProfile: true });
     const controls = container.querySelectorAll("button, input");

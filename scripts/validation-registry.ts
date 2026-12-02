@@ -47,6 +47,7 @@
 import { posix } from "node:path";
 import type { ZodType } from "zod";
 import { AppGenomeSchema } from "../src/core/genome/schema";
+import { SimulatedWeekSchema } from "../src/core/simulation/week-schema";
 import { VisualGenomeSchema } from "../src/core/visual/schema";
 import { RequestsFileSchema } from "../src/pages/api/_birth/requests-file";
 import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
@@ -62,7 +63,8 @@ export type BuiltInSchemaName =
   | "news-snapshot"
   | "requests-file"
   | "mutation-cache-entry"
-  | "visual-cache-entry";
+  | "visual-cache-entry"
+  | "simulated-week";
 
 /** One routing rule: files whose repo-relative path matches `pattern` are validated with `schema`. */
 export interface RegistryEntry {
@@ -89,6 +91,7 @@ export const VALIDATION_REGISTRY: readonly RegistryEntry[] = Object.freeze(
     { pattern: "src/demo/requests.json", schemaName: "requests-file", schema: RequestsFileSchema }, // Req 20.3
     { pattern: "src/demo/cache/mutate/**", schemaName: "mutation-cache-entry", schema: MutationCacheEntrySchema }, // Req 9.10
     { pattern: "src/demo/cache/visual/**", schemaName: "visual-cache-entry", schema: VisualCacheEntrySchema }, // Req 9.7
+    { pattern: "src/demo/week/**", schemaName: "simulated-week", schema: SimulatedWeekSchema }, // Req 9.5
   ].map((entry): RegistryEntry => Object.freeze(entry)),
 );
 

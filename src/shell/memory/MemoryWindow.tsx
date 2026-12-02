@@ -10,6 +10,7 @@ import {
 import type { DataStore } from "../../core/store";
 import { checkAa, type VisualLineage } from "../../core/visual";
 import type { Translator } from "../../i18n/translate";
+import { useDemoWeek } from "../week/demo-week-context";
 import { FACT_KIND_ORDER, buildMemoryModel, type MemoryFactView } from "./memory-model";
 import { readProfileRecords, type MemoryActionResult, type MemoryActions } from "./memory-actions";
 
@@ -240,6 +241,7 @@ export function MemoryWindow({
   lookHost,
   timeZone,
 }: MemoryWindowProps) {
+  const demoWeek = useDemoWeek();
   const [facts, setFacts] = useState<readonly LearnedFact[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [lineage, setLineage] = useState<VisualLineage>(() => lookHost.getState());
@@ -333,6 +335,11 @@ export function MemoryWindow({
     <div ref={rootRef} className="flex flex-col gap-4 p-4 text-ink">
       <h2 className="font-display text-[20px]">{t("memory.title")}</h2>
       <p className="font-ui text-[15px] text-muted">{t("memory.intro")}</p>
+      {demoWeek.active ? (
+        <p data-testid="simulated-memory" className="font-mono text-[12px] text-muted">
+          {t("simulated.memory")}
+        </p>
+      ) : null}
       {showEmpty ? <p className="font-ui text-[15px]">{t("memory.empty")}</p> : null}
       {kinds.map((kind) => {
         const group = model.groups.find((g) => g.kind === kind);

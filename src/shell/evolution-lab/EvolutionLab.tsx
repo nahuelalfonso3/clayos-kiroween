@@ -1,11 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { EvolutionState } from "../../core/evolution/types";
 import type { DataStore, StoreRecord } from "../../core/store";
+import type { ParsedSimulatedWeek } from "../../core/simulation/week-schema";
 import type { Translator } from "../../i18n/translate";
 import type { RequestEvent } from "../request-bar/RequestBar";
 import { DividingPanel } from "./DividingPanel";
 import { FamilyTree } from "./FamilyTree";
 import { FossilRecord } from "./FossilRecord";
+import { TimeSlider } from "../time-slider/TimeSlider";
+import { BUNDLED_WEEK } from "../week/bundled-week";
+import { useDemoWeek } from "../week/demo-week-context";
 import { buildLabModel } from "./lab-model";
 import { SpecimenCard } from "./SpecimenCard";
 import { UnbornList } from "./UnbornList";
@@ -32,6 +36,8 @@ export interface EvolutionLabProps {
   onRequest: (event: RequestEvent) => void;
   /** Opens the Visual_DNA_Window. The "Visual DNA" button shows only when it is given. */
   onOpenVisualDna?: () => void;
+  /** The Simulated_Week the Time_Slider replays; defaults to the bundled week. */
+  week?: ParsedSimulatedWeek;
 }
 
 function useUnborn(store: DataStore, profileId: string): readonly StoreRecord[] {
@@ -65,6 +71,8 @@ export function EvolutionLab(props: EvolutionLabProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const fossilsRef = useRef<HTMLElement>(null);
   const unborn = useUnborn(store, profileId);
+  const demoWeek = useDemoWeek();
+  const week = props.week ?? BUNDLED_WEEK;
 
   useEffect(() => {
     setSpecies(props.species);
@@ -121,7 +129,9 @@ export function EvolutionLab(props: EvolutionLabProps) {
     >
       <header className="mb-6 flex flex-col gap-2">
         <p className="font-mono text-[12px] tracking-widest text-muted uppercase">{model.plate}</p>
-        <h1 className="font-display text-[60px] leading-none text-ink">{t("lab.title")}</h1>
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="font-display text-[60px] leading-none text-ink">{t("lab.title")}</h1>
+        </div>
         <p className="font-ui text-[15px] text-muted">{model.counts}</p>
         {props.onOpenVisualDna ? (
           <button
@@ -199,6 +209,11 @@ export function EvolutionLab(props: EvolutionLabProps) {
           </div>
         ) : null}
       </div>
+      {demoWeek.active ? (
+        <div className="mt-6">
+          <TimeSlider week={week} species={species} t={t} />
+        </div>
+      ) : null}
     </div>
   );
 }

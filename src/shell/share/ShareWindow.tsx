@@ -5,6 +5,7 @@ import { shareJson, shareText, weekSummary } from "../../core/evolution/week-sum
 import type { DataStore, StoreRecord } from "../../core/store";
 import { localDateKey, mondayOf, zonedToInstant } from "../../core/time/local-time";
 import type { Translator } from "../../i18n/translate";
+import { useDemoWeek } from "../week/demo-week-context";
 import { copyText } from "./clipboard";
 
 /** Work_Area width below which the window is one column and the JSON wraps (Requirement 20.5). */
@@ -50,6 +51,8 @@ const buttonClass =
 
 /** The Share_Window: the Share_Text and Share_JSON with a copy control each. It reads only and writes only to the clipboard (Requirement 17). */
 export function ShareWindow({ t, locale, state, store, profileId, now, timeZone }: ShareWindowProps) {
+  const demoWeek = useDemoWeek();
+  const simulated = demoWeek.active;
   const unborn = useUnborn(store, profileId);
   const [narrow, setNarrow] = useState(false);
   const [copied, setCopied] = useState<Which | null>(null);
@@ -71,10 +74,11 @@ export function ShareWindow({ t, locale, state, store, profileId, now, timeZone 
       now: at,
       timeZone,
     });
-    return { text: shareText(summary, t, locale), json: shareJson(summary) };
+    const plain = shareText(summary, t, locale);
+    return { text: simulated ? `${t("simulated.label")}: ${plain}` : plain, json: shareJson(summary) };
     // `now` is a stable clock reader; records and state are what redraw the window.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, unborn, t, locale, timeZone]);
+  }, [state, unborn, t, locale, timeZone, simulated]);
 
   useLayoutEffect(() => {
     const el = rootRef.current;
@@ -113,6 +117,11 @@ export function ShareWindow({ t, locale, state, store, profileId, now, timeZone 
   return (
     <div ref={rootRef} className="flex flex-col gap-4 p-4 text-ink">
       <h2 className="font-display text-[20px]">{t("share.title")}</h2>
+      {simulated ? (
+        <p data-testid="simulated-share" className="font-mono text-[12px] text-muted">
+          {t("simulated.share")}
+        </p>
+      ) : null}
       <p className="font-ui text-[15px]">{text}</p>
       <pre
         className={`rounded-[4px] border border-border bg-field p-4 font-mono text-[13px] text-ink ${

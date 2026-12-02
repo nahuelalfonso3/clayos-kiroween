@@ -61,7 +61,7 @@ const dockLabels = () =>
 describe("Desktop birth", () => {
   it("opens a focused forming window at once, then ends in a newborn after the existing tiles", async () => {
     birthBodies.push(bornBody);
-    render(<Desktop clock={clock} />);
+    render(<Desktop week={null} clock={clock} />);
     const before = dockLabels();
     await ask("a reading log");
 
@@ -91,7 +91,7 @@ describe("Desktop birth", () => {
 
   it("shows the not-yet panel and the Closest_Request button asks for the closest app", async () => {
     birthBodies.push(notYetBody, bornBody);
-    render(<Desktop clock={clock} />);
+    render(<Desktop week={null} clock={clock} />);
     await ask("a chat app");
     await waitFor(() => expect(birthFetches).toHaveLength(1));
     birthFetches[0]!.release();

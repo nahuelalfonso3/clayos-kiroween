@@ -5,6 +5,8 @@ import type { EvolutionState } from "../../core/evolution/types";
 import { InMemoryStore } from "../../core/store/memory-store";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
+import { ShareJsonSchema } from "../../core/evolution/week-summary";
+import { DemoWeekContext } from "../week/demo-week-context";
 import { ShareWindow } from "./ShareWindow";
 
 const t = createTranslator(en);
@@ -61,6 +63,41 @@ describe("ShareWindow", () => {
     expect(screen.getByText(en["share.never-sent"])).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy text" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy JSON" })).toBeTruthy();
+  });
+
+  it("labels the simulated week: line, Share_Text prefix, unchanged Share_JSON (14.6)", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const { container } = render(
+      <DemoWeekContext.Provider value={{ active: true, seed: null, records: [] }}>
+        <ShareWindow
+          t={t}
+          locale="en"
+          state={state}
+          store={new InMemoryStore({ systemSources: [] })}
+          profileId="p1"
+          now={() => new Date("2025-11-26T10:00:00Z")}
+          timeZone="UTC"
+        />
+      </DemoWeekContext.Provider>,
+    );
+    await act(async () => {});
+    expect(screen.getByText(en["simulated.share"])).toBeTruthy();
+    await press("Copy text");
+    expect((writeText.mock.calls[0]?.[0] as string).startsWith("Simulated week")).toBe(true);
+    const json = JSON.parse(container.querySelector("pre")?.textContent ?? "");
+    expect(ShareJsonSchema.safeParse(json).success).toBe(true);
+    expect(JSON.stringify(json)).not.toContain("Simulated");
+  });
+
+  it("shows no simulated line or prefix in an Own_Profile (14.6)", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderWindow();
+    await act(async () => {});
+    expect(screen.queryByText(en["simulated.share"])).toBeNull();
+    await press("Copy text");
+    expect((writeText.mock.calls[0]?.[0] as string).startsWith("Simulated week")).toBe(false);
   });
 
   it("writes the Share_JSON to the clipboard and shows Copied. (17.4)", async () => {

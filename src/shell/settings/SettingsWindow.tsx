@@ -25,12 +25,14 @@ export interface SettingsWindowProps {
   onOpenOwn: () => void;
   onOpenMemory: () => void;
   onOpenShare: () => void;
+  /** Shows the Judge_Tour card again; the stored record stays dismissed. */
+  onShowTour?: () => void;
 }
 
 const buttonClass =
   "flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const sectionClass = "flex flex-col gap-3 border-t border-border pt-4";
-const headingClass = "font-display text-[16px]";
+const headingClass = "font-display text-[17px]";
 
 /** The Settings_Window: system mode, calendar, profile, and the way to Memory and Share. */
 export function SettingsWindow(props: SettingsWindowProps) {
@@ -150,6 +152,11 @@ export function SettingsWindow(props: SettingsWindowProps) {
         <button type="button" className={buttonClass} onClick={props.onOpenShare}>
           {t("settings.open-share")}
         </button>
+        {props.onShowTour ? (
+          <button type="button" className={buttonClass} onClick={props.onShowTour}>
+            {t("settings.show-tour")}
+          </button>
+        ) : null}
       </div>
     </div>
   );

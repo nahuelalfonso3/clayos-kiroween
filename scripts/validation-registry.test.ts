@@ -6,6 +6,7 @@ import { RequestsFileSchema } from "../src/pages/api/_birth/requests-file";
 import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
 import { MutationCacheEntrySchema } from "../src/pages/api/_mutate/mutation-cache";
 import { NewsSnapshotSchema } from "../src/pages/api/_news/news-schema";
+import { SimulatedWeekSchema } from "../src/core/simulation/week-schema";
 import { VisualCacheEntrySchema } from "../src/pages/api/_visual/visual-cache";
 import { VALIDATION_REGISTRY, routeFile, type RegistryEntry } from "./validation-registry";
 
@@ -32,6 +33,7 @@ describe("VALIDATION_REGISTRY", () => {
       { pattern: "src/demo/requests.json", schemaName: "requests-file", schema: RequestsFileSchema },
       { pattern: "src/demo/cache/mutate/**", schemaName: "mutation-cache-entry", schema: MutationCacheEntrySchema },
       { pattern: "src/demo/cache/visual/**", schemaName: "visual-cache-entry", schema: VisualCacheEntrySchema },
+      { pattern: "src/demo/week/**", schemaName: "simulated-week", schema: SimulatedWeekSchema },
     ]);
   });
 
@@ -111,9 +113,24 @@ describe("routeFile with the built-in registry", () => {
     expect(routeFile("src/demo/genomes/x.json")?.schema).toBe(AppGenomeSchema);
   });
 
+  it("routes src/demo/week/simulated-week.json to simulated-week and leaves every other path on its schema (Requirement 9.5)", () => {
+    const routed = routeFile("src/demo/week/simulated-week.json");
+    expect(routed?.schemaName).toBe("simulated-week");
+    expect(routed?.schema).toBe(SimulatedWeekSchema);
+    expect(routeFile("genomes/visual/x.json")?.schema).toBe(VisualGenomeSchema);
+    expect(routeFile("genomes/apps/x.json")?.schema).toBe(AppGenomeSchema);
+    expect(routeFile("src/demo/genomes/x.json")?.schema).toBe(AppGenomeSchema);
+    expect(routeFile(EXAMPLE_DEV_NEWS)?.schema).toBe(AppGenomeSchema);
+    expect(routeFile("src/demo/cache/birth/x.json")?.schema).toBe(CacheEntrySchema);
+    expect(routeFile("src/demo/cache/mutate/x.json")?.schema).toBe(MutationCacheEntrySchema);
+    expect(routeFile("src/demo/cache/visual/x.json")?.schema).toBe(VisualCacheEntrySchema);
+    expect(routeFile("src/demo/cache/news-snapshot.json")?.schema).toBe(NewsSnapshotSchema);
+    expect(routeFile("src/demo/requests.json")?.schema).toBe(RequestsFileSchema);
+  });
+
   it.each([
     "src/demo/cache/x.json",
-    "src/demo/week/x.json",
+    "src/demo/unrouted/x.json",
     "src/demo/week.json",
     "package.json",
     "genomes/other/x.json",
@@ -197,7 +214,7 @@ describe("routeFile with a custom registry", () => {
 
     expect(routeFile("src/demo/genomes/x.json", [broad, narrow])).toBe(broad);
     expect(routeFile("src/demo/genomes/x.json", [narrow, broad])).toBe(narrow);
-    expect(routeFile("src/demo/week/x.json", [narrow, broad])).toBe(broad);
+    expect(routeFile("src/demo/unrouted/x.json", [narrow, broad])).toBe(broad);
   });
 
   it("returns null for any path when the registry is empty", () => {
@@ -210,7 +227,7 @@ describe("routeFile with a custom registry", () => {
   });
 
   it("lets a later spec append an entry without changing earlier results (Requirement 14.12)", () => {
-    const cache = entry("src/demo/week/**", "week");
+    const cache = entry("src/demo/unrouted/**", "week");
     const extended = [...VALIDATION_REGISTRY, cache];
     const earlier = [
       "genomes/visual/arcilla-viva.json",
@@ -224,10 +241,10 @@ describe("routeFile with a custom registry", () => {
     for (const path of earlier) {
       expect(routeFile(path, extended), path).toBe(routeFile(path));
     }
-    expect(routeFile("src/demo/week/x.json")).toBeNull();
-    expect(routeFile("src/demo/week/x.json", extended)).toBe(cache);
+    expect(routeFile("src/demo/unrouted/x.json")).toBeNull();
+    expect(routeFile("src/demo/unrouted/x.json", extended)).toBe(cache);
     // The built-in registry itself is untouched.
-    expect(VALIDATION_REGISTRY).toHaveLength(9);
+    expect(VALIDATION_REGISTRY).toHaveLength(10);
   });
 
   it("does not let an appended entry take over a path an earlier entry already matches", () => {

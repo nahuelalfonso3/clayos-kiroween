@@ -7,6 +7,8 @@ export interface GenerationLabelInput {
   /** The current instant, taken from the Clock by the caller. */
   now: Date;
   t: Translator;
+  /** True for a Simulated_Specimen: the label then ends with the Simulated_Label. */
+  simulated?: boolean;
 }
 
 const UNITS: ReadonlyArray<readonly [Intl.RelativeTimeFormatUnit, number]> = [
@@ -31,7 +33,12 @@ function relativeTime(born: Date, now: Date): string {
  * "Gen 1 · born 2 days ago" for the first generation, "Gen 4 · evolved 2 days
  * ago" for later ones. Takes instants and never reads a clock.
  */
-export function generationLabel({ gen, born, now, t }: GenerationLabelInput): string {
+export function generationLabel(input: GenerationLabelInput): string {
+  const label = baseLabel(input);
+  return input.simulated ? `${label} · ${input.t("simulated.label")}` : label;
+}
+
+function baseLabel({ gen, born, now, t }: GenerationLabelInput): string {
   const bornAt = born instanceof Date ? born : new Date(born);
   // Under a minute old, or born a few ms ahead of the Clock: never "in 0 minutes".
   if (now.getTime() - bornAt.getTime() < 60_000) {

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { Translator } from "../../i18n/translate";
+import { useDemoWeek } from "../week/demo-week-context";
+import { isSimulatedSpecimen } from "../week/simulated-label";
 import type { LabCard } from "./lab-model";
 
 export interface SpecimenCardProps {
@@ -17,6 +19,13 @@ const BUTTON =
 /** The Specimen_Card: rows, "Why it survived", the genome as plain text and the actions (Requirements 17.5 to 17.11). */
 export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species }: SpecimenCardProps) {
   const [lockOpen, setLockOpen] = useState(false);
+  const demoWeek = useDemoWeek();
+  const simulated = demoWeek.active && isSimulatedSpecimen(demoWeek.seed, card.specimenId);
+  const simulatedLabel = simulated ? (
+    <span data-testid="simulated-label" className="font-mono text-[12px] tracking-widest text-muted uppercase">
+      {t("simulated.label")}
+    </span>
+  ) : null;
   const isFossil = card.status === "fossil" || card.status === "extinct";
   const badgeStyle = isFossil ? "bg-ground text-muted" : "bg-life-soft text-life";
 
@@ -50,9 +59,11 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species }: S
           </div>
         ) : null}
       </dl>
+      {simulatedLabel}
       {card.survived ? (
         <section aria-label={card.survived.label} className="flex flex-col gap-2 border-t border-border pt-4">
           <h3 className="font-ui text-[15px] font-semibold text-ink">{card.survived.label}</h3>
+          {simulatedLabel}
           <p className="font-ui text-[14px] text-ink">{card.survived.sentence}</p>
           {card.survived.fitness ? <p className="font-ui text-[13px] text-muted">{card.survived.fitness}</p> : null}
           <ul className="flex flex-col gap-1 font-ui text-[14px]">

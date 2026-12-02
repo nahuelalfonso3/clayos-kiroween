@@ -55,7 +55,7 @@ const BUILD_SCRIPT = `
 import { build } from "astro";
 const [configUrl, root, outDir, envDir] = process.argv.slice(1);
 const { default: config } = await import(configUrl);
-await build({ ...config, vite: { ...config.vite, envDir }, configFile: false, root, outDir, logLevel: "error" });
+await build({ ...config, vite: { ...config.vite, envDir }, configFile: false, root, outDir, logLevel: "warn" });
 `;
 const EXPECTED = toCssVariables(DEFAULT_VISUAL_GENOME);
 
@@ -78,6 +78,7 @@ const REMOVED_VARIABLES = [
 function buildEnvironment(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "production" };
   for (const name of REMOVED_VARIABLES) delete env[name];
+  delete env.PUBLIC_SITE_URL;
   return env;
 }
 const ENDPOINTS = ["birth", "health", "mutate", "news", "visual"];
@@ -90,11 +91,12 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
   /** Every stylesheet the page can load: the built `.css` files plus any extra inline `<style>`. */
   let css = "";
   let cssFiles: string[] = [];
+  let buildLog = "";
 
   beforeAll(async () => {
     outDir = await mkdtemp(join(tmpdir(), "clayos-boot-page-"));
     envDir = await mkdtemp(join(tmpdir(), "clayos-empty-env-"));
-    await execFileAsync(
+    const built = await execFileAsync(
       process.execPath,
       [
         "--input-type=module",
@@ -111,6 +113,7 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
         timeout: 100_000,
       },
     );
+    buildLog = `${built.stdout}\n${built.stderr}`;
 
     html = await readFile(join(STATIC_DIR, "os", "index.html"), "utf8");
     const entries = await readdir(STATIC_DIR, { recursive: true });
@@ -220,6 +223,130 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
   it("serves /os and /os/kit as static files", () => {
     expect(existsSync(join(STATIC_DIR, "os", "index.html"))).toBe(true);
     expect(existsSync(join(STATIC_DIR, "os", "kit", "index.html"))).toBe(true);
+  });
+
+  it("emits the landing page with the Open_Link, the QR_Placeholder and the PWA head (Requirements 1.1, 3.3, 3.4)", async () => {
+    const landing = await readFile(join(STATIC_DIR, "index.html"), "utf8");
+    expect(landing).toMatch(/<a[^>]*class="open"[^>]*href="\/os"|<a[^>]*href="\/os"[^>]*class="open"/);
+    expect(landing).not.toMatch(/<form\b/i);
+    expect(landing).toContain(en["qr.placeholder"]);
+    expect(landing).not.toMatch(/<svg[^>]*role="img"/);
+    expect(landing).toContain('rel="manifest" href="/manifest.webmanifest"');
+    expect(landing).toMatch(/<meta name="theme-color"/);
+    expect(landing).toContain("/sw.js");
+  });
+
+  it("holds the manifest link, theme-color and Apple metas in /os (Requirements 4.5, 5.1)", () => {
+    expect(html).toContain('rel="manifest" href="/manifest.webmanifest"');
+    expect(html).toMatch(/<meta name="theme-color" content="#[0-9A-Fa-f]{6}"/);
+    expect(html).toContain('rel="apple-touch-icon" href="/apple-touch-icon-180.png"');
+    expect(html).toContain('name="apple-mobile-web-app-capable"');
+    expect(html).toContain('name="apple-mobile-web-app-status-bar-style"');
+  });
+
+  it("emits manifest.webmanifest with the Requirement 4.1 fields and the icon files", async () => {
+    const manifest = JSON.parse(
+      await readFile(join(STATIC_DIR, "manifest.webmanifest"), "utf8"),
+    ) as Record<string, unknown> & {
+      icons: { src: string; sizes: string; purpose?: string }[];
+    };
+    expect(manifest.name).toBe("ClayOS");
+    expect(manifest.short_name).toBeTruthy();
+    expect(manifest.description).toBe(en["landing.tagline"]);
+    expect(manifest.start_url).toBe("/os");
+    expect(manifest.scope).toBe("/");
+    expect(manifest.display).toBe("fullscreen");
+    expect(manifest.display_override).toEqual(["fullscreen", "standalone"]);
+    expect(manifest.theme_color).toBe(DEFAULT_VISUAL_GENOME.colors.ground);
+    expect(manifest.background_color).toBe(DEFAULT_VISUAL_GENOME.colors.ground);
+    expect(manifest.icons.some((i) => i.sizes === "192x192")).toBe(true);
+    expect(manifest.icons.some((i) => i.sizes === "512x512")).toBe(true);
+    expect(manifest.icons.some((i) => i.purpose?.includes("maskable"))).toBe(true);
+    for (const icon of manifest.icons) {
+      expect(existsSync(join(STATIC_DIR, icon.src.replace(/^\//, ""))), icon.src).toBe(true);
+    }
+    for (const file of [
+      "icon.svg",
+      "icon-192.png",
+      "icon-512.png",
+      "icon-maskable-512.png",
+      "apple-touch-icon-180.png",
+    ]) {
+      expect(existsSync(join(STATIC_DIR, file)), file).toBe(true);
+    }
+  });
+
+  it("emits sw.js with a full precache list, /os and every /_astro/ file /os references, and no placeholder (Requirement 5.2)", async () => {
+    const sw = await readFile(join(STATIC_DIR, "sw.js"), "utf8");
+    expect(sw).not.toContain("__CLAYOS_SHELL_CACHE__");
+    expect(sw).not.toContain("__CLAYOS_APP_SHELL__");
+    expect(sw).toMatch(/clayos-shell-[0-9a-f]{10}/);
+    const list = /APP_SHELL\s*=\s*\[([^\]]*)\]/.exec(sw)?.[1] ?? "";
+    const urls = (JSON.parse(`[${list}]`) as string[]).sort();
+    expect(urls.length).toBeGreaterThan(2);
+    expect(urls).toContain("/os");
+    expect(urls).toContain("/manifest.webmanifest");
+    expect(urls.some((u) => u.endsWith(".map"))).toBe(false);
+    expect(urls).not.toContain("/sw.js");
+    const referenced = [...html.matchAll(/(?:href|component-url|renderer-url)="(\/_astro\/[^"]+)"/g)].map(
+      (m) => m[1] ?? "",
+    );
+    expect(referenced.length).toBeGreaterThan(0);
+    for (const url of referenced) expect(urls, url).toContain(url);
+    const entries = await readdir(STATIC_DIR, { recursive: true });
+    for (const url of urls.filter((u) => u !== "/" && u !== "/os")) {
+      expect(
+        entries.map((e) => e.split("\\").join("/")),
+        url,
+      ).toContain(url.slice(1));
+    }
+  });
+
+  it("bundles the Simulated_Week id and the Bundled_Cache entries into the /os JavaScript (Requirement 12.9)", async () => {
+    const root = (name: string) => join(ROOT, "src", "demo", name);
+    const week = JSON.parse(
+      await readFile(join(root("week"), "simulated-week.json"), "utf8"),
+    ) as { id: string };
+    const mutateDir = join(root("cache"), "mutate");
+    const keys = await Promise.all(
+      (await readdir(mutateDir))
+        .filter((f) => f.endsWith(".json"))
+        .map(async (f) => {
+          const entry = JSON.parse(await readFile(join(mutateDir, f), "utf8")) as {
+            contentKey: string;
+          };
+          return entry.contentKey;
+        }),
+    );
+    expect(keys.length).toBeGreaterThan(0);
+
+    // Follow the island's imports so only JavaScript that /os loads is searched.
+    const seen = new Set<string>();
+    const queue = [...html.matchAll(/(?:component-url|renderer-url)="(\/_astro\/[^"]+)"/g)].map(
+      (m) => m[1] ?? "",
+    );
+    let js = "";
+    while (queue.length > 0) {
+      const url = queue.pop() as string;
+      if (seen.has(url)) continue;
+      seen.add(url);
+      const code = await readFile(join(STATIC_DIR, url), "utf8");
+      js += code;
+      for (const m of code.matchAll(/(?:from|import\()\s*["']\.\/([^"']+\.js)["']/g)) {
+        queue.push(`/_astro/${m[1]}`);
+      }
+    }
+    expect(js).toContain(week.id);
+    for (const key of keys) expect(js, key).toContain(key);
+    const birth = JSON.parse(
+      await readFile(join(root("cache"), "birth", "spending.json"), "utf8"),
+    ) as { requests: string[] };
+    expect(js).toContain(birth.requests[0] ?? "");
+  });
+
+  it("logs exactly one PUBLIC_SITE_URL warning and the build succeeds", () => {
+    // beforeAll awaits execFile, which rejects on a non-zero exit, so reaching here means exit 0.
+    expect(buildLog.match(/PUBLIC_SITE_URL/g) ?? []).toHaveLength(1);
   });
 
   it("ships neither a key prefix nor the variable name to the client", async () => {

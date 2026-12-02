@@ -65,9 +65,19 @@ import { MemoryWindow } from "../memory/MemoryWindow";
 import { createMemoryActions } from "../memory/memory-actions";
 import { defineShellCollections } from "../profile/shell-collections";
 import { installedAppsFor } from "../profile/profile-switch";
+import { JudgeTourCard } from "../judge-tour/JudgeTourCard";
+import { mutateReadyApp } from "../judge-tour/mutate-ready";
+import type { TourAction } from "../judge-tour/tour-state";
+import { BUNDLED_MUTATIONS } from "../../ai/bundled-cache";
 import { SettingsWindow } from "../settings/SettingsWindow";
 import { createSettingsHost, type SettingsHost } from "../settings/settings-host";
 import { ShareWindow } from "../share/ShareWindow";
+import { DEMO_PROFILE_ID } from "../../core/store";
+import type { ParsedSimulatedWeek } from "../../core/simulation/week-schema";
+import { BUNDLED_WEEK } from "../week/bundled-week";
+import { DemoWeekContext, seedFrom, type DemoWeekValue } from "../week/demo-week-context";
+import { demoWeekActive, isSimulatedSpecimen } from "../week/simulated-label";
+import { DEMO_WEEK_COLLECTION, loadWeekIntoProfile } from "../week/week-seed";
 import { appTitle } from "./app-identity";
 import { orderDockTiles } from "./dock-order";
 import { generationLabel } from "./generation-label";
@@ -113,6 +123,10 @@ export interface ProfileDesktopProps {
   readonly sink?: KitEventSink;
   /** Replaces the starting app list (tests); the Profile decides it otherwise. */
   readonly installedApps?: readonly InstalledApp[];
+  /** The Simulated_Week the demo Profile loads; `null` skips it. Defaults to the bundled week. */
+  readonly week?: ParsedSimulatedWeek | null;
+  /** The Judge_Tour: whether the card shows, and where its actions go. Absent: no tour. */
+  readonly tour?: { readonly visible: boolean; readonly dispatch: (action: TourAction) => void };
 }
 
 const t = createTranslator(en);
@@ -156,7 +170,7 @@ const isSystemWindow = (id: string): id is SystemWindow => id in WINDOW_WIDTHS;
  */
 export function ProfileDesktop({
   profileId,
-  boot,
+  boot: rawBoot,
   memoryOnly = false,
   hasOwnProfile,
   unsaved = false,
@@ -170,13 +184,20 @@ export function ProfileDesktop({
   onRequest,
   sink = noop,
   installedApps: initialAppsProp,
+  week = BUNDLED_WEEK,
+  tour,
 }: ProfileDesktopProps): ReactNode {
   const { state, dispatch, workAreaRef, startMove, startResize } = useWindowManager();
   const [notifications, setNotifications] = useState<readonly list.ShellNotification[]>([]);
+  // The week loads before any host reads its records; an Own_Profile skips it.
+  const needsWeek = week !== null && profileId === DEMO_PROFILE_ID;
+  const [weekReady, setWeekReady] = useState(!needsWeek);
+  const [weekRecords, setWeekRecords] = useState<readonly unknown[]>([]);
+  const boot = weekReady ? rawBoot : null;
   const store = boot?.store ?? null;
   const timeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
-  const [installedApps, setInstalledApps] = useState<readonly InstalledApp[]>(
-    () => initialAppsProp ?? installedAppsFor(profileId, []),
+  const [installedApps, setInstalledApps] = useState<readonly InstalledApp[]>(() =>
+    initialAppsProp ?? (needsWeek && rawBoot ? [] : installedAppsFor(profileId, [])),
   );
   const installedRef = useRef(installedApps);
   installedRef.current = installedApps;
@@ -237,9 +258,55 @@ export function ProfileDesktop({
     return () => observer.disconnect();
   }, [workAreaRef]);
 
+  const weekSpecimenIdsRef = useRef<readonly string[]>([]);
   const [lookHost, setLookHost] = useState<LookHost | null>(null);
   const lookHostRef = useRef<LookHost | null>(null);
   lookHostRef.current = lookHost;
+
+  // The Week_Seed: loads the Simulated_Week into the demo Profile, then lets every host read its records.
+  useEffect(() => {
+    if (!needsWeek || week === null || !rawBoot || weekReady) return;
+    let cancelled = false;
+    void (async () => {
+      let seedRecords: readonly unknown[] = [];
+      let incumbents: InstalledApp[] | null = null;
+      try {
+        await loadWeekIntoProfile({ store: rawBoot.store, profileId, week, now: clock.now() });
+        seedRecords = await rawBoot.store.read(profileId, DEMO_WEEK_COLLECTION);
+        if (seedFrom(seedRecords)) {
+          const seeded = fromRecords({ specimens: await rawBoot.store.read(profileId, "specimens") });
+          // Fossils included: ids taken by the week stay taken before the recorder exists.
+          weekSpecimenIdsRef.current = seeded.specimens.map((s) => s.id);
+          const apps: InstalledApp[] = [];
+          for (const species of new Set(seeded.specimens.map((s) => s.species))) {
+            const inc = incumbentOf(seeded, species);
+            if (inc) {
+              apps.push({ id: inc.id, species, gen: inc.genome.gen, born: new Date(inc.genome.born), genome: inc.genome });
+            }
+          }
+          incumbents = apps;
+        }
+      } catch {
+        // An unreadable week leaves the demo Profile with the Demo_Genomes.
+      }
+      if (cancelled) return;
+      if (!initialAppsProp) setInstalledApps(incumbents ?? installedAppsFor(profileId, []));
+      setWeekRecords(seedRecords);
+      setWeekReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [needsWeek, rawBoot, weekReady, profileId, week, clock, initialAppsProp]);
+
+  const demoWeek = useMemo<DemoWeekValue>(
+    () => ({
+      active: week !== null && demoWeekActive(profileId, weekRecords, week.id),
+      seed: seedFrom(weekRecords),
+      records: weekRecords,
+    }),
+    [profileId, week, weekRecords],
+  );
 
   // Schemas are structure, so defining them again for a known Profile is a no-op. Declared first: effects run in order.
   useEffect(() => {
@@ -621,7 +688,13 @@ export function ProfileDesktop({
       clock,
       scheduler: timerScheduler,
       t,
-      installedIds: () => installedRef.current.map((a) => a.id),
+      installedIds: () => [
+        ...new Set([
+          ...weekSpecimenIdsRef.current,
+          ...currentEvo().specimens.map((s) => s.id),
+          ...installedRef.current.map((a) => a.id),
+        ]),
+      ],
       openWindow: (id) => dispatch({ type: "open", id, kind: "app" }),
       renameWindow: (from, to) => dispatch({ type: "rename", from, to }),
       closeWindow: (id) => dispatch({ type: "close", id }),
@@ -647,7 +720,7 @@ export function ProfileDesktop({
       },
       notify,
     });
-  }, [store, profileId, clock, dispatch]);
+  }, [store, profileId, clock, dispatch, currentEvo]);
 
   const handleRequest = useCallback(
     (event: RequestEvent) => (onRequest ?? birthHandler ?? noop)(event),
@@ -707,6 +780,57 @@ export function ProfileDesktop({
     },
     [labDispatch],
   );
+  const [tourNeedsApp, setTourNeedsApp] = useState(false);
+  const [mutateFocus, setMutateFocus] = useState<string | null>(null);
+  const tourAsk = useCallback((): void => {
+    tour?.dispatch("stepPressed");
+    requestBar.current?.focus();
+  }, [tour]);
+  const tourMutate = useCallback((): void => {
+    tour?.dispatch("stepPressed");
+    const current = currentEvo();
+    const schema = store
+      ? store.listCollections(profileId).filter((c) => !INTERNAL_COLLECTIONS.includes(c.name))
+      : [];
+    const target = mutateReadyApp(installedRef.current, current, BUNDLED_MUTATIONS, { schema, now: clock.now() });
+    const app = target === null ? undefined : installedRef.current.find((a) => a.id === target);
+    const windowId = app ? (incumbentOf(current, app.species)?.id ?? app.id) : null;
+    if (windowId === null) {
+      setTourNeedsApp(true);
+      requestBar.current?.focus();
+      return;
+    }
+    setTourNeedsApp(false);
+    dispatch({ type: "open", id: windowId, kind: "app" });
+    setMutateFocus(windowId);
+  }, [tour, currentEvo, store, profileId, clock, dispatch]);
+  const tourVisual = useCallback((): void => {
+    tour?.dispatch("stepPressed");
+    openPlaceholder("visual-dna");
+  }, [tour, openPlaceholder]);
+  // Moves focus to the target window's "Mutate now" control once it is on screen.
+  useEffect(() => {
+    if (mutateFocus === null) return;
+    const escaped = mutateFocus.replaceAll("\\", "\\\\").replaceAll('"', '\\"');
+    const area = workAreaRef.current;
+    if (!area) return;
+    const selector = `[data-window-id="${escaped}"] [data-testid="mutate-now"]`;
+    const tryFocus = (): boolean => {
+      const button = area.querySelector<HTMLElement>(selector);
+      if (!button) return false;
+      button.focus();
+      setMutateFocus(null);
+      return true;
+    };
+    if (tryFocus()) return;
+    // The window's content can arrive after the window: wait for the control to appear.
+    if (typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver(() => {
+      if (tryFocus()) observer.disconnect();
+    });
+    observer.observe(area, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [mutateFocus, workAreaRef]);
   const installedOrder = useMemo(() => [...new Set(installedApps.map((a) => a.species))], [installedApps]);
   const weekRecovered = formatTimeRecovered(
     timeRecovered(evo, { since: weekStart(clock.now()) }),
@@ -797,7 +921,9 @@ export function ProfileDesktop({
   const now = clock.now();
 
   return (
+    <DemoWeekContext.Provider value={demoWeek}>
     <div
+      data-demo-week={demoWeek.active ? "true" : "false"}
       data-profile={profileId}
       data-store-ready={store ? "true" : "false"}
       data-sink={sink === noop ? "none" : "set"}
@@ -865,7 +991,13 @@ export function ProfileDesktop({
           const species = specimen?.species ?? app?.species;
           const label =
             !view && isApp && app?.gen !== undefined && app.born
-              ? generationLabel({ gen: app.gen, born: app.born, now, t })
+              ? generationLabel({
+                  gen: app.gen,
+                  born: app.born,
+                  now,
+                  t,
+                  simulated: demoWeek.active && isSimulatedSpecimen(demoWeek.seed, win.id),
+                })
               : undefined;
           return (
             <WindowFrame
@@ -961,6 +1093,7 @@ export function ProfileDesktop({
                   onOpenOwn={onOpenOwn}
                   onOpenMemory={() => openSystemWindow("memory")}
                   onOpenShare={() => openSystemWindow("share")}
+                  {...(tour ? { onShowTour: () => tour.dispatch("reopened") } : {})}
                 />
               ) : !isApp && win.id === "memory" && store && memoryActions && lookHost ? (
                 <MemoryWindow
@@ -1033,6 +1166,15 @@ export function ProfileDesktop({
             ) : null}
           </div>
         ) : null}
+        {tour?.visible ? (
+          <JudgeTourCard
+            onAsk={tourAsk}
+            onMutate={tourMutate}
+            onVisual={tourVisual}
+            onDismiss={() => tour.dispatch("dismissed")}
+            needsApp={tourNeedsApp}
+          />
+        ) : null}
         <NotificationCenter
           notifications={notifications}
           onDismiss={(id) => setNotifications((current) => list.dismiss(current, id))}
@@ -1051,5 +1193,6 @@ export function ProfileDesktop({
         onOpenPlaceholder={openPlaceholder}
       />
     </div>
+    </DemoWeekContext.Provider>
   );
 }

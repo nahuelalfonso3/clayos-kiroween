@@ -1,0 +1,23 @@
+---
+/**
+ * PWA head tags (Requirements 4.1, 4.3, 4.6, 5.1). Include inside <head>.
+ * Registers the Service_Worker with scope "/" and swallows a rejection.
+ */
+import { DEFAULT_VISUAL_GENOME } from "../../core/visual";
+
+const themeColor = DEFAULT_VISUAL_GENOME.colors.ground;
+---
+
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content={themeColor} />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ClayOS" />
+<script is:inline>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+  }
+</script>

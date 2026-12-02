@@ -47,6 +47,11 @@ export const SHELL_COLLECTIONS: readonly CollectionSchema[] = Object.freeze([
     systemSource: false,
   },
   { name: "settings", fields: ["systemMode", "appModes"], systemSource: false },
+  {
+    name: "demo-week",
+    fields: ["kind", "weekId", "loadedAt", "shiftDays", "genomeIds"],
+    systemSource: false,
+  },
 ]);
 
 /** Defines every shell Collection in one Profile. Defining an equal schema twice is a no-op. */

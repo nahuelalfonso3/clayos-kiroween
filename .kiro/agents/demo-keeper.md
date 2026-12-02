@@ -20,11 +20,12 @@ Check, in this order, and report each as PASS or FAIL with the evidence:
    - Each entry must pass `npm run validate`, carry a non-empty `recordedWith`, and carry a `recordedAt` that is an ISO 8601 UTC instant.
    - `npm run validate` checks only files that exist, so a missing entry passes it. This check is what catches a missing entry before the video is recorded.
    - Report FAIL naming each missing request. The fix is `npm run record-cache`.
-4. The mutation cache is complete. `src/demo/cache/mutate/` must hold one Mutation_Cache_Entry for each distinct Genome_Content_Key of the nine Demo_Path_Genomes.
-   - Compute each genome's Genome_Content_Key and match it to an entry by that key; genomes that share a key share one entry.
+4. The mutation cache is complete. `src/demo/cache/mutate/` must hold one Mutation_Cache_Entry for each distinct Genome_Content_Key of the Demo_Path_Genomes: the nine genomes of Spec 4 and the Week_Incumbents read from `src/demo/week/simulated-week.json`.
+   - Compute each genome's Genome_Content_Key and match it to an entry by that key; genomes that share a key share one entry (a Week_Incumbent identical in content to one of the nine needs no extra entry).
+   - Read the Week_Incumbents from `src/demo/week/simulated-week.json`. If that file is missing, report FAIL for it; the fix is `npm run simulate-week`.
    - Each entry must pass `npm run validate`, carry a non-empty `recordedWith`, and carry a `recordedAt` that is an ISO 8601 UTC instant.
    - `npm run validate` checks only files that exist, so a missing entry passes it. This check is what catches a missing entry before the video is recorded.
-   - Report FAIL naming each missing genome. The fix is `npm run record-cache`.
+   - Report FAIL naming each missing genome. For a missing entry of one of the nine genomes, the fix is `npm run record-cache`. For a missing entry of a Week_Incumbent, the fix is `npm run simulate-week -- --record`.
 5. The visual cache is complete. `src/demo/cache/visual/` must hold one Visual_Cache_Entry that answers the Visual_Demo_Request ("make it feel like a library at night").
    - Match it by Cache_Key (same rule as the birth cache) against the entry's `requests` list.
    - The entry must pass `npm run validate`, carry a non-empty `recordedWith`, and carry a `recordedAt` that is an ISO 8601 UTC instant.

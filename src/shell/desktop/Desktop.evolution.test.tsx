@@ -115,7 +115,7 @@ const openTile = (species: string) => fireEvent.click(screen.getByRole("button",
 /** Opens Spending, presses Mutate now and waits for both windows side by side. */
 async function startLiveTrial(): Promise<void> {
   mutateReplies.push(mutated());
-  render(<Desktop clock={clock} random={createRandom(5)} />);
+  render(<Desktop week={null} clock={clock} random={createRandom(5)} />);
   await ready();
   openTile("spending");
   await waitFor(() => expect(winEl("spending-v1")).not.toBeNull());
@@ -134,7 +134,7 @@ const turnWindow = (): HTMLElement | null =>
 describe("Desktop evolution: boot", () => {
   it("defines the three Collections, adds First draft Specimens and keeps saved ones", async () => {
     await seed([specimenRecord(SPENDING, { nickname: "Saved one" })]);
-    render(<Desktop clock={clock} random={createRandom(1)} />);
+    render(<Desktop week={null} clock={clock} random={createRandom(1)} />);
     await ready();
     for (const name of ["specimens", "tasks", "selections"]) {
       await waitFor(async () => expect(await holder.backend.get(schemaKey(DEMO_PROFILE_ID, name))).toBeDefined());
@@ -156,7 +156,7 @@ describe("Desktop evolution: boot", () => {
       specimenRecord(SPENDING, { status: "fossil", number: 1, diedAt: NOW.toISOString() }),
       specimenRecord(v2, { number: 2, version: 2 }),
     ]);
-    render(<Desktop clock={clock} random={createRandom(1)} />);
+    render(<Desktop week={null} clock={clock} random={createRandom(1)} />);
     await ready();
     await waitFor(() => expect(dockLabels().filter((l) => l === tileLabel("spending"))).toHaveLength(1));
     for (const g of DEMO_GENOMES) {
@@ -222,7 +222,7 @@ describe("Desktop evolution: Mutate now", () => {
 
   it("posts the reason when a proposal is discarded", async () => {
     mutateReplies.push(mutated({ ...PROPOSAL, operator: { op: "removeBlock", blockId: "no-such-block" } }));
-    render(<Desktop clock={clock} random={createRandom(5)} />);
+    render(<Desktop week={null} clock={clock} random={createRandom(5)} />);
     await ready();
     openTile("spending");
     const button = await waitFor(() => {
@@ -238,7 +238,7 @@ describe("Desktop evolution: Mutate now", () => {
 
   it("posts the cache_only reason when the model is out of reach and nothing is cached", async () => {
     mutateReplies.push({ status: 503, body: { code: "cache_only", message: "Resting." } });
-    render(<Desktop clock={clock} random={createRandom(5)} installedApps={[{ id: NOTES.id, species: NOTES.species, gen: 1, born: new Date(NOTES.born), genome: NOTES }]} />);
+    render(<Desktop week={null} clock={clock} random={createRandom(5)} installedApps={[{ id: NOTES.id, species: NOTES.species, gen: 1, born: new Date(NOTES.born), genome: NOTES }]} />);
     await ready();
     openTile("notes");
     const button = await waitFor(() => {
@@ -256,7 +256,7 @@ describe("Desktop evolution: Mutate now", () => {
 describe("Desktop evolution: extinction", () => {
   it("removes the tile, posts the Notification, and Undo revives the app", async () => {
     await seed([specimenRecord(WORKOUT, { enteredAt: "2026-10-01T09:00:00.000Z" })]);
-    render(<Desktop clock={clock} random={createRandom(1)} />);
+    render(<Desktop week={null} clock={clock} random={createRandom(1)} />);
     await ready();
     const title = t("evolution.extinct.title", { app: appTitle(WORKOUT.species), version: 1 });
     await screen.findByText(title);

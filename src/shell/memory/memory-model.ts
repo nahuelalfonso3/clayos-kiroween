@@ -61,13 +61,23 @@ function lookName(fact: LearnedFact, ctx: MemoryModelContext): string {
   return ctx.t("memory.fact.look-gone");
 }
 
+/** Formats with `Intl`, then drops the leading zero some locales put on the 24-hour hour ("07:05" becomes "7:05"). */
+function formatNoLeadingZero(format: Intl.DateTimeFormat, date: Date): string {
+  return format
+    .formatToParts(date)
+    .map((part) => (part.type === "hour" ? String(Number(part.value)) : part.value))
+    .join("");
+}
 function timeText(at: string, ctx: MemoryModelContext): string {
-  return new Intl.DateTimeFormat(ctx.locale, {
-    hour: "numeric",
-    minute: "2-digit",
-    hourCycle: "h23",
-    ...(ctx.timeZone === undefined ? {} : { timeZone: ctx.timeZone }),
-  }).format(new Date(at));
+  return formatNoLeadingZero(
+    new Intl.DateTimeFormat(ctx.locale, {
+      hour: "numeric",
+      minute: "2-digit",
+      hourCycle: "h23",
+      ...(ctx.timeZone === undefined ? {} : { timeZone: ctx.timeZone }),
+    }),
+    new Date(at),
+  );
 }
 
 /** One sentence per fact, from the catalog (Requirement 8.2). */
@@ -167,7 +177,7 @@ export function buildMemoryModel(facts: readonly LearnedFact[], ctx: MemoryModel
         source: fact.source,
         sentence: factSentence(fact, ctx),
         sourceLabel: sourceLabel(fact, ctx),
-        date: format.format(new Date(fact.date)),
+        date: formatNoLeadingZero(format, new Date(fact.date)),
         editable: fact.kind === "app-habit" || fact.kind === "look-habit",
         confirm: confirmSentence(fact, ctx),
         fact,

@@ -1,0 +1,248 @@
+---
+/**
+ * The Landing_Page at / (Requirements 1.1 to 1.10, 3.2 to 3.6).
+ * Static: no framework island. The only scripts are the Install_Control and
+ * the Service_Worker registration inside PwaHead.
+ */
+import "@fontsource/instrument-serif/index.css";
+import "@fontsource/geist/index.css";
+import "@fontsource/geist-mono/index.css";
+import en from "../i18n/en.json";
+import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables } from "../core/visual";
+import PwaHead from "./_pwa/PwaHead.astro";
+import FontPreload from "./_pwa/FontPreload.astro";
+import InstallControl from "./_landing/InstallControl.astro";
+import { qrSvg } from "./_landing/qr";
+import { QR_READY, SITE_URL, osUrl } from "./_landing/site-url";
+
+const REPO_URL = "https://github.com/nahuelalfonso3/clayos-kiroween";
+const rootRule = cssVariablesToRootRule(toCssVariables(DEFAULT_VISUAL_GENOME));
+
+const url = osUrl(SITE_URL);
+let qr = "";
+if (QR_READY) {
+  qr = qrSvg(url, { label: en["qr.alt"].replace("{url}", url) });
+} else {
+  console.warn("[landing] PUBLIC_SITE_URL is not set to an https URL; showing the QR placeholder.");
+}
+
+const moments = [
+  {
+    text: en["landing.moment.birth"],
+    icon: '<path d="M12 20v-8"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6Z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5Z"/>',
+  },
+  {
+    text: en["landing.moment.mutate"],
+    icon: '<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/>',
+  },
+  {
+    text: en["landing.moment.visual"],
+    icon: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5-1-2-1-3s1-2 2-2h3a3 3 0 0 0 3-3c0-4.5-4-8-9-8Z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="11" r="1"/>',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{en["landing.title"]}</title>
+    <meta name="description" content={en["landing.description"]} />
+    <style is:inline set:html={rootRule}></style>
+    <FontPreload />
+    <PwaHead />
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <h1>{en["landing.tagline"]}</h1>
+        <p class="pitch">{en["landing.pitch"]}</p>
+        <a class="open" href="/os">{en["landing.open"]}</a>
+      </section>
+
+      <ul class="moments">
+        {
+          moments.map((m) => (
+            <li>
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={m.icon} />
+              <span>{m.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <section class="notes">
+        <p>{en["landing.today"]}</p>
+        <p>{en["landing.simulated"]}</p>
+      </section>
+
+      <section class="get">
+        <InstallControl />
+        <div class="qr">
+          <div class="qr-box">
+            {
+              QR_READY ? (
+                <Fragment set:html={qr} />
+              ) : (
+                <p class="qr-placeholder">{en["qr.placeholder"]}</p>
+              )
+            }
+          </div>
+          <div class="qr-text">
+            <p class="qr-caption">{en["qr.caption"]}</p>
+            {QR_READY && <p class="qr-url">{url}</p>}
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <a href={REPO_URL}>{en["landing.repo"]}</a>
+        <span>{en["landing.license"]}</span>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--clay-color-ground);
+    color: var(--clay-color-ink);
+    font-family: var(--clay-type-ui);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 64px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  .hero h1 {
+    margin: 0 0 20px;
+    font-family: var(--clay-type-display);
+    font-weight: 400;
+    font-size: 46px;
+    line-height: 1.1;
+    overflow-wrap: break-word;
+  }
+  @media (min-width: 720px) {
+    .hero h1 {
+      font-size: 60px;
+    }
+  }
+  .pitch {
+    margin: 0 0 32px;
+    max-width: 640px;
+    font-size: 20px;
+    color: var(--clay-color-muted);
+  }
+  .open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: var(--clay-color-accent);
+    color: var(--clay-color-on-accent);
+    font-size: 17px;
+    text-decoration: none;
+  }
+  .open:focus-visible,
+  .foot a:focus-visible {
+    outline: 2px solid var(--clay-color-accent);
+    outline-offset: 2px;
+  }
+  .moments {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .moments li {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px;
+    border: 1px solid var(--clay-color-border);
+    border-radius: 14px;
+    background: var(--clay-color-surface);
+  }
+  .moments svg {
+    flex: none;
+    color: var(--clay-color-accent);
+  }
+  .notes p {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: var(--clay-color-muted);
+  }
+  .get {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .qr {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .qr-box {
+    width: 160px;
+    height: 160px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--clay-color-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--clay-color-surface);
+  }
+  .qr-box svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .qr-placeholder {
+    margin: 0;
+    padding: 12px;
+    font-size: 13px;
+    color: var(--clay-color-muted);
+    text-align: center;
+  }
+  .qr-text p {
+    margin: 0;
+  }
+  .qr-caption {
+    font-size: 15px;
+  }
+  .qr-url {
+    font-family: var(--clay-type-mono);
+    font-size: 13px;
+    color: var(--clay-color-muted);
+    overflow-wrap: anywhere;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-size: 14px;
+    color: var(--clay-color-muted);
+  }
+  .foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--clay-color-ink);
+  }
+</style>

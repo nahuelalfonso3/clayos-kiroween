@@ -95,7 +95,7 @@ export function Dock({
             />
           );
         })}
-        <div className="flex shrink-0 flex-col items-center gap-0.5">
+        <div className="flex shrink-0 flex-col items-center gap-1">
           <button
             type="button"
             aria-label={t("dock.new-app")}
@@ -106,7 +106,7 @@ export function Dock({
           </button>
           <span className="h-1 w-1" aria-hidden="true" />
         </div>
-        <div className="flex shrink-0 flex-col items-center gap-0.5">
+        <div className="flex shrink-0 flex-col items-center gap-1">
           <button
             type="button"
             aria-label={t("dock.evolution-lab")}
@@ -117,7 +117,7 @@ export function Dock({
           </button>
           <span className="h-1 w-1" aria-hidden="true" />
         </div>
-        <div className="flex shrink-0 flex-col items-center gap-0.5">
+        <div className="flex shrink-0 flex-col items-center gap-1">
           <button
             type="button"
             aria-label={t("dock.fossil-record")}
@@ -129,7 +129,7 @@ export function Dock({
           </button>
           <span className="h-1 w-1" aria-hidden="true" />
         </div>
-        <div className="flex shrink-0 flex-col items-center gap-0.5">
+        <div className="flex shrink-0 flex-col items-center gap-1">
           <button
             type="button"
             aria-label={t("dock.visual-dna")}
@@ -141,7 +141,7 @@ export function Dock({
           </button>
           <span className="h-1 w-1" aria-hidden="true" />
         </div>
-        <div className="flex shrink-0 flex-col items-center gap-0.5">
+        <div className="flex shrink-0 flex-col items-center gap-1">
           <button
             type="button"
             aria-label={t("dock.settings")}

@@ -169,7 +169,7 @@ export const Form: KitPieceComponent = ({
               aria-invalid={hasError}
               aria-describedby={hasError ? messageId : undefined}
               onChange={(event) => change(field.name, event.target.value)}
-              className="min-h-11 rounded-control border border-border bg-field px-3 text-sm text-ink outline-none placeholder:text-muted"
+              className="min-h-11 rounded-control border border-border bg-field px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent placeholder:text-muted"
             />
             {hasError ? (
               <p id={messageId} role="alert" className="text-xs text-accent">

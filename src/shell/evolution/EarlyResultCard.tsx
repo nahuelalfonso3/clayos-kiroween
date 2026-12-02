@@ -48,7 +48,7 @@ export function EarlyResultCard({ t, selection, versions, onUndo, onClose, local
             type="button"
             onClick={onClose}
             aria-label={t("evolution.early-result.close")}
-            className="-mr-2 -mt-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-[18px] text-muted hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+            className="-mr-2 -mt-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-[17px] text-muted hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
           >
             <span aria-hidden="true">×</span>
           </button>

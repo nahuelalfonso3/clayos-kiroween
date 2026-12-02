@@ -137,12 +137,12 @@ function sortAndDedupe(findings: readonly Finding[]): Finding[] {
 // Custom cursor scan (text)
 // ---------------------------------------------------------------------------
 
-/** Files under `src/` that set a custom cursor: `cursor: url(`, `cursor: none` or `cursor-none`. */
+/** Files under `src/` or `public/` (Requirement 15.8) that set a custom cursor: `cursor: url(`, `cursor: none` or `cursor-none`. */
 export function findCustomCursors(files: readonly SourceFile[]): Finding[] {
   const findings: Finding[] = [];
   for (const file of files) {
     const path = normalizePath(file.path);
-    if (!path.startsWith("src/")) continue;
+    if (!path.startsWith("src/") && !path.startsWith("public/")) continue;
     for (const match of file.content.matchAll(CUSTOM_CURSOR_PATTERN)) {
       const line = file.content.slice(0, match.index).split("\n").length;
       const text = match[0].replace(/\s+/g, " ");

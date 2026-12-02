@@ -5,6 +5,7 @@ import type { EnvironmentId } from "../../core/environments";
 import type { EnvironmentView } from "../environments/environment-host";
 import { EnvironmentMenu } from "../environments/EnvironmentMenu";
 import { EnvironmentChip } from "./EnvironmentChip";
+import { useDemoWeek } from "../week/demo-week-context";
 import { formatDate, formatTime, minuteKey } from "./clock-format";
 
 /**
@@ -29,6 +30,7 @@ export interface TopBarProps {
 }
 
 export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZone, timeRecovered }: TopBarProps) {
+  const demoWeek = useDemoWeek();
   const [open, setOpen] = useState(false);
   const chipRef = useRef<HTMLButtonElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -93,7 +95,7 @@ export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZ
       <div className="flex items-center gap-3 text-[13px]">
         {timeRecovered ? (
           <span data-testid="time-recovered" className="font-mono text-[12px] text-muted">
-            {timeRecovered}
+            {demoWeek.active ? `${t("simulated.label")} · ${timeRecovered}` : timeRecovered}
           </span>
         ) : null}
         <span>{formatDate(now, timeZone)}</span>

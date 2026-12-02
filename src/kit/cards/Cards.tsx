@@ -112,7 +112,7 @@ export const Cards: KitPieceComponent = (props: KitPieceProps): ReactElement => 
               >
                 <h3 className="text-base font-medium text-ink">
                   {url ? (
-                    <a href={url} target="_blank" rel="noopener noreferrer" className="underline">
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">
                       {title}
                     </a>
                   ) : (

@@ -39,6 +39,40 @@ npm run build
 npm run preview
 ```
 
+## Site URL and QR code
+`PUBLIC_SITE_URL` is the one config value for the public address of the site. Set it in Vercel and in a local `.env`. It is read at build time, so rebuild after changing it.
+
+The landing page (`/`) shows a QR code so a phone can open the site. Until `PUBLIC_SITE_URL` is an `https` URL, the landing shows the QR placeholder instead of a code, and the build logs a warning.
+
+## The simulated week
+The demo profile opens with a week of history and a time slider in the Evolution lab. That week is always labeled **"Simulated week"**. It is not real use and not a pilot result.
+
+It is produced by the real evolution engines running on simulated use, and is never written by hand:
+
+```bash
+npm run simulate-week                      # regenerate the week with the default seed
+npm run simulate-week -- --seed=42         # same, with your own seed (a whole number, 0 to 4294967295)
+npm run simulate-week -- --record          # by hand, with a key: ask the model once for each incumbent without a cached mutation and store it
+```
+
+A normal run never reads `ANTHROPIC_API_KEY` and makes no network call. The same seed gives the same week. `--record` needs a key and writes the answers to the mutation cache so the week replays from cache alone.
+
+### Refreshing the recorded demo
+Run these in this order:
+
+```bash
+npm run record-cache
+npm run simulate-week -- --record
+npm run validate
+```
+
+## Install ClayOS
+ClayOS is an installable PWA. Once installed it opens full screen, with no browser bar or tabs. It is an AI-native OS shell running on the web, not a kernel or a full operating system. The shell and the cached demo responses work offline.
+
+- **Desktop browser (Chrome, Edge):** open `/`, then press the **Install** button on the landing page, or use the browser menu (Install ClayOS / Install app).
+- **Android:** open the site in Chrome and accept the install prompt, or choose Install app from the menu.
+- **iPhone (Safari):** tap Share, then **Add to Home Screen**.
+
 Pilot testers: see [How to try ClayOS](./docs/PILOT.md).
 
 ## How Kiro built it

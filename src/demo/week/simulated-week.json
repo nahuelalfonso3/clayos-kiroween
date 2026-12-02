@@ -1,0 +1,2198 @@
+{
+  "id": "week-3058d9fb",
+  "seed": 7,
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "start": "2026-11-23T03:00:00.000Z",
+  "end": "2026-11-30T03:00:00.000Z",
+  "records": {
+    "specimens": [
+      {
+        "id": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "genome": {
+          "format": 1,
+          "id": "7-minute-workout-v1",
+          "species": "7-minute-workout",
+          "gen": 1,
+          "parents": [],
+          "born": "2026-11-23T08:00:00Z",
+          "request": "A 7-minute workout that moves on by itself",
+          "purpose": "Finish a full workout without watching the clock",
+          "environments": [
+            "any"
+          ],
+          "blocks": [
+            {
+              "id": "workout",
+              "type": "timer",
+              "props": {
+                "autoAdvance": true,
+                "steps": [
+                  {
+                    "label": "Jumping jacks",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Wall sit"
+                  },
+                  {
+                    "label": "Wall sit",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Push-ups"
+                  },
+                  {
+                    "label": "Push-ups",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Abdominal crunches"
+                  },
+                  {
+                    "label": "Abdominal crunches",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Step-ups onto a chair"
+                  },
+                  {
+                    "label": "Step-ups onto a chair",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Squats"
+                  },
+                  {
+                    "label": "Squats",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Triceps dips on a chair"
+                  },
+                  {
+                    "label": "Triceps dips on a chair",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Plank"
+                  },
+                  {
+                    "label": "Plank",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: High knees"
+                  },
+                  {
+                    "label": "High knees",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Lunges"
+                  },
+                  {
+                    "label": "Lunges",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Push-ups with rotation"
+                  },
+                  {
+                    "label": "Push-ups with rotation",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Side plank"
+                  },
+                  {
+                    "label": "Side plank",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  }
+                ]
+              }
+            }
+          ],
+          "end": {
+            "when": "timerDone",
+            "message": "Workout done. Nice work."
+          },
+          "locked": [],
+          "hypothesis": null
+        },
+        "status": "alive",
+        "number": 1,
+        "version": 1,
+        "nickname": "Stella prima",
+        "enteredAt": "2026-11-23T03:00:00.000Z",
+        "incumbentSince": "2026-11-23T03:00:00.000Z",
+        "askFrom": "2026-11-30T03:00:00.000Z",
+        "askAfter": 5,
+        "kind": "specimen"
+      },
+      {
+        "id": "spending-v1",
+        "species": "spending",
+        "genome": {
+          "format": 1,
+          "id": "spending-v1",
+          "species": "spending",
+          "gen": 1,
+          "parents": [],
+          "born": "2026-11-23T08:00:00Z",
+          "request": "Track what I spend",
+          "purpose": "Log an expense and see the week's total",
+          "environments": [
+            "any"
+          ],
+          "blocks": [
+            {
+              "id": "log",
+              "type": "form",
+              "props": {
+                "fields": [
+                  {
+                    "name": "entry",
+                    "kind": "free-text",
+                    "placeholder": "Coffee 180"
+                  }
+                ]
+              },
+              "writes": "expenses"
+            },
+            {
+              "id": "total",
+              "type": "text",
+              "props": {
+                "template": "This week: {{sum expenses.amount week}}"
+              },
+              "reads": "expenses"
+            },
+            {
+              "id": "week",
+              "type": "chart",
+              "props": {
+                "days": 7,
+                "field": "amount"
+              },
+              "reads": "expenses"
+            },
+            {
+              "id": "list",
+              "type": "list",
+              "props": {
+                "groupBy": "day"
+              },
+              "reads": "expenses"
+            }
+          ],
+          "locked": [],
+          "hypothesis": null
+        },
+        "status": "alive",
+        "number": 2,
+        "version": 1,
+        "nickname": "Pecunia prima",
+        "enteredAt": "2026-11-23T03:00:00.000Z",
+        "incumbentSince": "2026-11-23T03:00:00.000Z",
+        "askFrom": "2026-11-28T22:30:11.041Z",
+        "askAfter": 5,
+        "kind": "specimen"
+      },
+      {
+        "id": "dev-news-v1",
+        "species": "dev-news",
+        "genome": {
+          "format": 1,
+          "id": "dev-news-v1",
+          "species": "dev-news",
+          "gen": 1,
+          "parents": [],
+          "born": "2026-11-23T08:00:00Z",
+          "request": "Tech news without the feed",
+          "purpose": "Know what matters in tech today in under two minutes",
+          "environments": [
+            "any"
+          ],
+          "blocks": [
+            {
+              "id": "intro",
+              "type": "text",
+              "props": {
+                "template": "{{count news today}} stories worth your time"
+              },
+              "reads": "news"
+            },
+            {
+              "id": "digest",
+              "type": "cards",
+              "props": {
+                "limit": 7,
+                "fields": [
+                  "title",
+                  "summary",
+                  "source"
+                ],
+                "markAsRead": true
+              },
+              "reads": "news"
+            }
+          ],
+          "end": {
+            "when": "allRead",
+            "message": "You're up to date."
+          },
+          "locked": [],
+          "hypothesis": null
+        },
+        "status": "fossil",
+        "number": 3,
+        "version": 1,
+        "nickname": "Lumen prima",
+        "enteredAt": "2026-11-23T03:00:00.000Z",
+        "incumbentSince": "2026-11-23T03:00:00.000Z",
+        "askFrom": "2026-11-23T03:00:00.000Z",
+        "askAfter": 5,
+        "cause": {
+          "kind": "lost",
+          "sentence": "Lost to v2: This version survived: 1 steps instead of 2."
+        },
+        "diedAt": "2026-11-26T11:10:04.155Z",
+        "kind": "specimen"
+      },
+      {
+        "id": "dev-news-v2",
+        "species": "dev-news",
+        "genome": {
+          "format": 1,
+          "id": "dev-news-v2",
+          "species": "dev-news",
+          "gen": 2,
+          "parents": [
+            "dev-news-v1"
+          ],
+          "born": "2026-11-25T11:10:03.905Z",
+          "request": "Tech news without the feed",
+          "purpose": "Know what matters in tech today in under two minutes",
+          "environments": [
+            "any"
+          ],
+          "blocks": [
+            {
+              "id": "intro",
+              "type": "text",
+              "props": {
+                "template": "{{count news today}} stories worth your time"
+              },
+              "reads": "news"
+            },
+            {
+              "id": "digest",
+              "type": "cards",
+              "props": {
+                "fields": [
+                  "title",
+                  "summary",
+                  "source"
+                ],
+                "markAsRead": true,
+                "limit": 5
+              },
+              "reads": "news"
+            }
+          ],
+          "end": {
+            "when": "allRead",
+            "message": "You're up to date."
+          },
+          "locked": [],
+          "hypothesis": "Showing 5 stories instead of 7 should shorten the scroll and let the digest be finished well within two minutes, with fewer steps per visit."
+        },
+        "status": "extinct",
+        "number": 4,
+        "version": 2,
+        "nickname": "Top five",
+        "enteredAt": "2026-11-25T11:10:03.905Z",
+        "incumbentSince": "2026-11-26T11:10:04.155Z",
+        "askFrom": "2026-11-26T11:10:04.155Z",
+        "askAfter": 5,
+        "cause": {
+          "kind": "extinct",
+          "days": 2,
+          "sentence": "2 days without use."
+        },
+        "diedAt": "2026-11-29T01:16:00.000Z",
+        "kind": "specimen"
+      },
+      {
+        "id": "7-minute-workout-v2",
+        "species": "7-minute-workout",
+        "genome": {
+          "format": 1,
+          "id": "7-minute-workout-v2",
+          "species": "7-minute-workout",
+          "gen": 2,
+          "parents": [
+            "7-minute-workout-v1"
+          ],
+          "born": "2026-11-25T21:30:03.531Z",
+          "request": "A 7-minute workout that moves on by itself",
+          "purpose": "Finish a full workout without watching the clock",
+          "environments": [
+            "any"
+          ],
+          "blocks": [
+            {
+              "id": "setup-note",
+              "type": "text",
+              "props": {
+                "template": "Before you start: grab a chair and find a bit of wall space. 12 short moves, and it moves on by itself.",
+                "locale": "en"
+              }
+            },
+            {
+              "id": "workout",
+              "type": "timer",
+              "props": {
+                "autoAdvance": true,
+                "steps": [
+                  {
+                    "label": "Jumping jacks",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Wall sit"
+                  },
+                  {
+                    "label": "Wall sit",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Push-ups"
+                  },
+                  {
+                    "label": "Push-ups",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Abdominal crunches"
+                  },
+                  {
+                    "label": "Abdominal crunches",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Step-ups onto a chair"
+                  },
+                  {
+                    "label": "Step-ups onto a chair",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Squats"
+                  },
+                  {
+                    "label": "Squats",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Triceps dips on a chair"
+                  },
+                  {
+                    "label": "Triceps dips on a chair",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Plank"
+                  },
+                  {
+                    "label": "Plank",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: High knees"
+                  },
+                  {
+                    "label": "High knees",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Lunges"
+                  },
+                  {
+                    "label": "Lunges",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Push-ups with rotation"
+                  },
+                  {
+                    "label": "Push-ups with rotation",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Side plank"
+                  },
+                  {
+                    "label": "Side plank",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  }
+                ]
+              }
+            }
+          ],
+          "end": {
+            "when": "timerDone",
+            "message": "Workout done. Nice work."
+          },
+          "locked": [],
+          "hypothesis": "A short note about the chair and wall up front should stop mid-workout pauses and abandons when the person has to fetch gear."
+        },
+        "status": "fossil",
+        "number": 5,
+        "version": 2,
+        "nickname": "Chair and wall heads-up",
+        "enteredAt": "2026-11-25T21:30:03.531Z",
+        "incumbentSince": null,
+        "askFrom": null,
+        "askAfter": 5,
+        "cause": {
+          "kind": "lost",
+          "sentence": "Lost to v1: This version stayed: the new one was never tried."
+        },
+        "diedAt": "2026-11-26T21:31:00.000Z",
+        "kind": "specimen"
+      },
+      {
+        "id": "spending-v2",
+        "species": "spending",
+        "genome": {
+          "format": 1,
+          "id": "spending-v2",
+          "species": "spending",
+          "gen": 2,
+          "parents": [
+            "spending-v1"
+          ],
+          "born": "2026-11-27T22:30:10.843Z",
+          "request": "Track what I spend",
+          "purpose": "Log an expense and see the week's total",
+          "environments": [
+            "any"
+          ],
+          "blocks": [
+            {
+              "id": "total",
+              "type": "text",
+              "props": {
+                "template": "This week: {{sum expenses.amount week}}"
+              },
+              "reads": "expenses"
+            },
+            {
+              "id": "log",
+              "type": "form",
+              "props": {
+                "fields": [
+                  {
+                    "name": "entry",
+                    "kind": "free-text",
+                    "placeholder": "Coffee 180"
+                  }
+                ]
+              },
+              "writes": "expenses"
+            },
+            {
+              "id": "week",
+              "type": "chart",
+              "props": {
+                "days": 7,
+                "field": "amount"
+              },
+              "reads": "expenses"
+            },
+            {
+              "id": "list",
+              "type": "list",
+              "props": {
+                "groupBy": "day"
+              },
+              "reads": "expenses"
+            }
+          ],
+          "locked": [],
+          "hypothesis": "Showing the week's total first answers the main question in one glance, without scrolling past the form."
+        },
+        "status": "fossil",
+        "number": 6,
+        "version": 2,
+        "nickname": "Total first",
+        "enteredAt": "2026-11-27T22:30:10.843Z",
+        "incumbentSince": null,
+        "askFrom": null,
+        "askAfter": 5,
+        "cause": {
+          "kind": "lost",
+          "sentence": "Lost to v1: This version stayed: the new one was never tried."
+        },
+        "diedAt": "2026-11-28T22:30:11.041Z",
+        "kind": "specimen"
+      },
+      {
+        "id": "7-minute-workout-v3",
+        "species": "7-minute-workout",
+        "genome": {
+          "format": 1,
+          "id": "7-minute-workout-v3",
+          "species": "7-minute-workout",
+          "gen": 2,
+          "parents": [
+            "7-minute-workout-v1"
+          ],
+          "born": "2026-11-29T21:30:03.806Z",
+          "request": "A 7-minute workout that moves on by itself",
+          "purpose": "Finish a full workout without watching the clock",
+          "environments": [
+            "any"
+          ],
+          "blocks": [
+            {
+              "id": "setup-note",
+              "type": "text",
+              "props": {
+                "template": "Before you start: grab a chair and find a bit of wall space. 12 short moves, and it moves on by itself.",
+                "locale": "en"
+              }
+            },
+            {
+              "id": "workout",
+              "type": "timer",
+              "props": {
+                "autoAdvance": true,
+                "steps": [
+                  {
+                    "label": "Jumping jacks",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Wall sit"
+                  },
+                  {
+                    "label": "Wall sit",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Push-ups"
+                  },
+                  {
+                    "label": "Push-ups",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Abdominal crunches"
+                  },
+                  {
+                    "label": "Abdominal crunches",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Step-ups onto a chair"
+                  },
+                  {
+                    "label": "Step-ups onto a chair",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Squats"
+                  },
+                  {
+                    "label": "Squats",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Triceps dips on a chair"
+                  },
+                  {
+                    "label": "Triceps dips on a chair",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Plank"
+                  },
+                  {
+                    "label": "Plank",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: High knees"
+                  },
+                  {
+                    "label": "High knees",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Lunges"
+                  },
+                  {
+                    "label": "Lunges",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Push-ups with rotation"
+                  },
+                  {
+                    "label": "Push-ups with rotation",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  },
+                  {
+                    "label": "Rest",
+                    "seconds": 10,
+                    "hint": "Next: Side plank"
+                  },
+                  {
+                    "label": "Side plank",
+                    "seconds": 30,
+                    "hint": "Go at a pace you can hold."
+                  }
+                ]
+              }
+            }
+          ],
+          "end": {
+            "when": "timerDone",
+            "message": "Workout done. Nice work."
+          },
+          "locked": [],
+          "hypothesis": "A short note about the chair and wall up front should stop mid-workout pauses and abandons when the person has to fetch gear."
+        },
+        "status": "fossil",
+        "number": 7,
+        "version": 3,
+        "nickname": "Chair and wall heads-up",
+        "enteredAt": "2026-11-29T21:30:03.806Z",
+        "incumbentSince": null,
+        "askFrom": null,
+        "askAfter": 5,
+        "diedAt": "2026-11-30T03:00:00.000Z",
+        "cause": {
+          "kind": "stopped",
+          "sentence": "You stopped this mutation."
+        },
+        "kind": "specimen"
+      },
+      {
+        "id": "evolution-meta",
+        "kind": "meta",
+        "pilotMode": false,
+        "nextSpecimenNumber": 8
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task-ssyq5w",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-23T10:00:00.000Z",
+        "durationMs": 2987,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-b2rzoj",
+        "genomeId": "dev-news-v1",
+        "species": "dev-news",
+        "startedAt": "2026-11-23T11:10:00.000Z",
+        "durationMs": 3663,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-11ze0ee",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-23T21:30:00.000Z",
+        "durationMs": 3777,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-a7cj5r",
+        "genomeId": "spending-v1",
+        "species": "spending",
+        "startedAt": "2026-11-23T22:30:00.000Z",
+        "durationMs": 11079,
+        "steps": 7,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-1suhpx0",
+        "genomeId": "dev-news-v1",
+        "species": "dev-news",
+        "startedAt": "2026-11-24T01:15:00.000Z",
+        "durationMs": 3317,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-1tfmhgr",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-24T10:00:00.000Z",
+        "durationMs": 3556,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-1flc07",
+        "genomeId": "dev-news-v1",
+        "species": "dev-news",
+        "startedAt": "2026-11-24T11:10:00.000Z",
+        "durationMs": 4064,
+        "steps": 1,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-1v7ldyv",
+        "genomeId": "spending-v1",
+        "species": "spending",
+        "startedAt": "2026-11-24T22:30:00.000Z",
+        "durationMs": 10342,
+        "steps": 8,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-9gug9d",
+        "genomeId": "dev-news-v1",
+        "species": "dev-news",
+        "startedAt": "2026-11-25T01:15:00.000Z",
+        "durationMs": 3926,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-33kj0x",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-25T10:00:00.000Z",
+        "durationMs": 3934,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-1tc8c9j",
+        "genomeId": "dev-news-v1",
+        "species": "dev-news",
+        "startedAt": "2026-11-25T11:10:00.000Z",
+        "durationMs": 3905,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-167iw31",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-25T21:30:00.000Z",
+        "durationMs": 3531,
+        "steps": 3,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-navkp6",
+        "genomeId": "spending-v1",
+        "species": "spending",
+        "startedAt": "2026-11-25T22:30:00.000Z",
+        "durationMs": 13455,
+        "steps": 7,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": true,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-1mgwtc2",
+        "genomeId": "dev-news-v2",
+        "species": "dev-news",
+        "startedAt": "2026-11-26T01:15:00.000Z",
+        "durationMs": 3949,
+        "steps": 1,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": "trial-8bada9"
+      },
+      {
+        "id": "task-gtm41f",
+        "genomeId": "7-minute-workout-v2",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-26T10:00:00.000Z",
+        "durationMs": 4601,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": "trial-1wgq54v"
+      },
+      {
+        "id": "task-10tpvv",
+        "genomeId": "dev-news-v1",
+        "species": "dev-news",
+        "startedAt": "2026-11-26T11:10:00.000Z",
+        "durationMs": 3155,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": "trial-8bada9"
+      },
+      {
+        "id": "task-1l69iv9",
+        "genomeId": "spending-v1",
+        "species": "spending",
+        "startedAt": "2026-11-26T22:30:00.000Z",
+        "durationMs": 12568,
+        "steps": 8,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-149lnd6",
+        "genomeId": "dev-news-v2",
+        "species": "dev-news",
+        "startedAt": "2026-11-27T01:15:00.000Z",
+        "durationMs": 3838,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-1g9ttse",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-27T10:00:00.000Z",
+        "durationMs": 3144,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-yqzn6r",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-27T21:30:00.000Z",
+        "durationMs": 3666,
+        "steps": 2,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-13exj91",
+        "genomeId": "spending-v1",
+        "species": "spending",
+        "startedAt": "2026-11-27T22:30:00.000Z",
+        "durationMs": 10843,
+        "steps": 8,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-c4uxqr",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-28T10:00:00.000Z",
+        "durationMs": 3527,
+        "steps": 3,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-1xt653o",
+        "genomeId": "spending-v2",
+        "species": "spending",
+        "startedAt": "2026-11-28T22:30:00.000Z",
+        "durationMs": 10041,
+        "steps": 7,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": true,
+        "searched": false,
+        "trialId": "trial-xxjmrb"
+      },
+      {
+        "id": "task-pklmzu",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-29T10:00:00.000Z",
+        "durationMs": 3158,
+        "steps": 3,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-t9ybwo",
+        "genomeId": "7-minute-workout-v1",
+        "species": "7-minute-workout",
+        "startedAt": "2026-11-29T21:30:00.000Z",
+        "durationMs": 3806,
+        "steps": 3,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": false,
+        "searched": false,
+        "trialId": null
+      },
+      {
+        "id": "task-1mqbvkn",
+        "genomeId": "spending-v1",
+        "species": "spending",
+        "startedAt": "2026-11-29T22:30:00.000Z",
+        "durationMs": 11066,
+        "steps": 7,
+        "outcome": "finished",
+        "undos": 0,
+        "reopened": true,
+        "searched": false,
+        "trialId": null
+      }
+    ],
+    "selections": [
+      {
+        "id": "sel-17yl4p6",
+        "species": "dev-news",
+        "mode": "compressed",
+        "at": "2026-11-26T11:10:04.155Z",
+        "incumbentId": "dev-news-v1",
+        "candidateId": "dev-news-v2",
+        "survivorId": "dev-news-v2",
+        "fossilId": "dev-news-v1",
+        "incumbentSummary": {
+          "taskCount": 1,
+          "medianSeconds": 3.155,
+          "medianSteps": 2,
+          "abandonRate": 0,
+          "undoRate": 0,
+          "reopenRate": 0,
+          "searchRate": 0
+        },
+        "candidateSummary": {
+          "taskCount": 1,
+          "medianSeconds": 3.949,
+          "medianSteps": 1,
+          "abandonRate": 0,
+          "undoRate": 0,
+          "reopenRate": 0,
+          "searchRate": 0
+        },
+        "fitnessMode": "focused",
+        "reason": {
+          "metric": "steps",
+          "survivor": 1,
+          "other": 2
+        },
+        "sentence": "This version survived: 1 steps instead of 2."
+      },
+      {
+        "id": "sel-1697u5a",
+        "species": "7-minute-workout",
+        "mode": "compressed",
+        "at": "2026-11-26T21:31:00.000Z",
+        "incumbentId": "7-minute-workout-v1",
+        "candidateId": "7-minute-workout-v2",
+        "survivorId": "7-minute-workout-v1",
+        "fossilId": "7-minute-workout-v2",
+        "incumbentSummary": {
+          "taskCount": 0,
+          "medianSeconds": 0,
+          "medianSteps": 0,
+          "abandonRate": 0,
+          "undoRate": 0,
+          "reopenRate": 0,
+          "searchRate": 0
+        },
+        "candidateSummary": {
+          "taskCount": 1,
+          "medianSeconds": 4.601,
+          "medianSteps": 2,
+          "abandonRate": 0,
+          "undoRate": 0,
+          "reopenRate": 0,
+          "searchRate": 0
+        },
+        "fitnessMode": "focused",
+        "reason": {
+          "metric": "untested",
+          "survivor": 0,
+          "other": 1
+        },
+        "sentence": "This version stayed: the new one was never tried."
+      },
+      {
+        "id": "sel-49qe00",
+        "species": "spending",
+        "mode": "compressed",
+        "at": "2026-11-28T22:30:11.041Z",
+        "incumbentId": "spending-v1",
+        "candidateId": "spending-v2",
+        "survivorId": "spending-v1",
+        "fossilId": "spending-v2",
+        "incumbentSummary": {
+          "taskCount": 0,
+          "medianSeconds": 0,
+          "medianSteps": 0,
+          "abandonRate": 0,
+          "undoRate": 0,
+          "reopenRate": 0,
+          "searchRate": 0
+        },
+        "candidateSummary": {
+          "taskCount": 1,
+          "medianSeconds": 10.041,
+          "medianSteps": 7,
+          "abandonRate": 0,
+          "undoRate": 0,
+          "reopenRate": 0,
+          "searchRate": 0
+        },
+        "fitnessMode": "focused",
+        "reason": {
+          "metric": "untested",
+          "survivor": 0,
+          "other": 1
+        },
+        "sentence": "This version stayed: the new one was never tried."
+      }
+    ],
+    "visuals": [
+      {
+        "id": "shipped:visual-arcilla-viva",
+        "kind": "shipped",
+        "genomeId": "visual-arcilla-viva",
+        "status": "available",
+        "locked": [
+          "type",
+          "shape.radius"
+        ]
+      },
+      {
+        "id": "shipped:visual-dusk",
+        "kind": "shipped",
+        "genomeId": "visual-dusk",
+        "status": "current",
+        "locked": [
+          "type",
+          "shape.radius"
+        ]
+      },
+      {
+        "id": "gen:visual-dusk-2",
+        "kind": "born",
+        "genome": {
+          "format": 1,
+          "id": "visual-dusk-2",
+          "name": "Dusk",
+          "gen": 3,
+          "parents": [
+            "visual-dusk"
+          ],
+          "colors": {
+            "ground": "#231F1D",
+            "surface": "#2E2926",
+            "ink": "#F1EAE0",
+            "muted": "#B8AEA1",
+            "accent": "#E0905F",
+            "onAccent": "#1C1A17",
+            "border": "#4A433C",
+            "life": "#A9B795",
+            "lifeSoft": "#3A3F33",
+            "fossil": "#7E776C",
+            "field": "#3B3530",
+            "accentSoft": "#4A362A"
+          },
+          "type": {
+            "display": "Instrument Serif",
+            "ui": "Geist",
+            "mono": "Geist Mono",
+            "scale": 1
+          },
+          "shape": {
+            "radius": 18,
+            "density": "comfortable"
+          },
+          "motion": {
+            "style": "organic",
+            "durationMs": 240
+          },
+          "locked": [
+            "type",
+            "shape.radius"
+          ],
+          "reason": "Edited by hand: ground."
+        },
+        "origin": "edited",
+        "status": "available",
+        "enteredAt": "2026-11-25T01:30:00.000Z"
+      },
+      {
+        "id": "gen:visual-dusk-3",
+        "kind": "born",
+        "genome": {
+          "format": 1,
+          "id": "visual-dusk-3",
+          "name": "Dusk",
+          "gen": 3,
+          "parents": [
+            "visual-dusk"
+          ],
+          "colors": {
+            "ground": "#231F1D",
+            "surface": "#2E2926",
+            "ink": "#F1EAE0",
+            "muted": "#B8AEA1",
+            "accent": "#E0905F",
+            "onAccent": "#1C1A17",
+            "border": "#4A433C",
+            "life": "#A9B795",
+            "lifeSoft": "#3A3F33",
+            "fossil": "#7E776C",
+            "field": "#3B3530",
+            "accentSoft": "#4A362A"
+          },
+          "type": {
+            "display": "Instrument Serif",
+            "ui": "Geist",
+            "mono": "Geist Mono",
+            "scale": 1
+          },
+          "shape": {
+            "radius": 18,
+            "density": "comfortable"
+          },
+          "motion": {
+            "style": "organic",
+            "durationMs": 240
+          },
+          "locked": [
+            "type",
+            "shape.radius"
+          ],
+          "reason": "Edited by hand: ground."
+        },
+        "origin": "edited",
+        "status": "available",
+        "enteredAt": "2026-11-26T01:35:00.000Z"
+      },
+      {
+        "id": "gen:visual-dusk-4",
+        "kind": "born",
+        "genome": {
+          "format": 1,
+          "id": "visual-dusk-4",
+          "name": "Dusk",
+          "gen": 3,
+          "parents": [
+            "visual-dusk"
+          ],
+          "colors": {
+            "ground": "#231F1D",
+            "surface": "#2E2926",
+            "ink": "#F1EAE0",
+            "muted": "#B8AEA1",
+            "accent": "#E0905F",
+            "onAccent": "#1C1A17",
+            "border": "#4A433C",
+            "life": "#A9B795",
+            "lifeSoft": "#3A3F33",
+            "fossil": "#7E776C",
+            "field": "#3B3530",
+            "accentSoft": "#4A362A"
+          },
+          "type": {
+            "display": "Instrument Serif",
+            "ui": "Geist",
+            "mono": "Geist Mono",
+            "scale": 1
+          },
+          "shape": {
+            "radius": 18,
+            "density": "comfortable"
+          },
+          "motion": {
+            "style": "organic",
+            "durationMs": 240
+          },
+          "locked": [
+            "type",
+            "shape.radius"
+          ],
+          "reason": "Edited by hand: ground."
+        },
+        "origin": "edited",
+        "status": "fossil",
+        "enteredAt": "2026-11-27T01:40:00.000Z",
+        "replacedAt": "2026-11-27T01:40:00.000Z",
+        "cause": {
+          "byName": "Dimmed night",
+          "byGen": 4
+        }
+      },
+      {
+        "id": "gen:visual-dimmed-night",
+        "kind": "born",
+        "genome": {
+          "format": 1,
+          "id": "visual-dimmed-night",
+          "name": "Dimmed night",
+          "gen": 4,
+          "parents": [
+            "visual-dusk-4"
+          ],
+          "colors": {
+            "ground": "#1C1917",
+            "surface": "#25211E",
+            "ink": "#F1EAE0",
+            "muted": "#B8AEA1",
+            "accent": "#E0905F",
+            "onAccent": "#1C1A17",
+            "border": "#4A433C",
+            "life": "#A9B795",
+            "lifeSoft": "#3A3F33",
+            "fossil": "#7E776C",
+            "field": "#3B3530",
+            "accentSoft": "#4A362A"
+          },
+          "type": {
+            "display": "Instrument Serif",
+            "ui": "Geist",
+            "mono": "Geist Mono",
+            "scale": 1
+          },
+          "shape": {
+            "radius": 18,
+            "density": "comfortable"
+          },
+          "motion": {
+            "style": "organic",
+            "durationMs": 240
+          },
+          "locked": [
+            "type",
+            "shape.radius"
+          ],
+          "reason": "You dimmed the screen after 21:00 on 3 nights this week. Undo anytime."
+        },
+        "origin": "evolved",
+        "status": "available",
+        "enteredAt": "2026-11-27T01:40:00.000Z"
+      },
+      {
+        "id": "proposal:night-dimming@2026-11-27T01:40:00.000Z",
+        "kind": "proposal",
+        "pattern": "night-dimming",
+        "at": "2026-11-27T01:40:00.000Z",
+        "signalIds": [
+          "signal-1",
+          "signal-2",
+          "signal-3"
+        ],
+        "generationId": "visual-dimmed-night"
+      }
+    ],
+    "lookSignals": [
+      {
+        "id": "signal-1",
+        "at": "2026-11-25T01:30:00.000Z",
+        "groundLuminanceDelta": -0.002290467010616571,
+        "scaleDelta": 0
+      },
+      {
+        "id": "signal-2",
+        "at": "2026-11-26T01:35:00.000Z",
+        "groundLuminanceDelta": -0.002290467010616571,
+        "scaleDelta": 0
+      },
+      {
+        "id": "signal-3",
+        "at": "2026-11-27T01:40:00.000Z",
+        "groundLuminanceDelta": -0.002290467010616571,
+        "scaleDelta": 0
+      }
+    ],
+    "environment": {
+      "id": "environment-state",
+      "current": "night",
+      "since": "2026-11-30T00:00:00.000Z",
+      "pin": null,
+      "hold": null,
+      "homeLook": null,
+      "lookHabits": {},
+      "appRules": {}
+    },
+    "environmentUse": [
+      {
+        "id": "use:morning:2026-11-23:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "morning",
+        "day": "2026-11-23",
+        "count": 1,
+        "lastAt": "2026-11-23T10:00:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-23:dev-news",
+        "species": "dev-news",
+        "environment": "morning",
+        "day": "2026-11-23",
+        "count": 1,
+        "lastAt": "2026-11-23T11:10:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-23:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "everyday",
+        "day": "2026-11-23",
+        "count": 1,
+        "lastAt": "2026-11-23T21:30:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-23:spending",
+        "species": "spending",
+        "environment": "everyday",
+        "day": "2026-11-23",
+        "count": 1,
+        "lastAt": "2026-11-23T22:30:00.000Z"
+      },
+      {
+        "id": "use:night:2026-11-23:dev-news",
+        "species": "dev-news",
+        "environment": "night",
+        "day": "2026-11-23",
+        "count": 1,
+        "lastAt": "2026-11-24T01:15:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-24:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "morning",
+        "day": "2026-11-24",
+        "count": 1,
+        "lastAt": "2026-11-24T10:00:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-24:dev-news",
+        "species": "dev-news",
+        "environment": "morning",
+        "day": "2026-11-24",
+        "count": 1,
+        "lastAt": "2026-11-24T11:10:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-24:spending",
+        "species": "spending",
+        "environment": "everyday",
+        "day": "2026-11-24",
+        "count": 1,
+        "lastAt": "2026-11-24T22:30:00.000Z"
+      },
+      {
+        "id": "use:night:2026-11-24:dev-news",
+        "species": "dev-news",
+        "environment": "night",
+        "day": "2026-11-24",
+        "count": 1,
+        "lastAt": "2026-11-25T01:15:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-25:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "morning",
+        "day": "2026-11-25",
+        "count": 1,
+        "lastAt": "2026-11-25T10:00:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-25:dev-news",
+        "species": "dev-news",
+        "environment": "morning",
+        "day": "2026-11-25",
+        "count": 1,
+        "lastAt": "2026-11-25T11:10:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-25:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "everyday",
+        "day": "2026-11-25",
+        "count": 1,
+        "lastAt": "2026-11-25T21:30:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-25:spending",
+        "species": "spending",
+        "environment": "everyday",
+        "day": "2026-11-25",
+        "count": 1,
+        "lastAt": "2026-11-25T22:30:00.000Z"
+      },
+      {
+        "id": "use:night:2026-11-25:dev-news",
+        "species": "dev-news",
+        "environment": "night",
+        "day": "2026-11-25",
+        "count": 1,
+        "lastAt": "2026-11-26T01:15:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-26:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "morning",
+        "day": "2026-11-26",
+        "count": 1,
+        "lastAt": "2026-11-26T10:00:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-26:dev-news",
+        "species": "dev-news",
+        "environment": "morning",
+        "day": "2026-11-26",
+        "count": 1,
+        "lastAt": "2026-11-26T11:10:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-26:spending",
+        "species": "spending",
+        "environment": "everyday",
+        "day": "2026-11-26",
+        "count": 1,
+        "lastAt": "2026-11-26T22:30:00.000Z"
+      },
+      {
+        "id": "use:night:2026-11-26:dev-news",
+        "species": "dev-news",
+        "environment": "night",
+        "day": "2026-11-26",
+        "count": 1,
+        "lastAt": "2026-11-27T01:15:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-27:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "morning",
+        "day": "2026-11-27",
+        "count": 1,
+        "lastAt": "2026-11-27T10:00:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-27:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "everyday",
+        "day": "2026-11-27",
+        "count": 1,
+        "lastAt": "2026-11-27T21:30:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-27:spending",
+        "species": "spending",
+        "environment": "everyday",
+        "day": "2026-11-27",
+        "count": 1,
+        "lastAt": "2026-11-27T22:30:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-28:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "morning",
+        "day": "2026-11-28",
+        "count": 1,
+        "lastAt": "2026-11-28T10:00:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-28:spending",
+        "species": "spending",
+        "environment": "everyday",
+        "day": "2026-11-28",
+        "count": 1,
+        "lastAt": "2026-11-28T22:30:00.000Z"
+      },
+      {
+        "id": "use:morning:2026-11-29:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "morning",
+        "day": "2026-11-29",
+        "count": 1,
+        "lastAt": "2026-11-29T10:00:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-29:7-minute-workout",
+        "species": "7-minute-workout",
+        "environment": "everyday",
+        "day": "2026-11-29",
+        "count": 1,
+        "lastAt": "2026-11-29T21:30:00.000Z"
+      },
+      {
+        "id": "use:everyday:2026-11-29:spending",
+        "species": "spending",
+        "environment": "everyday",
+        "day": "2026-11-29",
+        "count": 1,
+        "lastAt": "2026-11-29T22:30:00.000Z"
+      }
+    ]
+  },
+  "events": [
+    {
+      "at": "2026-11-23T03:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "everyday",
+        "night"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Night",
+        "cause": "clock-night",
+        "from": "everyday",
+        "to": "night"
+      }
+    },
+    {
+      "at": "2026-11-23T08:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "night",
+        "morning"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Morning",
+        "cause": "clock-morning",
+        "from": "night",
+        "to": "morning"
+      }
+    },
+    {
+      "at": "2026-11-23T13:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "morning",
+        "everyday"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Everyday",
+        "cause": "clock-day",
+        "from": "morning",
+        "to": "everyday"
+      }
+    },
+    {
+      "at": "2026-11-24T00:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "everyday",
+        "night"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Night",
+        "cause": "clock-night",
+        "from": "everyday",
+        "to": "night"
+      }
+    },
+    {
+      "at": "2026-11-24T08:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "night",
+        "morning"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Morning",
+        "cause": "clock-morning",
+        "from": "night",
+        "to": "morning"
+      }
+    },
+    {
+      "at": "2026-11-24T13:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "morning",
+        "everyday"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Everyday",
+        "cause": "clock-day",
+        "from": "morning",
+        "to": "everyday"
+      }
+    },
+    {
+      "at": "2026-11-25T00:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "everyday",
+        "night"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Night",
+        "cause": "clock-night",
+        "from": "everyday",
+        "to": "night"
+      }
+    },
+    {
+      "at": "2026-11-25T01:30:00.000Z",
+      "kind": "visual",
+      "ids": [
+        "visual-dusk-2"
+      ],
+      "key": "visual.edited.title",
+      "values": {
+        "name": "Dusk",
+        "gen": 3
+      }
+    },
+    {
+      "at": "2026-11-25T08:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "night",
+        "morning"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Morning",
+        "cause": "clock-morning",
+        "from": "night",
+        "to": "morning"
+      }
+    },
+    {
+      "at": "2026-11-25T11:10:03.905Z",
+      "kind": "mutation",
+      "ids": [
+        "dev-news-v1",
+        "dev-news-v2"
+      ],
+      "key": "evolution.dividing.title",
+      "values": {
+        "from": 1,
+        "to": 2,
+        "hypothesis": "Showing 5 stories instead of 7 should shorten the scroll and let the digest be finished well within two minutes, with fewer steps per visit."
+      }
+    },
+    {
+      "at": "2026-11-25T13:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "morning",
+        "everyday"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Everyday",
+        "cause": "clock-day",
+        "from": "morning",
+        "to": "everyday"
+      }
+    },
+    {
+      "at": "2026-11-25T21:30:03.531Z",
+      "kind": "mutation",
+      "ids": [
+        "7-minute-workout-v1",
+        "7-minute-workout-v2"
+      ],
+      "key": "evolution.dividing.title",
+      "values": {
+        "from": 1,
+        "to": 2,
+        "hypothesis": "A short note about the chair and wall up front should stop mid-workout pauses and abandons when the person has to fetch gear."
+      }
+    },
+    {
+      "at": "2026-11-26T00:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "everyday",
+        "night"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Night",
+        "cause": "clock-night",
+        "from": "everyday",
+        "to": "night"
+      }
+    },
+    {
+      "at": "2026-11-26T01:35:00.000Z",
+      "kind": "visual",
+      "ids": [
+        "visual-dusk-3"
+      ],
+      "key": "visual.edited.title",
+      "values": {
+        "name": "Dusk",
+        "gen": 3
+      }
+    },
+    {
+      "at": "2026-11-26T08:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "night",
+        "morning"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Morning",
+        "cause": "clock-morning",
+        "from": "night",
+        "to": "morning"
+      }
+    },
+    {
+      "at": "2026-11-26T11:10:04.155Z",
+      "kind": "selection",
+      "ids": [
+        "dev-news-v2",
+        "dev-news-v1"
+      ],
+      "key": "evolution.selection.title",
+      "values": {
+        "version": 2
+      }
+    },
+    {
+      "at": "2026-11-26T13:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "morning",
+        "everyday"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Everyday",
+        "cause": "clock-day",
+        "from": "morning",
+        "to": "everyday"
+      }
+    },
+    {
+      "at": "2026-11-26T21:31:00.000Z",
+      "kind": "selection",
+      "ids": [
+        "7-minute-workout-v1",
+        "7-minute-workout-v2"
+      ],
+      "key": "evolution.selection.title",
+      "values": {
+        "version": 1
+      }
+    },
+    {
+      "at": "2026-11-27T00:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "everyday",
+        "night"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Night",
+        "cause": "clock-night",
+        "from": "everyday",
+        "to": "night"
+      }
+    },
+    {
+      "at": "2026-11-27T01:40:00.000Z",
+      "kind": "visual",
+      "ids": [
+        "visual-dusk-4"
+      ],
+      "key": "visual.edited.title",
+      "values": {
+        "name": "Dusk",
+        "gen": 3
+      }
+    },
+    {
+      "at": "2026-11-27T01:40:00.000Z",
+      "kind": "visual",
+      "ids": [
+        "visual-dimmed-night"
+      ],
+      "key": "visual.evolved.night.title",
+      "values": {
+        "name": "Dimmed night",
+        "gen": 4
+      }
+    },
+    {
+      "at": "2026-11-27T08:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "night",
+        "morning"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Morning",
+        "cause": "clock-morning",
+        "from": "night",
+        "to": "morning"
+      }
+    },
+    {
+      "at": "2026-11-27T13:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "morning",
+        "everyday"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Everyday",
+        "cause": "clock-day",
+        "from": "morning",
+        "to": "everyday"
+      }
+    },
+    {
+      "at": "2026-11-27T22:30:10.843Z",
+      "kind": "mutation",
+      "ids": [
+        "spending-v1",
+        "spending-v2"
+      ],
+      "key": "evolution.dividing.title",
+      "values": {
+        "from": 1,
+        "to": 2,
+        "hypothesis": "Showing the week's total first answers the main question in one glance, without scrolling past the form."
+      }
+    },
+    {
+      "at": "2026-11-28T00:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "everyday",
+        "night"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Night",
+        "cause": "clock-night",
+        "from": "everyday",
+        "to": "night"
+      }
+    },
+    {
+      "at": "2026-11-28T08:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "night",
+        "morning"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Morning",
+        "cause": "clock-morning",
+        "from": "night",
+        "to": "morning"
+      }
+    },
+    {
+      "at": "2026-11-28T13:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "morning",
+        "everyday"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Everyday",
+        "cause": "clock-day",
+        "from": "morning",
+        "to": "everyday"
+      }
+    },
+    {
+      "at": "2026-11-28T22:30:11.041Z",
+      "kind": "selection",
+      "ids": [
+        "spending-v1",
+        "spending-v2"
+      ],
+      "key": "evolution.selection.title",
+      "values": {
+        "version": 1
+      }
+    },
+    {
+      "at": "2026-11-29T00:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "everyday",
+        "night"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Night",
+        "cause": "clock-night",
+        "from": "everyday",
+        "to": "night"
+      }
+    },
+    {
+      "at": "2026-11-29T01:16:00.000Z",
+      "kind": "extinction",
+      "ids": [
+        "dev-news-v2"
+      ],
+      "key": "evolution.extinct.title",
+      "values": {
+        "app": "Top five",
+        "version": 2,
+        "days": 2
+      }
+    },
+    {
+      "at": "2026-11-29T08:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "night",
+        "morning"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Morning",
+        "cause": "clock-morning",
+        "from": "night",
+        "to": "morning"
+      }
+    },
+    {
+      "at": "2026-11-29T13:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "morning",
+        "everyday"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Everyday",
+        "cause": "clock-day",
+        "from": "morning",
+        "to": "everyday"
+      }
+    },
+    {
+      "at": "2026-11-29T21:30:03.806Z",
+      "kind": "mutation",
+      "ids": [
+        "7-minute-workout-v1",
+        "7-minute-workout-v3"
+      ],
+      "key": "evolution.dividing.title",
+      "values": {
+        "from": 1,
+        "to": 3,
+        "hypothesis": "A short note about the chair and wall up front should stop mid-workout pauses and abandons when the person has to fetch gear."
+      }
+    },
+    {
+      "at": "2026-11-30T00:00:00.000Z",
+      "kind": "environment",
+      "ids": [
+        "everyday",
+        "night"
+      ],
+      "key": "environment.switched.title",
+      "values": {
+        "name": "Night",
+        "cause": "clock-night",
+        "from": "everyday",
+        "to": "night"
+      }
+    }
+  ]
+}

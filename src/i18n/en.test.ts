@@ -381,3 +381,69 @@ describe("adapt catalog (clayos-adapt Requirements 4.4, 20.2)", () => {
     }
   });
 });
+
+describe("judges catalog (clayos-judges Requirements 1.5, 16.2)", () => {
+  const JUDGES_KEYS = [
+    "landing.title",
+    "landing.description",
+    "landing.tagline",
+    "landing.pitch",
+    "landing.open",
+    "landing.moment.birth",
+    "landing.moment.mutate",
+    "landing.moment.visual",
+    "landing.today",
+    "landing.simulated",
+    "landing.repo",
+    "landing.license",
+    "install.button",
+    "install.installed",
+    "install.ios",
+    "install.other",
+    "qr.alt",
+    "qr.caption",
+    "qr.placeholder",
+    "tour.title",
+    "tour.ask",
+    "tour.mutate",
+    "tour.visual",
+    "tour.dismiss",
+    "tour.needs-app",
+    "settings.show-tour",
+    "slider.title",
+    "slider.subtitle",
+    "slider.day",
+    "slider.play",
+    "slider.pause",
+    "slider.value",
+    "simulated.label",
+    "simulated.memory",
+    "simulated.share",
+  ];
+
+  it("has every key, and every key matches the key pattern", () => {
+    for (const key of JUDGES_KEYS) {
+      expect(catalog[key], `key "${key}"`).toBeTypeOf("string");
+      expect(key).toMatch(KEY_PATTERN);
+    }
+  });
+
+  it("has landing.tagline and landing.pitch equal to the product sentences", () => {
+    expect(catalog["landing.tagline"]).toBe("An operating system made of clay: it molds itself to you.");
+    expect(catalog["landing.pitch"]).toBe(
+      "Every operating system gives everyone the same apps. ClayOS grows its own for you, and keeps evolving them, and itself.",
+    );
+  });
+
+  it("keeps landing.today honest: no kernel, no full operating system", () => {
+    const today = (catalog["landing.today"] as string).toLowerCase();
+    expect(today).not.toContain("kernel");
+    expect(today).not.toContain("full operating system");
+  });
+
+  it("keeps the {url}, {n} and {day} placeholders", () => {
+    expect(catalog["qr.alt"]).toContain("{url}");
+    expect(catalog["slider.day"]).toContain("{n}");
+    expect(catalog["slider.value"]).toContain("{day}");
+  });
+});

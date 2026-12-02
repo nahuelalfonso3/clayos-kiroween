@@ -7,6 +7,7 @@ import { InMemoryStore } from "../../core/store/memory-store";
 import type { VisualLineage } from "../../core/visual";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
+import { DemoWeekContext, NO_DEMO_WEEK, type DemoWeekValue } from "../week/demo-week-context";
 import { defineShellCollections } from "../profile/shell-collections";
 import { MemoryWindow } from "./MemoryWindow";
 
@@ -63,6 +64,33 @@ describe("MemoryWindow", () => {
     expect(screen.getByRole("heading", { name: t("memory.title") })).toBeTruthy();
     expect(screen.getByText(t("memory.intro"))).toBeTruthy();
     expect(screen.queryByText(t("memory.empty"))).toBeNull();
+  });
+
+  it("shows the simulated-week line only while the demo week is active (14.5)", async () => {
+    const store = await makeStore(true);
+    const mount = (value: DemoWeekValue) =>
+      render(
+        <DemoWeekContext.Provider value={value}>
+          <MemoryWindow
+            t={t}
+            locale="en"
+            store={store}
+            profileId={PROFILE}
+            actions={{ deleteFact: vi.fn(), editFact: vi.fn() } as never}
+            options={() => OPTIONS}
+            appTitle={(s) => s}
+            lookHost={lookHost}
+            timeZone="UTC"
+          />
+        </DemoWeekContext.Provider>,
+      );
+    const a = mount({ active: true, seed: null, records: [] });
+    await act(async () => {});
+    expect(screen.getByText(en["simulated.memory"])).toBeTruthy();
+    a.unmount();
+    mount(NO_DEMO_WEEK);
+    await act(async () => {});
+    expect(screen.queryByText(en["simulated.memory"])).toBeNull();
   });
 
   it("shows the empty state with no facts (8.7)", async () => {

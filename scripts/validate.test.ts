@@ -380,10 +380,19 @@ describe("custom cursor scan (Requirement 14.3)", () => {
     expect(report.customCursors.map((finding) => finding.file)).toEqual(["src/kit/a.css", "src/shell/b.css"]);
   });
 
+  it("flags public/ text files and skips binary files there", () => {
+    const root = makeCleanTree();
+    write(root, "public/x.css", lines("a { cursor: none; }"));
+    write(root, "public/icon.png", "cursor: none");
+
+    const report = runValidation(root);
+    expect(report.customCursors).toEqual([expect.objectContaining({ file: "public/x.css", line: 1 })]);
+  });
+
   it("does not flag the same text outside src/, or a normal pointer cursor inside it", () => {
     const root = makeCleanTree();
     write(root, "docs/example.css", lines("a { cursor: none; }"));
-    write(root, "public/example.css", lines("a { cursor: url(x.cur); }"));
+    write(root, "public/example.css", lines("a { cursor: pointer; }"));
     write(root, "scripts/example.tsx", lines('export const A = () => <div className="cursor-none" />;'));
     write(root, "src/shell/pointer.css", lines("button { cursor: pointer; }"));
 
@@ -515,19 +524,19 @@ describe("core determinism scan (Requirement 14.7)", () => {
 // ---------------------------------------------------------------------------
 
 describe('"not validated yet" files (Requirements 14.10, 14.11)', () => {
-  it("lists a src/demo/week/x.json-shaped file and still succeeds", () => {
+  it("lists a src/demo/unrouted/x.json-shaped file and still succeeds", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/week/x.json", [{ text: "Track what I spend" }, { text: "A 7-minute workout timer" }]);
+    writeJson(root, "src/demo/unrouted/x.json", [{ text: "Track what I spend" }, { text: "A 7-minute workout timer" }]);
 
     const report = runValidation(root);
     expect(report.ok).toBe(true);
-    expect(report.notValidatedYet).toEqual(["src/demo/week/x.json"]);
-    expect(report.validated).not.toContain("src/demo/week/x.json");
+    expect(report.notValidatedYet).toEqual(["src/demo/unrouted/x.json"]);
+    expect(report.validated).not.toContain("src/demo/unrouted/x.json");
     expect(report.schema).toEqual([]);
 
     const output = formatReport(report);
     expect(output).toContain("Not validated yet (1)");
-    expect(output).toContain("  src/demo/week/x.json");
+    expect(output).toContain("  src/demo/unrouted/x.json");
     expect(output.split("\n").at(-1)).toBe("validate: OK (2 files validated)");
   });
 
@@ -545,12 +554,12 @@ describe('"not validated yet" files (Requirements 14.10, 14.11)', () => {
 
   it("keeps listing unmatched files when something else fails, without counting them as problems", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/week/x.json", ["Track what I spend"]);
+    writeJson(root, "src/demo/unrouted/x.json", ["Track what I spend"]);
     write(root, "src/shell/hidden.css", lines("a { cursor: none; }"));
 
     const report = runValidation(root);
     expect(report.ok).toBe(false);
-    expect(report.notValidatedYet).toEqual(["src/demo/week/x.json"]);
+    expect(report.notValidatedYet).toEqual(["src/demo/unrouted/x.json"]);
     expect(countProblems(report)).toBe(1);
     expect(formatReport(report).split("\n").at(-1)).toBe("validate: FAILED (1 problem)");
   });
@@ -562,7 +571,7 @@ describe('"not validated yet" files (Requirements 14.10, 14.11)', () => {
 
 describe("a custom registry (Requirement 14.12)", () => {
   const requestsEntry: RegistryEntry = {
-    pattern: "src/demo/week/x.json",
+    pattern: "src/demo/unrouted/x.json",
     schemaName: "birth-requests",
     schema: z.array(z.string()).min(1),
   };
@@ -570,29 +579,29 @@ describe("a custom registry (Requirement 14.12)", () => {
 
   it("validates a newly registered file with the new schema", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/week/x.json", ["Track what I spend", "A 7-minute workout timer"]);
+    writeJson(root, "src/demo/unrouted/x.json", ["Track what I spend", "A 7-minute workout timer"]);
 
     const report = runValidation(root, extended);
     expect(report.ok).toBe(true);
-    expect(report.validated).toContain("src/demo/week/x.json");
+    expect(report.validated).toContain("src/demo/unrouted/x.json");
     expect(report.notValidatedYet).toEqual([]);
   });
 
   it("reports a newly registered file that breaks its schema, naming the schema and the field", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/week/x.json", ["Track what I spend", 7]);
+    writeJson(root, "src/demo/unrouted/x.json", ["Track what I spend", 7]);
 
     const withDefault = runValidation(root);
     expect(withDefault.ok).toBe(true);
-    expect(withDefault.notValidatedYet).toEqual(["src/demo/week/x.json"]);
+    expect(withDefault.notValidatedYet).toEqual(["src/demo/unrouted/x.json"]);
 
     const report = runValidation(root, extended);
     expect(report.ok).toBe(false);
     expect(failingChecks(report)).toEqual(["schema"]);
-    const failure = schemaFailure(report, "src/demo/week/x.json");
+    const failure = schemaFailure(report, "src/demo/unrouted/x.json");
     expect(failure.schemaName).toBe("birth-requests");
     expect(fieldPaths(failure)).toEqual(["1"]);
-    expect(formatReport(report)).toContain("  src/demo/week/x.json: 1: ");
+    expect(formatReport(report)).toContain("  src/demo/unrouted/x.json: 1: ");
   });
 
   it("runs the same contrast check on a new entry that uses the visual genome schema", () => {
@@ -712,6 +721,50 @@ describe("API key name check (Requirement 14.5)", () => {
   });
 });
 
+describe("simulated week (Requirement 9.5)", () => {
+  const WEEK_FILE = "src/demo/week/simulated-week.json";
+
+  /** A temp root holding the catalog and a week built from the fixtures (never the recorded week). */
+  async function makeWeekTree(edit?: (week: any) => void): Promise<string> {
+    const { buildFixtureWeek } = await import("../src/core/simulation/testing/fixture-week");
+    const week = JSON.parse(JSON.stringify(await buildFixtureWeek()));
+    edit?.(week);
+    const root = makeCleanTree();
+    copyFromRepo(root, "src/i18n/en.json");
+    writeJson(root, WEEK_FILE, week);
+    return root;
+  }
+
+  it("passes a root holding the fixture week", { timeout: 60_000 }, async () => {
+    const report = runValidation(await makeWeekTree());
+    expect(report.schema).toEqual([]);
+    expect(report.contrast).toEqual([]);
+    expect(report.validated).toContain(WEEK_FILE);
+    expect(report.ok).toBe(true);
+  });
+
+  it("fails a week with an unknown Week_Event key, naming the file", { timeout: 60_000 }, async () => {
+    const root = await makeWeekTree((week) => {
+      week.events[0].key = "no.such.catalog.key";
+    });
+    const report = runValidation(root);
+    expect(report.ok).toBe(false);
+    expect(schemaFailure(report, WEEK_FILE).schemaName).toBe("simulated-week");
+    expect(formatReport(report)).toContain(WEEK_FILE);
+  });
+
+  it("fails a week with a visual genome below AA, naming the file", { timeout: 60_000 }, async () => {
+    const root = await makeWeekTree((week) => {
+      const born = week.records.visuals.find((v: any) => v.kind === "born" && v.genome);
+      born.genome.colors.ink = born.genome.colors.ground;
+    });
+    const report = runValidation(root);
+    expect(report.ok).toBe(false);
+    expect(report.contrast.map((f) => f.file)).toContain(WEEK_FILE);
+    expect(formatReport(report)).toContain(WEEK_FILE);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // Several failures at once, and stable output
 // ---------------------------------------------------------------------------
@@ -723,7 +776,7 @@ describe("all failures in one run, in a stable order", () => {
     write(root, "src/core/evolution/roll.ts", lines("export const roll = (): number => Math.random();"));
     write(root, "src/core/store/leaky.ts", lines('import { openWindow } from "../../shell/desktop";', "export const open = openWindow;"));
     write(root, "src/shell/hidden.css", lines("a { cursor: none; }"));
-    writeJson(root, "src/demo/week/x.json", ["Track what I spend"]);
+    writeJson(root, "src/demo/unrouted/x.json", ["Track what I spend"]);
     writeJson(root, "genomes/visual/z-low-contrast.json", lowContrastGenome());
     write(root, "genomes/visual/m-broken.json", '{ "format": 1,');
     writeJson(root, "genomes/apps/a-bad.json", { ...readRepoJson<AppGenome>(DEV_NEWS), id: "a-bad-v1", blocks: [] });
@@ -781,7 +834,7 @@ describe("main: exit status and output", () => {
 
   it("sets exit code 0 when the only extra file is listed as not validated yet", () => {
     const root = makeCleanTree();
-    writeJson(root, "src/demo/week/x.json", ["Track what I spend"]);
+    writeJson(root, "src/demo/unrouted/x.json", ["Track what I spend"]);
     const { exitCode, output } = runMain([root]);
     expect(exitCode).toBe(0);
     expect(output).toContain("Not validated yet (1)");
@@ -823,14 +876,14 @@ describe("tsx scripts/validate.ts <root> in a child process", () => {
     const genome = readRepoJson<AppGenome>(DEV_NEWS);
     writeJson(root, "genomes/apps/bad.json", { ...genome, id: "bad-v1", blocks: [{ ...genome.blocks[0], type: "carousel" }] });
     write(root, "src/core/evolution/roll.ts", lines("export const roll = (): number => Math.random();"));
-    writeJson(root, "src/demo/week/x.json", ["Track what I spend"]);
+    writeJson(root, "src/demo/unrouted/x.json", ["Track what I spend"]);
 
     const result = runCli(root);
     expect(result.status).toBe(1);
     expect(result.stdout).toContain("FAIL Schema validation (1)");
     expect(result.stdout).toContain("genomes/apps/bad.json: blocks.0.type: ");
     expect(result.stdout).toContain("src/core/evolution/roll.ts:1: calls Math.random()");
-    expect(result.stdout).toContain("  src/demo/week/x.json");
+    expect(result.stdout).toContain("  src/demo/unrouted/x.json");
     expect(result.stdout).toContain("validate: FAILED (2 problems)");
   });
 });

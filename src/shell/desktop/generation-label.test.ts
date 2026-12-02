@@ -28,4 +28,11 @@ describe("generationLabel (Requirement 5.2)", () => {
     expect(generationLabel({ gen: 1, born: ahead, now, t })).toBe("Gen 1 · born just now");
     expect(generationLabel({ gen: 3, born: recent, now, t })).toBe("Gen 3 · evolved just now");
   });
+  it("ends with the Simulated_Label for a Simulated_Specimen only", () => {
+    const born = new Date("2025-11-26T12:00:00Z");
+    expect(generationLabel({ gen: 4, born, now, t, simulated: true })).toBe(
+      "Gen 4 · evolved 2 days ago · Simulated week",
+    );
+    expect(generationLabel({ gen: 4, born, now, t, simulated: false })).toBe("Gen 4 · evolved 2 days ago");
+  });
 });

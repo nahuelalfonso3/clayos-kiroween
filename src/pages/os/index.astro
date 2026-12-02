@@ -16,6 +16,8 @@ import "@fontsource/atkinson-hyperlegible/index.css";
 import "@fontsource/ibm-plex-mono/index.css";
 import "../../styles/global.css";
 import { Desktop } from "../../shell/desktop/Desktop";
+import PwaHead from "../_pwa/PwaHead.astro";
+import FontPreload from "../_pwa/FontPreload.astro";
 import en from "../../i18n/en.json";
 import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables } from "../../core/visual";
 
@@ -31,6 +33,8 @@ const rootRule = cssVariablesToRootRule(toCssVariables(DEFAULT_VISUAL_GENOME));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{en["os.title"]}</title>
     <meta name="description" content={en["os.description"]} />
+    <FontPreload />
+    <PwaHead />
     <style is:inline set:html={rootRule}></style>
   </head>
   <body class="bg-ground text-ink font-ui">

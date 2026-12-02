@@ -60,7 +60,7 @@ const DEFAULT_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/birth/", import
 const DEFAULT_MUTATE_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/mutate/", import.meta.url));
 
 /** A species name is already kebab-case, but never let it leave the output directory. */
-function safeFileName(species: string): string {
+export function safeFileName(species: string): string {
   return species.replace(/[^a-z0-9-]/gi, "-");
 }
 

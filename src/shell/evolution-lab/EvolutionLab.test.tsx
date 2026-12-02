@@ -6,6 +6,8 @@ import type { AppGenome } from "../../core/genome/schema";
 import { createInMemoryStore } from "../../core/store";
 import enCatalog from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
+import { buildFixtureWeek } from "../../core/simulation/testing/fixture-week";
+import { DemoWeekContext, NO_DEMO_WEEK, type DemoWeekValue } from "../week/demo-week-context";
 import { EvolutionLab, type EvolutionLabProps } from "./EvolutionLab";
 
 const t = createTranslator(enCatalog as Record<string, string>);
@@ -126,6 +128,66 @@ describe("EvolutionLab Visual DNA control (clayos-visual-dna 1.3)", () => {
   it("shows no 'Visual DNA' button without the callback", () => {
     setup();
     expect(screen.queryByRole("button", { name: "Visual DNA" })).toBeNull();
+  });
+});
+
+describe("EvolutionLab Time_Slider (clayos-judges 13.1, 14.1)", () => {
+  const active: DemoWeekValue = { active: true, seed: null, records: [] };
+
+  function withWeek(value: DemoWeekValue, props: Partial<EvolutionLabProps> = {}) {
+    const { store } = createInMemoryStore();
+    return render(
+      <DemoWeekContext.Provider value={value}>
+        <EvolutionLab
+          t={t}
+          state={settled}
+          species="spending"
+          installedOrder={["workout", "spending"]}
+          now={() => new Date("2026-11-27T00:00:00Z")}
+          store={store}
+          profileId={PROFILE}
+          onRevive={vi.fn()}
+          onRevert={vi.fn()}
+          onLock={vi.fn()}
+          onStop={vi.fn()}
+          onRequest={vi.fn()}
+          {...props}
+        />
+      </DemoWeekContext.Provider>,
+    );
+  }
+
+  it("shows the label once and the slider while the demo week is active", async () => {
+    const week = await buildFixtureWeek();
+    withWeek(active, { week: week as unknown as EvolutionLabProps["week"] });
+    expect(screen.getByTestId("time-slider")).toBeTruthy();
+    expect(screen.getAllByTestId("simulated-label")).toHaveLength(1);
+    expect(screen.getByText("Simulated week: the real engine, run on simulated use.")).toBeTruthy();
+  });
+
+  it("labels the Specimen_Card only for a Simulated_Specimen (14.2)", () => {
+    const seed = (genomeIds: string[]) => ({
+      id: "week-seed" as const,
+      kind: "seed" as const,
+      weekId: "w",
+      loadedAt: "2026-11-24T00:00:00.000Z",
+      shiftDays: 0,
+      genomeIds,
+    });
+    const a = withWeek({ active: true, seed: seed(["spending-v1", "spending-v2"]), records: [] });
+    // One label beside the lab title, plus the card's labels beside Born and "Why it survived".
+    const withCard = a.getAllByTestId("simulated-label").length;
+    expect(withCard).toBeGreaterThan(1);
+    a.unmount();
+    const b = withWeek({ active: true, seed: seed(["other-v1"]), records: [] });
+    expect(b.getAllByTestId("simulated-label")).toHaveLength(1);
+  });
+
+  it("shows neither the label nor the slider otherwise", () => {
+    withWeek(NO_DEMO_WEEK);
+    expect(screen.queryByTestId("time-slider")).toBeNull();
+    expect(screen.queryByTestId("simulated-label")).toBeNull();
+    expect(screen.queryByText("Simulated week")).toBeNull();
   });
 });
 

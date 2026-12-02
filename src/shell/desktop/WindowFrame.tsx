@@ -93,7 +93,7 @@ export function WindowFrame({
         {children}
       </div>
       {survivalReason || footerUndo ? (
-        <div className="flex shrink-0 items-center gap-3 border-t border-border px-4 py-2.5 text-[13px] text-muted">
+        <div className="flex shrink-0 items-center gap-3 border-t border-border px-4 py-3 text-[13px] text-muted">
           {survivalReason ? <p className="min-w-0 flex-1">{survivalReason}</p> : <span className="flex-1" />}
           {footerUndo ? (
             <button

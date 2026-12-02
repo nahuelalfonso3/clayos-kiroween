@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   findCoreBoundaryViolations,
@@ -168,6 +170,39 @@ describe("findCustomCursors (Requirement 14.3)", () => {
     it("is repeatable: the same input gives the same output", () => {
       const input = [file("src/a.css", "cursor: none"), file("src/b.css", "cursor-none")];
       expect(findCustomCursors(input)).toEqual(findCustomCursors(input));
+    });
+  });
+
+  describe("public/ (Requirement 15.8)", () => {
+    it("reports cursor: none in public/x.css and cursor: url( in public/x.svg", () => {
+      const findings = findCustomCursors([
+        file("public/x.css", "a { cursor: none; }"),
+        file("public/x.svg", '<svg style="cursor: url(c.png)"></svg>'),
+        file("public/clean.svg", "<svg></svg>"),
+      ]);
+      expect(findings.map((finding) => finding.file)).toEqual(["public/x.css", "public/x.svg"]);
+    });
+
+    it("still reports src/ and ignores lookalike folders", () => {
+      expect(cursors("cursor: none", "src/a.css")).toHaveLength(1);
+      expect(cursors("cursor: none", "public-old/a.css")).toEqual([]);
+    });
+
+    it("the real public/ reports nothing (binary files are never read as text)", () => {
+      const root = join(__dirname, "..");
+      const textExtension = /\.(svg|css|html|js|mjs|json|webmanifest|txt)$/i;
+      const walk = (dir: string): string[] =>
+        readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) =>
+          entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`],
+        );
+      let paths: string[] = [];
+      try {
+        paths = walk("public").filter((path) => textExtension.test(path));
+      } catch {
+        paths = [];
+      }
+      const files = paths.map((path) => file(path, readFileSync(join(root, path), "utf8")));
+      expect(findCustomCursors(files)).toEqual([]);
     });
   });
 });
@@ -747,5 +782,38 @@ describe("findApiKeyNameOutsideApi (Requirement 14.5)", () => {
   it("normalizes Windows separators", () => {
     expect(scan("src\\ai\\leak.ts", NAME)).toHaveLength(1);
     expect(scan("src\\pages\\api\\x.ts", NAME)).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// src/core/simulation/ (Requirements 13.10, 8.1)
+// ---------------------------------------------------------------------------
+
+describe("the scans over src/core/simulation/", () => {
+  const SIM_FILE = "src/core/simulation/x.ts";
+
+  it.each([
+    ["react", 'import React from "react";'],
+    ["a src/shell/ module", 'import { x } from "../../shell/x";'],
+    ["a call to fetch", 'const r = fetch("/x");'],
+  ])("reports %s", (_label, content) => {
+    expect(boundary(content, SIM_FILE)).toHaveLength(1);
+  });
+
+  it("reports a call to Date.now()", () => {
+    expect(determinism("const t = Date.now();", SIM_FILE)).toHaveLength(1);
+  });
+
+  it("reports nothing for the real src/core/simulation/ folder", () => {
+    const root = join(__dirname, "..");
+    const dir = join(root, "src/core/simulation");
+    const walk = (current: string): string[] =>
+      readdirSync(current, { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? walk(join(current, entry.name)) : [join(current, entry.name)],
+      );
+    const files = walk(dir).map((path) => file(relative(root, path), readFileSync(path, "utf8")));
+    expect(files.length).toBeGreaterThan(0);
+    expect(findCoreBoundaryViolations(files)).toEqual([]);
+    expect(findDeterminismViolations(files)).toEqual([]);
   });
 });

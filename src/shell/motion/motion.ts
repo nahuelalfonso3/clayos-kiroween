@@ -161,6 +161,30 @@ export function animateExtinction(win: HTMLElement, dockTarget: HTMLElement | nu
   });
 }
 
+/**
+ * Tweens a number from `from` to `to` linearly over `durationSeconds` (the Time_Slider
+ * sweep, Requirement 13.4). It moves a number, not a layout property, so it is the same
+ * under Reduced_Motion. `stop()` halts it without calling `onComplete`.
+ */
+export function animateNumber(
+  from: number,
+  to: number,
+  opts: { durationSeconds: number; onUpdate: (value: number) => void; onComplete?: () => void },
+): { stop: () => void } {
+  const proxy = { value: from };
+  const tween = gsap.to(proxy, {
+    value: to,
+    duration: opts.durationSeconds,
+    ease: "none",
+    onUpdate: () => opts.onUpdate(proxy.value),
+    onComplete: () => {
+      opts.onUpdate(to);
+      opts.onComplete?.();
+    },
+  });
+  return { stop: () => void tween.kill() };
+}
+
 function reducedFrom(): gsap.TweenVars {
   return isReducedMotion() ? { opacity: 0 } : { scale: WINDOW_SCALE_FROM, opacity: 0 };
 }

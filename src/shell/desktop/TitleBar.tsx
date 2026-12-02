@@ -24,10 +24,10 @@ export function TitleBar({ title, generationLabel, t, actions, onClose, onDragSt
       }}
       className="flex h-12 shrink-0 touch-none select-none items-center gap-3 border-b border-border px-4"
     >
-      <span aria-hidden="true" className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full bg-(--clay-dot-clay)" />
-        <span className="size-2.5 rounded-full bg-(--clay-dot-honey)" />
-        <span className="size-2.5 rounded-full bg-(--clay-dot-sage)" />
+      <span aria-hidden="true" className="flex items-center gap-2">
+        <span className="size-3 rounded-full bg-(--clay-dot-clay)" />
+        <span className="size-3 rounded-full bg-(--clay-dot-honey)" />
+        <span className="size-3 rounded-full bg-(--clay-dot-sage)" />
       </span>
       <span className="min-w-0 flex-1 truncate font-display text-[17px] text-ink">{title}</span>
       {generationLabel ? (

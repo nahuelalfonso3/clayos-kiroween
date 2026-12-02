@@ -54,7 +54,7 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
     <div className="mx-auto flex w-[min(640px,calc(100vw-32px))] flex-col gap-2 font-ui text-ink">
       <form
         onSubmit={submit}
-        className="flex h-16 items-center gap-3 rounded-full border border-border bg-field pr-2 pl-5 shadow-(--clay-shadow-window)"
+        className="flex h-16 items-center gap-3 rounded-full border border-border bg-field pr-2 pl-5 shadow-(--clay-shadow-window) focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
       >
         <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-accent" />
         <input
@@ -65,7 +65,7 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
           onChange={(e) => setValue(e.target.value)}
           placeholder={t("request-bar.placeholder")}
           aria-label={t("request-bar.label")}
-          className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
+          className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted "
         />
         <button
           type="submit"

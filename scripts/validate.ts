@@ -52,6 +52,7 @@ import { readFileSync, readdirSync, realpathSync, statSync, type Dirent } from "
 import { join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { toFieldErrors, type FieldError } from "../src/core/genome/validate";
+import { simulatedWeekSchemaWithKeys } from "../src/core/simulation/week-schema";
 import { checkAa } from "../src/core/visual/contrast";
 import { VisualGenomeSchema, type VisualGenome } from "../src/core/visual/schema";
 import {
@@ -146,6 +147,7 @@ const TEXT_EXTENSIONS: ReadonlySet<string> = new Set([
   ".txt",
   ".yaml",
   ".yml",
+  ".webmanifest",
 ]);
 
 function compare(a: string, b: string): number {
@@ -202,9 +204,12 @@ function discoverJsonFiles(rootDir: string): string[] {
   return [...found].sort(compare);
 }
 
-/** Every text file under `src/`, for the scans (each scan filters the paths it applies to). */
+/**
+ * Every text file under `src/` and `public/`, for the scans (each scan filters the paths it
+ * applies to). Binary files (PNG, fonts) are skipped by extension.
+ */
 function readSourceFiles(rootDir: string): SourceFile[] {
-  return listFiles(rootDir, "src")
+  return [...listFiles(rootDir, "src"), ...listFiles(rootDir, "public")]
     .filter((path) => TEXT_EXTENSIONS.has(posix.extname(path).toLowerCase()))
     .map((path) => ({ path, content: readFileSync(join(rootDir, path), "utf8") }));
 }
@@ -235,6 +240,19 @@ function loadJson(rootDir: string, path: string): LoadedJson {
     const reason = error instanceof Error ? error.message : String(error);
     return { ok: false, message: `invalid JSON: ${oneLine(reason)}` };
   }
+}
+
+/** The keys of `src/i18n/en.json` (flat catalog). Empty when the file is missing or unreadable. */
+function catalogKeys(rootDir: string): ReadonlySet<string> {
+  const loaded = loadJson(rootDir, "src/i18n/en.json");
+  if (!loaded.ok || loaded.value === null || typeof loaded.value !== "object") return new Set();
+  return new Set(Object.keys(loaded.value));
+}
+
+/** The Visual_Genomes a parsed Simulated_Week holds: the genome of every `born` visual record. */
+function weekVisualGenomes(week: unknown): VisualGenome[] {
+  const visuals = (week as { records: { visuals: readonly { kind: string; genome?: VisualGenome }[] } }).records.visuals;
+  return visuals.flatMap((record) => (record.kind === "born" && record.genome ? [record.genome] : []));
 }
 
 // ---------------------------------------------------------------------------
@@ -274,12 +292,25 @@ export function runValidation(
       continue;
     }
 
-    const parsed = entry.schema.safeParse(loaded.value);
+    // A Simulated_Week also needs every event key to exist in en.json (Requirement 9.5).
+    const isWeek = entry.schemaName === "simulated-week";
+    const activeSchema = isWeek ? simulatedWeekSchemaWithKeys(catalogKeys(rootDir)) : entry.schema;
+    const parsed = activeSchema.safeParse(loaded.value);
     if (!parsed.success) {
       schema.push({ file, schemaName: entry.schemaName, errors: toFieldErrors(parsed.error) });
       continue;
     }
     validated.push(file);
+
+    // Every Visual_Genome the week holds (born visual records) must pass AA too.
+    if (isWeek) {
+      const failing = weekVisualGenomes(parsed.data).flatMap((genome) => {
+        const aa = checkAa(genome);
+        return aa.pass ? [] : aa.failing;
+      });
+      if (failing.length > 0) contrast.push({ file, failing });
+      continue;
+    }
 
     // `checkAa` needs a parsed visual genome, so it only runs for files that passed the schema.
     if (entry.schema === VisualGenomeSchema) {

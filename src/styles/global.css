@@ -59,3 +59,28 @@
   --clay-shadow-window: 0 24px 48px -24px color-mix(in srgb, var(--clay-color-ink) 28%, transparent);
   --clay-surface-translucent: color-mix(in srgb, var(--clay-color-surface) 82%, transparent);
 }
+
+/*
+ * Text scale of the design language: 12, 13, 14, 15, 17, 20, 26, 32, 46 and 60 px.
+ * Tailwind's default names map onto it so no utility lands off the scale.
+ */
+@theme {
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-3xl: 32px;
+  --text-4xl: 46px;
+  --text-5xl: 60px;
+}
+
+/*
+ * One visible focus ring for every control: the accent color reaches 3:1
+ * against ground, surface and field in Arcilla viva, Dusk and Library.
+ */
+:focus-visible {
+  outline: 2px solid var(--clay-color-accent);
+  outline-offset: 2px;
+}

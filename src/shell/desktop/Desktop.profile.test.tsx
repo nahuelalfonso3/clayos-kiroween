@@ -64,14 +64,14 @@ async function startOwn(): Promise<void> {
 
 describe("Desktop profile flow", () => {
   it("starts in the demo when there is no Device_Record", async () => {
-    render(<Desktop clock={at(9)} />);
+    render(<Desktop week={null} clock={at(9)} />);
     await ready();
     expect(profile()).toBe(DEMO_PROFILE_ID);
     expect(dockLabels()).toContain(demoTile(0));
   });
 
   it("Start your own ClayOS closes windows, empties the Dock, posts the welcome and focuses the Request_Bar", async () => {
-    render(<Desktop clock={at(9)} />);
+    render(<Desktop week={null} clock={at(9)} />);
     await ready();
     fireEvent.click(within(dock()).getByRole("button", { name: demoTile(0) }));
     expect(windowEl(DEMO_GENOMES[0]!.id)).not.toBeNull();
@@ -86,7 +86,7 @@ describe("Desktop profile flow", () => {
   });
 
   it("sends the Own_Profile id in a birth request", async () => {
-    render(<Desktop clock={at(9)} />);
+    render(<Desktop week={null} clock={at(9)} />);
     await startOwn();
     const own = profile();
     fireEvent.change(screen.getByLabelText(t("request-bar.label")), { target: { value: "a reading log" } });
@@ -96,7 +96,7 @@ describe("Desktop profile flow", () => {
   });
 
   it("Back to the demo restores the Demo_Genomes and Open my ClayOS returns to the Own_Profile", async () => {
-    render(<Desktop clock={at(9)} />);
+    render(<Desktop week={null} clock={at(9)} />);
     await startOwn();
     const own = profile();
 
@@ -113,7 +113,7 @@ describe("Desktop profile flow", () => {
   });
 
   it("opening the demo at 22:00 lands in Night with one switch Notification", async () => {
-    render(<Desktop clock={at(22)} />);
+    render(<Desktop week={null} clock={at(22)} />);
     await ready();
     const title = t("environment.switched.title", { name: t("environment.name.night") });
     await screen.findByText(title);
@@ -121,7 +121,7 @@ describe("Desktop profile flow", () => {
   });
 
   it("the Settings_Tile opens the Settings_Window and a second press focuses it", async () => {
-    render(<Desktop clock={at(9)} />);
+    render(<Desktop week={null} clock={at(9)} />);
     await ready();
     openSettings();
     const settings = await screen.findByRole("region", { name: t("settings.title") });
@@ -136,7 +136,7 @@ describe("Desktop profile flow", () => {
   });
 
   it("Share my week opens the Share_Window; What I know about you opens the Memory_Window", async () => {
-    render(<Desktop clock={at(9)} />);
+    render(<Desktop week={null} clock={at(9)} />);
     await ready();
     openSettings();
     await press(t("settings.open-share"));

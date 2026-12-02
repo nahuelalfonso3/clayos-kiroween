@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { DEMO_PROFILE_ID, createInMemoryStore, createIndexedDbStore, isOwnProfileId } from "../../core/store";
 import type { DataStore, SystemSourceFeed } from "../../core/store";
@@ -10,6 +10,8 @@ import {
   type DeviceRecord,
 } from "../profile/device-record";
 import { startOwnProfile } from "../profile/profile-switch";
+import { createTourRecordStore, type TourRecordStore } from "../judge-tour/tour-record";
+import { initialTourState, tourReducer, type TourAction, type TourRecord } from "../judge-tour/tour-state";
 import { createIdbKeyvalBackend } from "../store/idb-keyval-backend";
 import {
   ProfileDesktop,
@@ -17,6 +19,8 @@ import {
   type KitEventSink,
   type RequestHandler,
 } from "./ProfileDesktop";
+
+import type { ParsedSimulatedWeek } from "../../core/simulation/week-schema";
 
 export type { InstalledApp, KitEventSink, RequestHandler };
 
@@ -27,6 +31,10 @@ export interface DesktopProps {
   readonly sink?: KitEventSink;
   /** Replaces the starting app list; the Active_Profile decides it otherwise. */
   readonly installedApps?: readonly InstalledApp[];
+  /** The Simulated_Week for the demo Profile; `null` skips it. Defaults to the bundled week. */
+  readonly week?: ParsedSimulatedWeek | null;
+  /** Where the Judge_Tour record lives; tests inject one (for example pre-dismissed). */
+  readonly tourRecordStore?: TourRecordStore;
 }
 
 const DB_NAME = "clayos";
@@ -55,6 +63,8 @@ export function Desktop({
   onRequest,
   sink,
   installedApps,
+  week,
+  tourRecordStore,
 }: DesktopProps): ReactNode {
   const random = useMemo<Random>(() => randomProp ?? createRandom(drawSeed()), [randomProp]);
   const device = useMemo(() => createDeviceRecordStore(), []);
@@ -64,6 +74,53 @@ export function Desktop({
   const [profileId, setProfileId] = useState<string>(DEMO_PROFILE_ID);
   const [unsaved, setUnsaved] = useState(false);
   const [welcomeId, setWelcomeId] = useState<string | null>(null);
+  const tourStore = useMemo(() => tourRecordStore ?? createTourRecordStore(), [tourRecordStore]);
+  const tourRecord = useRef<TourRecord>({ dismissed: false });
+  // Null until the record is read, so a dismissed card never flashes.
+  const [tourVisible, setTourVisible] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      let saved: TourRecord | null = null;
+      try {
+        saved = await tourStore.read();
+      } catch {
+        saved = null;
+      }
+      if (cancelled) return;
+      tourRecord.current = { dismissed: initialTourState(saved).dismissed };
+      setTourVisible(tourReducer(tourRecord.current, "osOpened").cardVisible);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [tourStore]);
+
+  // A Profile switch re-applies the stored record: a dismissed tour stays hidden.
+  const firstProfile = useRef(true);
+  useEffect(() => {
+    if (firstProfile.current) {
+      firstProfile.current = false;
+      return;
+    }
+    setTourVisible((current) =>
+      current === null ? null : tourReducer(tourRecord.current, "profileSwitched").cardVisible,
+    );
+  }, [profileId]);
+
+  const tourDispatch = useCallback(
+    (action: TourAction): void => {
+      const next = tourReducer(tourRecord.current, action);
+      setTourVisible(next.cardVisible);
+      if (action === "dismissed") {
+        tourRecord.current = { dismissed: true };
+        // A failed write keeps the card hidden for this session.
+        void tourStore.write({ dismissed: true }).catch(() => {});
+      }
+    },
+    [tourStore],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -139,9 +196,11 @@ export function Desktop({
       }}
       clock={clock}
       random={random}
+      tour={{ visible: tourVisible === true, dispatch: tourDispatch }}
       {...(onRequest ? { onRequest } : {})}
       {...(sink ? { sink } : {})}
       {...(installedApps ? { installedApps } : {})}
+      {...(week !== undefined ? { week } : {})}
     />
   );
 }

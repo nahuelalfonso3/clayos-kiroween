@@ -1,0 +1,11 @@
+---
+/**
+ * Preloads the two fonts every page paints first (display and UI, regular
+ * weight), so the swap from the fallback happens before first paint in the
+ * common case and shifts nothing already shown.
+ */
+import display from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import ui from "@fontsource/geist/files/geist-latin-400-normal.woff2?url";
+---
+<link rel="preload" as="font" type="font/woff2" href={display} crossorigin="anonymous" />
+<link rel="preload" as="font" type="font/woff2" href={ui} crossorigin="anonymous" />

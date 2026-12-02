@@ -20,5 +20,7 @@ These numbers also feed the "How Kiro built ClayOS" section of the write-up.
 | 6 · environments-memory-pilot | requirements, design and tasks (one review round: the calendar keeps only start and end times, looks change only through the visual acceptance gate) | Claude Opus 5.5 (High effort) | 115 | 1,759 |
 | 6 · environments-memory-pilot | 16 tasks in one pass (72 min): environments from the clock and an imported calendar, "What I know about you" with delete-cascade, Focused / Free, "Start your own ClayOS", "Share my week", the pilot note and the deploy-by-hand guide: 192 test files, 2,323 tests passing | Claude Sonnet 5.5 (Medium effort) | 203 | 1,962 |
 | 6 · environments-memory-pilot | three polish fixes found in a browser: births counted only inside the week, an honest Night reason, a taller Settings window | Claude Sonnet 5.5 (Medium effort) | 9 | 1,971 |
+| 7 · demo-and-polish | requirements, design and tasks (honest labels for the simulated week, a QR placeholder until the real address exists) | Claude Opus 5.5 (High effort) | 90 | 2,061 |
+| 7 · demo-and-polish | 17 tasks in one pass (2 h 11 min): landing page, judge tour, installable PWA with a service worker, `npm run simulate-week` with the real engine, the "Simulated week" time slider, a polish pass and a demo-keeper run with every check passing: 222 test files, 2,525 tests passing | Claude Sonnet 5.5 (Medium effort) | 212 | 2,273 |
 
-Remaining before Spec 7: about 2,029 for Specs 7–8.
+Remaining before Spec 8: about 1,727 for Spec 8.

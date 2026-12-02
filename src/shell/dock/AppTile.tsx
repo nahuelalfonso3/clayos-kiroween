@@ -14,7 +14,7 @@ const TILE =
 /** One App_Tile: serif monogram, with an accent dot under it while the app has an open window. */
 export function AppTile({ label, monogram, open, onPress }: AppTileProps): ReactNode {
   return (
-    <div className="flex shrink-0 flex-col items-center gap-0.5">
+    <div className="flex shrink-0 flex-col items-center gap-1">
       <button
         type="button"
         aria-label={label}

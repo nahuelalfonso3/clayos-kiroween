@@ -15,7 +15,7 @@ export function ResizeHandle({ title, t, onResizeStart }: ResizeHandleProps) {
       aria-label={t("window.resize", { title })}
       title={t("window.resize", { title })}
       onPointerDown={onResizeStart}
-      className="absolute right-0 bottom-0 flex size-11 cursor-nwse-resize touch-none items-end justify-end p-1.5 text-muted"
+      className="absolute right-0 bottom-0 flex size-11 cursor-nwse-resize touch-none items-end justify-end p-2 text-muted"
     >
       <svg
         aria-hidden="true"

@@ -12,8 +12,8 @@ function withBlock(block: unknown): AppGenome {
 }
 
 describe("INTERNAL_COLLECTIONS", () => {
-  it("lists the eleven collections the shell keeps for itself", () => {
-    expect(INTERNAL_COLLECTIONS).toHaveLength(11);
+  it("lists the twelve collections the shell keeps for itself", () => {
+    expect(INTERNAL_COLLECTIONS).toHaveLength(12);
     expect([...INTERNAL_COLLECTIONS]).toEqual([
       "apps",
       "unborn",
@@ -26,12 +26,27 @@ describe("INTERNAL_COLLECTIONS", () => {
       "environment-use",
       "study-blocks",
       "settings",
+      "demo-week",
     ]);
   });
 
   it.each(["specimens", "tasks", "selections", "visuals", "look-signals", "environment", "environment-use", "study-blocks", "settings"])("rejects a binding to %s", (name) => {
     const g = withBlock({ id: "x", type: "list", props: {}, reads: name });
     expect(isBindableGenome(g, [...SCHEMA, { name, fields: [], systemSource: false }], undefined)).toBe(false);
+  });
+});
+
+describe("demo-week", () => {
+  const schema = [...SCHEMA, { name: "demo-week", fields: [], systemSource: false }];
+
+  it("is not bindable for reading", () => {
+    const g = withBlock({ id: "x", type: "list", props: {}, reads: "demo-week" });
+    expect(isBindableGenome(g, schema, undefined)).toBe(false);
+  });
+
+  it("is not bindable for writing", () => {
+    const g = withBlock({ id: "x", type: "form", props: { fields: [] }, writes: "demo-week" });
+    expect(isBindableGenome(g, schema, undefined)).toBe(false);
   });
 });
 
