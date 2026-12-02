@@ -17,5 +17,8 @@ These numbers also feed the "How Kiro built ClayOS" section of the write-up.
 | 4 · evolution-engine | two polish rounds found by running a live trial in a browser: plurals, result card, lab layout, close-result message | Claude Sonnet 5.5 | 7 | 1,380 |
 | 5 · visual-dna | requirements, design and tasks (one review round: honest "Example" labels for the shipped looks, a record-only flag so the demo's recordings stay untouched) | Claude Opus 5.5 (High effort) | 126 | 1,506 |
 | 5 · visual-dna | 14 tasks in one pass (48 min): one acceptance gate for every look, `/api/visual`, the pure look detector, the Visual DNA window and a real recording of "make it feel like a library at night"; then two wording fixes: 158 test files, 2,067 tests passing | Claude Sonnet 5.5 (Medium effort) | 138 | 1,644 |
+| 6 · environments-memory-pilot | requirements, design and tasks (one review round: the calendar keeps only start and end times, looks change only through the visual acceptance gate) | Claude Opus 5.5 (High effort) | 115 | 1,759 |
+| 6 · environments-memory-pilot | 16 tasks in one pass (72 min): environments from the clock and an imported calendar, "What I know about you" with delete-cascade, Focused / Free, "Start your own ClayOS", "Share my week", the pilot note and the deploy-by-hand guide: 192 test files, 2,323 tests passing | Claude Sonnet 5.5 (Medium effort) | 203 | 1,962 |
+| 6 · environments-memory-pilot | three polish fixes found in a browser: births counted only inside the week, an honest Night reason, a taller Settings window | Claude Sonnet 5.5 (Medium effort) | 9 | 1,971 |
 
-Remaining before Spec 6: about 2,356 for Specs 6–8.
+Remaining before Spec 7: about 2,029 for Specs 7–8.
