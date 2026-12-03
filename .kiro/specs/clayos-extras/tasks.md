@@ -428,6 +428,21 @@ A few points fixed here because the existing code needs them:
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.4, 18.3, 18.4_
 
+- [x] 20. Fix two problems found in the browser preview of the finished build
+  - [x] 20.1 Make the recorded piece demo actually grow on the Desktop
+    - Found in a preview of `.vercel/output/static` (built after 19.2): Request_Bar chip "A sketch pad I can draw on with my finger" → Not_Yet card → Evolution lab → Unborn species → "Try growing it" shows "The piece I wrote didn't pass my checks" and no Piece_Frame appears, with no network call. Cause: `scripts/record-cache.ts` offers and names the species `sketch-pad` (`PIECE_DEMO_SPECIES`), so the recorded piece reads and writes `sketch-pad`, but `growUnborn` in `src/shell/pieces/grow-piece.ts` derives the species `a-sketch-pad` from the request and only offers that Collection, so the device-side binding check rejects the cached piece
+    - Move the species rule into one pure exported function in `src/core/pieces/` and use it in both `growUnborn` and the Record_Cache_Script, so a recorded piece always binds to the Collection the shell offers; keep the cache file name stable or update every reference to it
+    - Add an example test that grows the Piece_Demo_Request from the bundled Piece_Cache through `growUnborn` (FakeAiProvider not called, no network) and gets `ok: true` with the piece's `reads`/`writes` equal to the offered species Collection; extend the `demo-keeper` piece-cache check (`.kiro/agents/demo-keeper.md`) to say the recorded piece's `reads`/`writes` must equal that species
+    - The current `src/demo/cache/pieces/sketch-pad.json` was recorded with the old species, so after the change stop and ask the user to run `npm run record-cache -- --only=pieces` again by hand; never edit or write a cache entry by hand
+    - _Requirements: 11.2, 11.3, 12.2, 12.5_
+  - [x] 20.2 No environment notification on first open when nothing moved
+    - Found in the same preview: opening `/os` for the first time at midday shows "Switched to your Everyday environment — It's 15:42, so every app is back in its usual place." with Undo, although no app moved and the user did nothing. `applySwitch` in `src/shell/environments/environment-host.ts` notifies for the first `stepEnvironment` result after boot
+    - The first environment chosen at boot (no previous environment, or the same environment as last time) is applied silently: Top_Bar label and arrangement as today, no notification, nothing to undo; later switches notify exactly as now; the Simulated_Week log is unchanged
+    - Example tests for both cases (silent first application; a later switch still notifies with Undo)
+    - _Requirements: Spec 6 environment notifications (no change to their wording)_
+  - [x] 20.3 Checkpoint - preview fixes
+    - After the user's new recording: rerun the Demo_Keeper and append the report; `npm test`, `npm run validate` and `npm run build` exit 0 with no environment variables set. Ask the user if questions arise.
+
 ## Notes
 
 - Every task is required, tests included, matching Specs 4 to 7: no task carries the optional `*` marker.
@@ -486,7 +501,9 @@ A few points fixed here because the existing code needs them:
     { "id": 40, "tasks": ["18.1"] },
     { "id": 41, "tasks": ["18.2"] },
     { "id": 42, "tasks": ["19.1"] },
-    { "id": 43, "tasks": ["19.2"] }
+    { "id": 43, "tasks": ["19.2"] },
+    { "id": 44, "tasks": ["20.1", "20.2"] },
+    { "id": 45, "tasks": ["20.3"] }
   ]
 }
 ```

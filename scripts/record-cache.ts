@@ -36,7 +36,7 @@ import { DEFAULT_VISUAL_GENOME } from "../src/core/visual/default";
 import { VISUAL_FIXED_PROMPT } from "../src/pages/api/_visual/prompt";
 import { VISUAL_DEMO_REQUEST, VisualCacheEntrySchema } from "../src/pages/api/_visual/visual-cache";
 import { runVisual } from "../src/pages/api/_visual/visual-pipeline";
-import { PieceCacheEntrySchema } from "../src/core/pieces";
+import { PieceCacheEntrySchema, pieceSpeciesOf } from "../src/core/pieces";
 import { PIECE_DEMO_REQUEST } from "../src/demo/piece-demo";
 import { runPiece } from "../src/pages/api/_piece/piece-pipeline";
 import { PIECE_FIXED_PROMPT } from "../src/pages/api/_piece/piece-prompt";
@@ -239,8 +239,10 @@ async function recordVisual(args: RecordContext & { visualOutDir: string }): Pro
   }
 }
 
-/** The species of the Piece_Demo_Request; names both cache files and the demo Piece_Collection. */
-const PIECE_DEMO_SPECIES = "sketch-pad";
+/** The species of the Piece_Demo_Request: the same rule the shell uses, so the Piece binds to what it offers. */
+const PIECE_DEMO_SPECIES = pieceSpeciesOf(PIECE_DEMO_REQUEST);
+/** Stable name of both cache files; independent of the species. */
+const PIECE_DEMO_FILE = "sketch-pad";
 
 /**
  * Records the Birth_Answer and the Piece for the Piece_Demo_Request. Writes both files or
@@ -300,7 +302,7 @@ async function recordPieces(args: RecordContext & { outDir: string; pieceOutDir:
   try {
     await mkdir(outDir, { recursive: true });
     await mkdir(pieceOutDir, { recursive: true });
-    const name = `${safeFileName(PIECE_DEMO_SPECIES)}.json`;
+    const name = `${safeFileName(PIECE_DEMO_FILE)}.json`;
     await writeFile(`${outDir.replace(/\/$/, "")}/${name}`, `${JSON.stringify(birthEntry.data, null, 2)}\n`, "utf8");
     await writeFile(`${pieceOutDir.replace(/\/$/, "")}/${name}`, `${JSON.stringify(pieceEntry.data, null, 2)}\n`, "utf8");
     print(`${label} | ${birthModel} | ${pieceModel} | written: birth/${name}, pieces/${name}`);

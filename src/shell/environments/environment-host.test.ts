@@ -14,8 +14,27 @@ function stored(over: Record<string, unknown>): unknown[] {
 }
 
 describe("EnvironmentHost", () => {
-  it("opening at 22:00 switches to Night, wears Dusk and posts one Notification with an Undo", () => {
+  it("opening for the first time at 22:00 applies Night and Dusk silently, with nothing to undo", () => {
     const h = harness({ now: NIGHT });
+    expect(h.host.getState().state.current).toBe("night");
+    expect(h.lookHost.getState().currentId).toBe("visual-dusk");
+    expect(h.notes).toEqual([]);
+    expect(h.host.getState().reason).toBeNull();
+  });
+
+  it("opening with Everyday stored at midday, when no app moves, posts nothing", () => {
+    const h = harness({
+      now: "2025-03-07T12:00:00.000Z",
+      environment: stored({ current: "morning", since: "2025-03-07T07:00:00.000Z" }),
+    });
+    expect(h.host.getState().state.current).toBe("everyday");
+    expect(h.notes).toEqual([]);
+  });
+
+  it("a later switch to Night still posts one Notification with an Undo", () => {
+    const h = harness({ now: "2025-03-07T12:00:00.000Z" });
+    h.setNow(NIGHT);
+    h.tick();
     expect(h.host.getState().state.current).toBe("night");
     expect(h.lookHost.getState().currentId).toBe("visual-dusk");
     expect(h.notes).toHaveLength(1);
@@ -32,7 +51,9 @@ describe("EnvironmentHost", () => {
   });
 
   it("a minute tick into Morning dismisses the Night Notification and posts a new one", () => {
-    const h = harness({ now: NIGHT });
+    const h = harness({ now: "2025-03-07T12:00:00.000Z" });
+    h.setNow(NIGHT);
+    h.tick();
     const nightId = h.notes[0]!.id;
     h.setNow(MORNING);
     h.tick();
@@ -43,7 +64,9 @@ describe("EnvironmentHost", () => {
   });
 
   it("Undo restores Everyday and Arcilla viva, and the next tick keeps Everyday", () => {
-    const h = harness({ now: NIGHT });
+    const h = harness({ now: "2025-03-07T12:00:00.000Z" });
+    h.setNow(NIGHT);
+    h.tick();
     h.notes[0]!.undo!();
     expect(h.host.getState().state.current).toBe("everyday");
     expect(h.lookHost.getState().currentId).toBe(DEFAULT_VISUAL_GENOME.id);
@@ -54,7 +77,9 @@ describe("EnvironmentHost", () => {
   });
 
   it("Undo after a hand edit keeps the look and posts the too-late line", () => {
-    const h = harness({ now: NIGHT });
+    const h = harness({ now: "2025-03-07T12:00:00.000Z" });
+    h.setNow(NIGHT);
+    h.tick();
     h.lookHost.editGene({ path: "colors.accent", value: "#8F4A28" }, "Accent");
     const editedId = h.lookHost.getState().currentId;
     h.notes[0]!.undo!();

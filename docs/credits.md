@@ -22,5 +22,10 @@ These numbers also feed the "How Kiro built ClayOS" section of the write-up.
 | 6 · environments-memory-pilot | three polish fixes found in a browser: births counted only inside the week, an honest Night reason, a taller Settings window | Claude Sonnet 5.5 (Medium effort) | 9 | 1,971 |
 | 7 · demo-and-polish | requirements, design and tasks (honest labels for the simulated week, a QR placeholder until the real address exists) | Claude Opus 5.5 (High effort) | 90 | 2,061 |
 | 7 · demo-and-polish | 17 tasks in one pass (2 h 11 min): landing page, judge tour, installable PWA with a service worker, `npm run simulate-week` with the real engine, the "Simulated week" time slider, a polish pass and a demo-keeper run with every check passing: 222 test files, 2,525 tests passing | Claude Sonnet 5.5 (Medium effort) | 212 | 2,273 |
+| 8 · extras | requirements, design and tasks (requirements drafted outside Kiro because typed input wasn't available that day, and the file says so; design and tasks by Kiro; one start on Auto cancelled) | Claude Opus 5.5 (High effort) | 64 | 2,337 |
+| 8 · extras | tasks 1 to 19 in four runs (Kiro closed once mid-run): hybrids, Español, voice requests, model-written pieces in a sandbox, end-to-end encrypted phone sync, README and a demo-keeper run with every check passing; task 19.0 was added after a real recording hit the 4,096-token output limit: 258 test files, 2,815 tests passing | Claude Sonnet 5.5 (Medium effort) | 109 (runs 2 to 4; run 1 not shown) | 2,446 |
+| 8 · extras | task 20: two fixes found by opening the build in a browser (the recorded piece bound to the wrong species, a false environment notice on first open): 2,818 tests passing | Claude Sonnet 5.5 (Medium effort) | 17 | 2,463 |
 
-Remaining before Spec 8: about 1,727 for Spec 8.
+Spec 8's first run (tasks 1 to 12, 1 h 31 min) ended when Kiro closed and showed no credit estimate, so the totals above leave it out.
+
+Remaining: about 1,537, less whatever that first run used.

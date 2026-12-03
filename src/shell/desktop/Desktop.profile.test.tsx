@@ -112,12 +112,12 @@ describe("Desktop profile flow", () => {
     expect(dockLabels()).not.toContain(demoTile(0));
   });
 
-  it("opening the demo at 22:00 lands in Night with one switch Notification", async () => {
+  it("opening the demo at 22:00 lands in Night without a switch Notification", async () => {
     render(<Desktop week={null} clock={at(22)} />);
     await ready();
     const title = t("environment.switched.title", { name: t("environment.name.night") });
-    await screen.findByText(title);
-    expect(screen.getAllByText(title)).toHaveLength(1);
+    expect((await screen.findAllByText(t("environment.name.night"))).length).toBeGreaterThan(0);
+    expect(screen.queryByText(title)).toBeNull();
   });
 
   it("the Settings_Tile opens the Settings_Window and a second press focuses it", async () => {

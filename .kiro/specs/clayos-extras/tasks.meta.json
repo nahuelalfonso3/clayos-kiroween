@@ -1316,6 +1316,64 @@
         "chatSessionId": "sess_e88216df-2e7d-4112-aa14-f01ba1570c19",
         "timestamp": 1796267217128
       }
+    ],
+    "20.1 Make the recorded piece demo actually grow on the Desktop": [
+      {
+        "executionId": "0f87d63f-0c7b-4de9-92f8-337fc68685bc",
+        "chatSessionId": "sess_d8008207-c71d-45b3-93e3-f1cb9b939567",
+        "timestamp": 1796325050382
+      },
+      {
+        "executionId": "0f87d63f-0c7b-4de9-92f8-337fc68685bc",
+        "chatSessionId": "sess_d8008207-c71d-45b3-93e3-f1cb9b939567",
+        "timestamp": 1796325054773
+      },
+      {
+        "executionId": "a3b4ffcc-ae87-4776-82da-59bdba80bd4d",
+        "chatSessionId": "sess_d18d58ac-3393-49d0-be90-b1462aaff7b4",
+        "timestamp": 1796325966152
+      }
+    ],
+    "20.2 No environment notification on first open when nothing moved": [
+      {
+        "executionId": "0f87d63f-0c7b-4de9-92f8-337fc68685bc",
+        "chatSessionId": "sess_d8008207-c71d-45b3-93e3-f1cb9b939567",
+        "timestamp": 1796325050475
+      },
+      {
+        "executionId": "0f87d63f-0c7b-4de9-92f8-337fc68685bc",
+        "chatSessionId": "sess_d8008207-c71d-45b3-93e3-f1cb9b939567",
+        "timestamp": 1796325055293
+      },
+      {
+        "executionId": "0f87d63f-0c7b-4de9-92f8-337fc68685bc",
+        "chatSessionId": "sess_d8008207-c71d-45b3-93e3-f1cb9b939567",
+        "timestamp": 1796325213761
+      }
+    ],
+    "20.3 Checkpoint - preview fixes": [
+      {
+        "executionId": "0f87d63f-0c7b-4de9-92f8-337fc68685bc",
+        "chatSessionId": "sess_d8008207-c71d-45b3-93e3-f1cb9b939567",
+        "timestamp": 1796325050513
+      },
+      {
+        "executionId": "a3b4ffcc-ae87-4776-82da-59bdba80bd4d",
+        "chatSessionId": "sess_d18d58ac-3393-49d0-be90-b1462aaff7b4",
+        "timestamp": 1796325994565
+      },
+      {
+        "executionId": "a3b4ffcc-ae87-4776-82da-59bdba80bd4d",
+        "chatSessionId": "sess_d18d58ac-3393-49d0-be90-b1462aaff7b4",
+        "timestamp": 1796326171049
+      }
+    ],
+    "20. Fix two problems found in the browser preview of the finished build": [
+      {
+        "executionId": "a3b4ffcc-ae87-4776-82da-59bdba80bd4d",
+        "chatSessionId": "sess_d18d58ac-3393-49d0-be90-b1462aaff7b4",
+        "timestamp": 1796326171099
+      }
     ]
   }
 }

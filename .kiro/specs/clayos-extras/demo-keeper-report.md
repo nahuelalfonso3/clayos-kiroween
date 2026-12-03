@@ -52,3 +52,28 @@ None.
 
 ### Status
 The latest run is PASS for every check. Caveats: walk the built app once with no key and call `GET /api/health` before recording; commit the new cache files.
+
+## Run 3 (task 20.3, after the preview fixes)
+
+Overall: PASS on every check that could be run. Checks 6 and 7 are verified by tests only (no browser or server). No files were changed, `.env` was not read and no cache entry was written.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | `npm run build` and `npm test` | PASS | Build "Complete!", `sw.js` lists 70 files. Tests: 258 files, 2818 tests passed. Run with no environment variables. |
+| 2 | `npm run validate` | PASS | "validate: OK (29 files validated)". |
+| 3 | Birth cache (six Demo_Path_Requests) | PASS | All six match by Cache_Key, all `buildable`, each with `recordedWith` `claude-sonnet-5-5` and an ISO UTC `recordedAt`. The two water entries share a key (duplicate, harmless). |
+| 4 | Mutation cache | PASS | Every Genome_Content_Key of the nine genomes has an entry. `simulated-week.json` exists; its Week_Incumbents share keys with demo genomes. |
+| 5a | Visual cache | PASS | `library-at-night.json` matches; `acceptVisual` returns `accepted`. |
+| 5b | Piece cache | PASS | `sketch-pad.json` reads/writes `a-sketch-pad`, `recordedAt` 2026-12-03T19:24:20.831Z, passes `PieceCacheEntrySchema` and validate. Not_Yet birth entry `birth/sketch-pad.json` exists. |
+| 6 | Demo path from cache alone | PASS (by tests) | Not verified in a browser: judge tour once, Dev News "You're up to date.", "Early result" label, extinction in the slider, environment Undo, fact deletion. |
+| 7 | `/api/health` | PASS (by unit test) | `handle-health.test.ts` passes; live endpoint not called. |
+| 8 | No custom cursor, logos or keys | PASS | No `cursor: url(`/`cursor: none`; only a fake `sk-ant-` key in a test; `.env` ignored, `.kiro` not. |
+
+### FAILs and fix
+None.
+
+### Fixes applied in this run
+None.
+
+### Status
+Latest run is PASS. `npm test`, `npm run validate` and `npm run build` exit 0 with no environment variables set. Warning: set `PUBLIC_SITE_URL` to an https URL in Vercel so the landing QR renders.

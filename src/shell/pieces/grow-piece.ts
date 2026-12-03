@@ -3,10 +3,9 @@ import { latinName } from "../../core/evolution/latin-name";
 import { nextVersion } from "../../core/evolution/lineage";
 import type { EvolutionInput, Specimen } from "../../core/evolution/types";
 import { INTERNAL_COLLECTIONS } from "../../core/genome/bindable";
-import { pieceCheck, pieceGenome, type Piece } from "../../core/pieces";
+import { pieceCheck, pieceGenome, pieceSpeciesOf, type Piece } from "../../core/pieces";
 import type { CollectionSchema, DataStore, StoreRecord } from "../../core/store";
 import type { Clock } from "../../core/time/clock";
-import { kebabName } from "../../core/visual/stamping";
 import type { Translator } from "../../i18n/translate";
 import { APPS_COLLECTION, UNBORN_COLLECTION, type InstalledBirth } from "../birth/birth-handler";
 import type { ShellNotification } from "../notifications/notifications";
@@ -31,17 +30,8 @@ export interface GrowPieceDeps {
 
 export type GrowResult = { ok: true; undo: () => Promise<void> } | { ok: false; reasonKey: string };
 
-const MAX_SPECIES_CHARS = 24;
 const FAILED_OFFLINE = "piece.grow.failed.offline";
 const FAILED_REJECTED = "piece.grow.failed.rejected";
-
-/** A short species name from the request: its first three words as a kebab slug. */
-function speciesOf(request: string): string {
-  const words = request.trim().split(/\s+/).slice(0, 3).join(" ");
-  const slug = kebabName(words).slice(0, MAX_SPECIES_CHARS).replace(/-+$/, "");
-  const base = slug.length > 0 ? slug : "piece";
-  return INTERNAL_COLLECTIONS.includes(base) ? `${base}-piece` : base;
-}
 
 function str(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -57,7 +47,7 @@ export async function growUnborn(record: StoreRecord, deps: GrowPieceDeps): Prom
   const needs = str(record["needs"]);
   if (request.length === 0 || needs.length === 0) return { ok: false, reasonKey: "piece.grow.failed.invalid-input" };
 
-  const species = speciesOf(request);
+  const species = pieceSpeciesOf(request);
   const existing = store.listCollections(profileId).filter((c) => !INTERNAL_COLLECTIONS.includes(c.name));
   const speciesCollection: CollectionSchema = { name: species, fields: ["value", "at"], systemSource: false };
   const speciesIsNew = !existing.some((c) => c.name === species);

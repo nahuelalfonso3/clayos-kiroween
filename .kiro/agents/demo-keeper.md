@@ -34,6 +34,7 @@ Check, in this order, and report each as PASS or FAIL with the evidence:
    - Report FAIL naming the missing or rejected entry. The fix is `npm run record-cache -- --only=visual`.
    The piece cache is complete. `src/demo/cache/pieces/` must hold one Piece_Cache entry that answers the Piece_Demo_Request ("A sketch pad I can draw on with my finger"), and `src/demo/cache/birth/` must hold its Not_Yet birth entry.
    - Match it by Cache_Key (same rule as the birth cache).
+   - The recorded piece's `reads` and `writes` must each equal `pieceSpeciesOf("A sketch pad I can draw on with my finger")` (`a-sketch-pad`), the Collection the shell offers when it grows the species. Otherwise "Try growing it" fails the device-side check. Report FAIL and say to run `npm run record-cache -- --only=pieces` again.
    - The entry must pass the Piece_Check and `npm run validate`, carry a non-empty `recordedWith`, and carry a `recordedAt` that is an ISO 8601 UTC instant.
    - Until both entries exist the piece chip stays hidden (`PIECE_DEMO_READY` is false). That is not a failure of the chip, but this check must report FAIL.
    - Report FAIL naming the missing or rejected entry. The fix is `npm run record-cache -- --only=pieces`.

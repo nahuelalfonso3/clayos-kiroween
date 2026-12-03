@@ -96,8 +96,12 @@ interface LearnedSlot {
 const byStart = (a: StudyBlock, b: StudyBlock): number =>
   a.start < b.start ? -1 : a.start > b.start ? 1 : a.end < b.end ? -1 : a.end > b.end ? 1 : 0;
 
+const sameList = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((x, i) => x === b[i]);
+
 export function createEnvironmentHost(deps: EnvironmentHostDeps): EnvironmentHost {
   const { t, lookHost, timeZone } = deps;
+  const hadRecord = deps.initial.environment.length > 0;
   let state = loadEnvironmentState(deps.initial.environment, deps.clock.now());
   let loaded = loadStudyBlocks(deps.initial.studyBlocks);
   let blocks: StudyBlock[] = loaded.blocks;
@@ -174,19 +178,32 @@ export function createEnvironmentHost(deps: EnvironmentHostDeps): EnvironmentHos
     });
   };
 
-  const commitResult = (result: { state: EnvironmentState; switch: EnvironmentSwitch | null }): void => {
+  /** The first environment chosen at boot, when nothing moved, is applied without a notification. */
+  const applySilently = (sw: EnvironmentSwitch): void => {
+    saveState();
+    lookHost.wear(lookFor(state, sw.to));
+  };
+
+  const commitResult = (
+    result: { state: EnvironmentState; switch: EnvironmentSwitch | null },
+    boot = false,
+  ): void => {
     const changed = result.state !== state;
+    const before = boot && result.switch ? computeFeatured() : [];
     state = result.state;
-    if (result.switch) applySwitch(result.switch);
-    else if (changed) saveState();
+    if (result.switch) {
+      const quiet = boot && (!hadRecord || sameList(before, computeFeatured()));
+      if (quiet) applySilently(result.switch);
+      else applySwitch(result.switch);
+    } else if (changed) saveState();
     rebuild();
   };
 
-  const run = (): void => {
+  const run = (boot = false): void => {
     if (stopped) return;
     const ctx = context();
     lastMinute = Math.floor(ctx.at.getTime() / 60_000);
-    commitResult(stepEnvironment(state, ctx));
+    commitResult(stepEnvironment(state, ctx), boot);
   };
 
   const offLook = lookHost.onLookChange((change) => {
@@ -294,6 +311,6 @@ export function createEnvironmentHost(deps: EnvironmentHostDeps): EnvironmentHos
   };
 
   rebuild();
-  run();
+  run(true);
   return host;
 }

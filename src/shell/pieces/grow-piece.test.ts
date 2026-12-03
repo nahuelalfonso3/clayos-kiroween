@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PieceClient } from "../../ai/piece-client";
 import type { EvolutionInput } from "../../core/evolution/types";
+import { BUNDLED_PIECES } from "../../ai/bundled-cache";
+import { PIECE_DEMO_REQUEST } from "../../demo/piece-demo";
+import { lookupPieceCache, pieceSpeciesOf } from "../../core/pieces";
 import { PASSING_PIECE, REJECTED_PIECES } from "../../core/pieces/testing";
 import { DEMO_PROFILE_ID, createInMemoryStore, type StoreRecord } from "../../core/store";
 import { fixedClock } from "../../core/time/clock";
@@ -133,5 +136,18 @@ describe("growUnborn", () => {
     const result = await growUnborn(UNBORN, h.deps);
     expect(result.ok).toBe(true);
     expect((await h.ids(PIECES_COLLECTION)).sort()).toEqual([PASSING_PIECE.id, `${PASSING_PIECE.id}-2`].sort());
+  });
+
+  it("grows the Piece_Demo_Request from the bundled Piece_Cache, bound to the offered species", async () => {
+    const entry = lookupPieceCache(BUNDLED_PIECES, PIECE_DEMO_REQUEST);
+    if (!entry) throw new Error("no recorded piece: run `npm run record-cache -- --only=pieces`");
+    const species = pieceSpeciesOf(PIECE_DEMO_REQUEST);
+    const h = await harness(ok(entry.piece));
+    const unborn = { ...UNBORN, request: PIECE_DEMO_REQUEST };
+    await h.store.put(P, UNBORN_COLLECTION, unborn);
+    const result = await growUnborn(unborn, h.deps);
+    expect(result.ok).toBe(true);
+    expect(entry.piece.reads).toBe(species);
+    expect(entry.piece.writes).toBe(species);
   });
 });
