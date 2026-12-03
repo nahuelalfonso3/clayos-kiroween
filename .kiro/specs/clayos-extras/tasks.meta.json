@@ -1374,6 +1374,47 @@
         "chatSessionId": "sess_d18d58ac-3393-49d0-be90-b1462aaff7b4",
         "timestamp": 1796326171099
       }
+    ],
+    "21.1 One close control, no fake window buttons": [
+      {
+        "executionId": "ecbc7da3-a3f9-4bbc-a125-8dfdfbcff9a6",
+        "chatSessionId": "sess_411ca97b-1a7c-4fa4-a4c8-4590fc9373c8",
+        "timestamp": 1796328360028
+      },
+      {
+        "executionId": "ecbc7da3-a3f9-4bbc-a125-8dfdfbcff9a6",
+        "chatSessionId": "sess_411ca97b-1a7c-4fa4-a4c8-4590fc9373c8",
+        "timestamp": 1796328363125
+      },
+      {
+        "executionId": "ecbc7da3-a3f9-4bbc-a125-8dfdfbcff9a6",
+        "chatSessionId": "sess_411ca97b-1a7c-4fa4-a4c8-4590fc9373c8",
+        "timestamp": 1796328419757
+      }
+    ],
+    "21.2 Checkpoint - title bar": [
+      {
+        "executionId": "ecbc7da3-a3f9-4bbc-a125-8dfdfbcff9a6",
+        "chatSessionId": "sess_411ca97b-1a7c-4fa4-a4c8-4590fc9373c8",
+        "timestamp": 1796328360095
+      },
+      {
+        "executionId": "ecbc7da3-a3f9-4bbc-a125-8dfdfbcff9a6",
+        "chatSessionId": "sess_411ca97b-1a7c-4fa4-a4c8-4590fc9373c8",
+        "timestamp": 1796328446626
+      },
+      {
+        "executionId": "ecbc7da3-a3f9-4bbc-a125-8dfdfbcff9a6",
+        "chatSessionId": "sess_411ca97b-1a7c-4fa4-a4c8-4590fc9373c8",
+        "timestamp": 1796328497707
+      }
+    ],
+    "21. Remove the decorative dots from every window title bar": [
+      {
+        "executionId": "ecbc7da3-a3f9-4bbc-a125-8dfdfbcff9a6",
+        "chatSessionId": "sess_411ca97b-1a7c-4fa4-a4c8-4590fc9373c8",
+        "timestamp": 1796328497742
+      }
     ]
   }
 }

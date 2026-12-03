@@ -24,7 +24,7 @@ Warm, tactile, calm. Clay, paper and ink, with Apple-level polish. The system di
 - Shadows: `0 24px 48px -24px rgba(60,40,20,0.28)` for windows; nothing harsher.
 
 ## Components
-- **Window**: surface background, 1px border, 18px radius, 48px title bar with three dots in clay/honey/sage (`#D9A48A`, `#E4C99B`, `#AEB99C`), title, and the app's generation on the right ("Gen 4 · evolved 2 days ago"). Footer line explains why this version survived.
+- **Window**: surface background, 1px border, 18px radius, 48px title bar with the title on the left and the app's generation on the right ("Gen 4 · evolved 2 days ago"). Footer line explains why this version survived.
 - **Request bar**: centered, 64px tall, white field, clay "seed" dot, mic button, suggestion chips below.
 - **Dock**: floating, translucent surface, app tiles with two-letter serif monograms, a clay dot under open apps, dashed tile for "new app", ink tile for the Evolution lab.
 - **Notifications**: top right, short title + one-sentence reason + Undo / Why this?
