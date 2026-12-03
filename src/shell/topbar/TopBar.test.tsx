@@ -140,3 +140,20 @@ describe("TopBar", () => {
     });
   });
 });
+
+describe("TopBar over the wallpaper (5.3, 5.4)", () => {
+  const at = new Date("2025-11-26T07:42:10Z");
+  const base = { clock: fixedClock(at), t, startedAt: at, timeZone: "UTC" };
+
+  it("paints the header with the wallpaper plate", () => {
+    const { container } = render(<TopBar {...base} />);
+    expect(container.querySelector("header")!.className).toContain("bg-(--clay-wallpaper-plate)");
+  });
+
+  it("draws the time-recovered label in ink, not muted", () => {
+    const { getByTestId } = render(<TopBar {...base} timeRecovered="~23 min back (estimate)" />);
+    const cls = getByTestId("time-recovered").className.split(/\s+/);
+    expect(cls).toContain("text-ink");
+    expect(cls).not.toContain("text-muted");
+  });
+});

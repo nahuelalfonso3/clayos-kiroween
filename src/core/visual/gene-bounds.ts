@@ -18,7 +18,33 @@ export const VISUAL_GENE_BOUNDS = {
   durationMs: { min: 0, max: 600, integer: true },
   density: ["compact", "comfortable", "spacious"],
   motionStyle: ["organic", "crisp"],
+  wallpaper: {
+    kind: ["none", "gradient", "pattern"],
+    pattern: ["none", "dots", "grain", "lines", "topography"],
+    angle: { min: 0, max: 360, integer: true },
+    /** A key of `colors` (12 tokens) or #RRGGBB. */
+    colors: "a key of `colors` or #RRGGBB",
+  },
 } as const;
+
+const COLOR_TOKENS: readonly string[] = [
+  "ground",
+  "surface",
+  "ink",
+  "muted",
+  "accent",
+  "onAccent",
+  "border",
+  "life",
+  "lifeSoft",
+  "fossil",
+  "field",
+  "accentSoft",
+];
+
+function isWallpaperColor(value: unknown): boolean {
+  return typeof value === "string" && (COLOR_TOKENS.includes(value) || /^#[0-9A-Fa-f]{6}$/.test(value));
+}
 
 function inRange(
   value: unknown,
@@ -53,6 +79,15 @@ function inBounds(path: GenePath, value: unknown): boolean {
       return isOneOf(value, VISUAL_GENE_BOUNDS.motionStyle);
     case "motion.durationMs":
       return inRange(value, VISUAL_GENE_BOUNDS.durationMs);
+    case "wallpaper.kind":
+      return isOneOf(value, VISUAL_GENE_BOUNDS.wallpaper.kind);
+    case "wallpaper.pattern":
+      return isOneOf(value, VISUAL_GENE_BOUNDS.wallpaper.pattern);
+    case "wallpaper.angle":
+      return inRange(value, VISUAL_GENE_BOUNDS.wallpaper.angle);
+    case "wallpaper.from":
+    case "wallpaper.to":
+      return isWallpaperColor(value);
     default:
       // Colors are never out of bounds here; the schema and the contrast check own them.
       return true;

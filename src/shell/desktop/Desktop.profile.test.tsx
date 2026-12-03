@@ -146,3 +146,13 @@ describe("Desktop profile flow", () => {
     expect(await screen.findByRole("region", { name: t("memory.title") })).not.toBeNull();
   });
 });
+
+describe("Desktop wallpaper", () => {
+  it("paints the desktop root with clay-wallpaper instead of bg-ground", async () => {
+    render(<Desktop week={null} clock={at(9)} />);
+    await ready();
+    const root = document.querySelector("[data-profile]")!;
+    expect(root.classList.contains("clay-wallpaper")).toBe(true);
+    expect(root.classList.contains("bg-ground")).toBe(false);
+  });
+});

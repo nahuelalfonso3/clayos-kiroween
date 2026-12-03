@@ -32,6 +32,13 @@
     "style": "organic",
     "durationMs": 240
   },
+  "wallpaper": {
+    "kind": "gradient",
+    "from": "ground",
+    "to": "accentSoft",
+    "angle": 200,
+    "pattern": "topography"
+  },
   "locked": ["type", "shape.radius"],
   "reason": "An example of how the look evolves for someone who dims the screen late at night."
 }

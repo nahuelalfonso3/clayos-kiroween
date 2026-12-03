@@ -1262,7 +1262,7 @@ export function ProfileDesktop({
       data-store-ready={store ? "true" : "false"}
       data-sink={sink === noop ? "none" : "set"}
       data-seeded={random ? "true" : "false"}
-      className="flex h-dvh flex-col overflow-hidden bg-ground font-ui text-ink"
+      className="flex h-dvh flex-col overflow-hidden clay-wallpaper font-ui text-ink"
     >
       <TopBar
         clock={clock}

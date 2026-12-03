@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import { toCssVariables, type VisualGenome } from "../../core/visual";
+import { toCssVariables, toWallpaperVariables, type VisualGenome } from "../../core/visual";
 
 /**
  * Theme_Applier (Requirements 24.1 to 24.5). Applies a Visual_Genome by writing
@@ -70,8 +70,16 @@ export function applyTheme(
   const retheme = animate && !reducedMotion && applied.has(root);
   applied.add(root);
 
+  // The wallpaper variables reference the color variables by name, so they are written
+  // after them and never tween on their own.
+  const wallpaper = toWallpaperVariables(genome);
+  const writeWallpaper = () => {
+    for (const [name, value] of Object.entries(wallpaper)) style.setProperty(name, value);
+  };
+
   if (!retheme) {
     for (const [name, value] of Object.entries(variables)) style.setProperty(name, value);
+    writeWallpaper();
     return;
   }
 
@@ -84,6 +92,7 @@ export function applyTheme(
       style.setProperty(name, value);
     }
   }
+  writeWallpaper();
   if (tweens.length === 0) return;
 
   const progress = { t: 0 };

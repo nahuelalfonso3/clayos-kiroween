@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadLineage } from "../../core/visual";
+import { GENE_TILES, loadLineage, toWallpaperVariables, type VisualLineage } from "../../core/visual";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
 import { GenesGrid } from "./GenesGrid";
@@ -10,9 +10,17 @@ import { buildVisualDnaModel } from "./visual-dna-model";
 
 const t = createTranslator(en);
 
-function setup() {
+function setup(lockedWallpaper: readonly string[] = []) {
   // Arcilla viva is current on a fresh device and locks `type` and `shape.radius`.
-  const lineage = loadLineage(SHIPPED_GENERATIONS, []);
+  const base = loadLineage(SHIPPED_GENERATIONS, []);
+  const lineage: VisualLineage = {
+    ...base,
+    generations: base.generations.map((g) =>
+      g.genome.id === base.currentId
+        ? { ...g, genome: { ...g.genome, locked: [...g.genome.locked, ...lockedWallpaper] as typeof g.genome.locked } }
+        : g,
+    ),
+  };
   const { tiles } = buildVisualDnaModel(lineage, { t, locale: "en", hoverId: null, draft: null });
   const onOpen = vi.fn();
   render(<GenesGrid t={t} tiles={tiles} openTile={null} onOpen={onOpen} />);
@@ -47,5 +55,32 @@ describe("GenesGrid", () => {
     const { onOpen } = setup();
     fireEvent.click(screen.getByTestId("gene-tile-accent"));
     expect(onOpen).toHaveBeenCalledWith("accent");
+  });
+});
+
+describe("GenesGrid wallpaper tile", () => {
+  it("shows a 40px swatch scoped to the current genome's --clay-wallpaper", () => {
+    setup();
+    const swatch = screen.getByTestId("wallpaper-swatch");
+    const current = SHIPPED_GENERATIONS[0]!;
+    expect(swatch.className).toContain("size-10");
+    expect(swatch.style.getPropertyValue("--clay-wallpaper")).toBe(
+      toWallpaperVariables(current)["--clay-wallpaper"],
+    );
+    expect(screen.getByTestId("gene-tile-wallpaper").contains(swatch)).toBe(true);
+    expect(screen.getByTestId("gene-tile-wallpaper").textContent).toContain("Wallpaper");
+  });
+
+  it("shows an open lock on the tile when no wallpaper gene is locked", () => {
+    setup();
+    const icon = screen.getByTestId("gene-tile-wallpaper").querySelector("svg")!;
+    expect(icon.getAttribute("data-lock")).toBe("open");
+  });
+
+  it("shows a closed lock when every wallpaper gene is locked", () => {
+    const wallpaperGenes = GENE_TILES.find((tile) => tile.id === "wallpaper")!.genes;
+    setup(wallpaperGenes);
+    const icon = screen.getByTestId("gene-tile-wallpaper").querySelector("svg")!;
+    expect(icon.getAttribute("data-lock")).toBe("closed");
   });
 });

@@ -92,3 +92,79 @@ describe("GeneEditor refusals", () => {
     expect(screen.getByRole("alert").textContent).toBe(`Between ${min} and ${max}.`);
   });
 });
+
+describe("GeneEditor wallpaper rows", () => {
+  const optionValues = (el: HTMLSelectElement) => Array.from(el.options).map((o) => o.value);
+
+  it("offers kind and pattern selects over the bounds, with readable labels", () => {
+    setup("wallpaper", unlocked);
+    const kind = input("Wallpaper kind") as HTMLSelectElement;
+    expect(optionValues(kind)).toEqual([...VISUAL_GENE_BOUNDS.wallpaper.kind]);
+    expect(Array.from(kind.options).map((o) => o.textContent)).toContain("Gradient");
+    const pattern = input("Wallpaper pattern") as HTMLSelectElement;
+    expect(optionValues(pattern)).toEqual([...VISUAL_GENE_BOUNDS.wallpaper.pattern]);
+    expect(Array.from(pattern.options).map((o) => o.textContent)).toContain("Topography");
+  });
+
+  it("offers a 0 to 360 number input for the angle", () => {
+    setup("wallpaper", unlocked);
+    const angle = input("Wallpaper angle (°)") as HTMLInputElement;
+    expect(angle.type).toBe("number");
+    expect(angle.min).toBe(String(VISUAL_GENE_BOUNDS.wallpaper.angle.min));
+    expect(angle.max).toBe(String(VISUAL_GENE_BOUNDS.wallpaper.angle.max));
+    expect(angle.step).toBe("1");
+  });
+
+  it("offers the 12 palette tokens plus Custom color for from and to", () => {
+    setup("wallpaper", unlocked);
+    const from = input("Wallpaper from") as HTMLSelectElement;
+    expect(from.options).toHaveLength(13);
+    expect(from.value).toBe("ground");
+    expect(from.options[12]!.textContent).toBe("Custom color");
+    expect((input("Wallpaper to") as HTMLSelectElement).value).toBe("accentSoft");
+  });
+
+  it("reveals the color input on Custom color and applies the hex through host.editGene", () => {
+    const host = setup("wallpaper", unlocked);
+    expect(screen.getAllByLabelText("Wallpaper from value")).toHaveLength(1);
+    fireEvent.change(input("Wallpaper from"), { target: { value: "__custom__" } });
+    const fields = screen.getAllByLabelText("Wallpaper from value");
+    expect(fields).toHaveLength(2);
+    fireEvent.change(fields[1]!, { target: { value: "#112233" } });
+    apply("Wallpaper from");
+    expect(host.editGene).toHaveBeenCalledWith({ path: "wallpaper.from", value: "#112233" }, "Wallpaper from");
+  });
+
+  it("applies a palette token, the kind and the angle through host.editGene", () => {
+    const host = setup("wallpaper", unlocked);
+    fireEvent.change(input("Wallpaper to"), { target: { value: "life" } });
+    apply("Wallpaper to");
+    expect(host.editGene).toHaveBeenLastCalledWith({ path: "wallpaper.to", value: "life" }, "Wallpaper to");
+    fireEvent.change(input("Wallpaper kind"), { target: { value: "pattern" } });
+    apply("Wallpaper kind");
+    expect(host.editGene).toHaveBeenLastCalledWith({ path: "wallpaper.kind", value: "pattern" }, "Wallpaper kind");
+    fireEvent.change(input("Wallpaper angle (°)"), { target: { value: "90" } });
+    apply("Wallpaper angle (°)");
+    expect(host.editGene).toHaveBeenLastCalledWith(
+      { path: "wallpaper.angle", value: 90 },
+      "Wallpaper angle (°)",
+    );
+  });
+
+  it("disables a locked wallpaper gene and toggles its lock through the host", () => {
+    const host = setup("wallpaper", { ...unlocked, locked: ["wallpaper.kind"] });
+    expect((input("Wallpaper kind") as HTMLSelectElement).disabled).toBe(true);
+    expect((input("Wallpaper pattern") as HTMLSelectElement).disabled).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Unlock Wallpaper kind" }));
+    expect(host.setGeneLock).toHaveBeenCalledWith("wallpaper.kind", false);
+  });
+
+  it("shows the contrast refusal for the wallpaper in words", () => {
+    setup("wallpaper", unlocked, () => ({
+      kind: "rejected",
+      reason: { kind: "contrast", failing: [{ pair: ["ink", "wallpaper"], ratio: 2.9 }] },
+    }));
+    apply("Wallpaper to");
+    expect(screen.getByRole("alert").textContent).toContain("2.9:1");
+  });
+});

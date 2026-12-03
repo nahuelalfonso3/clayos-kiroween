@@ -58,4 +58,5 @@ export {
   type LoadedLineage,
   type VisualRecord,
 } from "./visual-records";
+export { toWallpaperVariables } from "./wallpaper";
 export { VisualGenomeSchema, parseVisualGenome, type VisualGenome } from "./schema";

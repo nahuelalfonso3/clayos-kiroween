@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import gsap from "gsap";
-import { toCssVariables, DEFAULT_VISUAL_GENOME, type VisualGenome } from "../../core/visual";
+import { toCssVariables, toWallpaperVariables, DEFAULT_VISUAL_GENOME, type VisualGenome } from "../../core/visual";
 import { applyTheme } from "./theme-applier";
 
 const other: VisualGenome = {
@@ -21,11 +21,12 @@ afterEach(() => {
 });
 
 describe("applyTheme details", () => {
-  it("writes all 20 variables", () => {
+  it("writes all 20 variables plus the 2 wallpaper variables", () => {
     const root = document.createElement("div");
     applyTheme(root, DEFAULT_VISUAL_GENOME);
     expect(Object.keys(toCssVariables(DEFAULT_VISUAL_GENOME))).toHaveLength(20);
-    expect(root.style.length).toBe(20);
+    expect(root.style.length).toBe(22);
+    expect(root.style.getPropertyValue("--clay-wallpaper")).toContain("gradient");
   });
 
   it("sets type, shape and motion at once on a re-theme and tweens colors over 400ms", async () => {
@@ -83,5 +84,37 @@ describe("applyTheme", () => {
     );
     await new Promise((r) => setTimeout(r, 700));
     expect(root.style.getPropertyValue("--clay-color-ground")).toBe("#101010");
+  });
+});
+
+describe("applyTheme wallpaper", () => {
+  const wallpapered: VisualGenome = {
+    ...reshaped,
+    wallpaper: { kind: "gradient", from: "ground", to: "accent", angle: 45, pattern: "dots" },
+  };
+
+  it("writes the wallpaper variables with no tween under reduced motion", () => {
+    const root = document.createElement("div");
+    applyTheme(root, DEFAULT_VISUAL_GENOME);
+    const toSpy = vi.spyOn(gsap, "to");
+    applyTheme(root, wallpapered, { reducedMotion: true });
+    expect(toSpy).not.toHaveBeenCalled();
+    for (const [name, value] of Object.entries(toWallpaperVariables(wallpapered))) {
+      expect(root.style.getPropertyValue(name)).toBe(value);
+    }
+  });
+
+  it("writes the new wallpaper at once on a re-theme, never as part of the color tween", () => {
+    const root = document.createElement("div");
+    applyTheme(root, DEFAULT_VISUAL_GENOME);
+    const toSpy = vi.spyOn(gsap, "to");
+    applyTheme(root, wallpapered, { reducedMotion: false });
+    expect(toSpy).toHaveBeenCalledTimes(1);
+    const next = toWallpaperVariables(wallpapered);
+    expect(next["--clay-wallpaper"]).not.toBe(toWallpaperVariables(DEFAULT_VISUAL_GENOME)["--clay-wallpaper"]);
+    for (const [name, value] of Object.entries(next)) {
+      expect(root.style.getPropertyValue(name)).toBe(value);
+    }
+    gsap.killTweensOf(toSpy.mock.calls[0]?.[0] as object);
   });
 });

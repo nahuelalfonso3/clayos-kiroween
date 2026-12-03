@@ -38,6 +38,25 @@ describe("checkBounds (Requirements 5.7, 5.8)", () => {
     expect(checkBounds(edited((g) => void (g.motion.durationMs = 601)))).toEqual(["motion.durationMs"]);
   });
 
+  it("passes a genome without a wallpaper and one with in-bounds wallpaper genes", () => {
+    expect(checkBounds(edited(() => undefined))).toEqual([]);
+    const wp = { kind: "gradient", from: "accent", to: "#A1B2C3", angle: 360, pattern: "topography" };
+    expect(checkBounds(edited((g) => void (g.wallpaper = wp)))).toEqual([]);
+  });
+
+  it("flags every out-of-bounds wallpaper gene", () => {
+    const wp = { kind: "video", from: "red", to: "#12345", angle: 361, pattern: "stripes" };
+    expect(checkBounds(edited((g) => void (g.wallpaper = wp)))).toEqual([
+      "wallpaper.kind",
+      "wallpaper.from",
+      "wallpaper.to",
+      "wallpaper.angle",
+      "wallpaper.pattern",
+    ]);
+    const frac = { kind: "none", from: "ground", to: "ground", angle: 10.5, pattern: "none" };
+    expect(checkBounds(edited((g) => void (g.wallpaper = frac)))).toEqual(["wallpaper.angle"]);
+  });
+
   it("flags an off-catalog font", () => {
     expect(checkBounds(edited((g) => void (g.type.ui = "Comic Sans MS")))).toEqual(["type.ui"]);
   });

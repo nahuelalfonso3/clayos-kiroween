@@ -5,7 +5,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { beforeAll, describe, expect, it } from "vitest";
 import en from "../../i18n/en.json";
-import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables } from "../../core/visual";
+import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables, toWallpaperVariables } from "../../core/visual";
 import { bodyOf, inlineRootDeclarations, metaContent, styleBlocks, titleOf } from "./_boot-page-html";
 // Plain `tsc` has no loader for `.astro` files (only `astro check` and Vite do),
 // so it reports TS2307 here. `@ts-ignore` is used, not `@ts-expect-error`,
@@ -31,8 +31,8 @@ import BootPage from "./index.astro";
 const GLOBAL_CSS = readFileSync(fileURLToPath(new URL("../../styles/global.css", import.meta.url)), "utf8");
 const PAGE_SOURCE = readFileSync(fileURLToPath(new URL("./index.astro", import.meta.url)), "utf8");
 
-/** What the default genome must put on the page: 20 declarations, one per design token. */
-const EXPECTED = toCssVariables(DEFAULT_VISUAL_GENOME);
+/** What the default genome must put on the page: 22 declarations, one per design token. */
+const EXPECTED = { ...toCssVariables(DEFAULT_VISUAL_GENOME), ...toWallpaperVariables(DEFAULT_VISUAL_GENOME) };
 
 describe("boot page rendered through the container (Requirements 10.2 to 10.5, 13.1)", () => {
   let html = "";
@@ -44,14 +44,14 @@ describe("boot page rendered through the container (Requirements 10.2 to 10.5, 1
   });
 
   it("contains every declaration from toCssVariables(DEFAULT_VISUAL_GENOME)", () => {
-    expect(Object.keys(EXPECTED)).toHaveLength(20);
+    expect(Object.keys(EXPECTED)).toHaveLength(22);
     for (const [name, value] of Object.entries(EXPECTED)) {
       expect(html).toContain(`${name}: ${value};`);
     }
     expect(html).toContain(cssVariablesToRootRule(EXPECTED));
   });
 
-  it("declares exactly those 20 --clay-* properties in one inline :root rule", () => {
+  it("declares exactly those 22 --clay-* properties in one inline :root rule", () => {
     // Astro adds one fixed island style next to the page's own rule.
     expect(styleBlocks(html).filter((block) => block.startsWith(":root {"))).toHaveLength(1);
     expect(inlineRootDeclarations(html)).toEqual(EXPECTED);

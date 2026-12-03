@@ -22,6 +22,16 @@ describe("applyGeneChanges (Requirement 5.9)", () => {
     expect(result).not.toBe(DEFAULT_VISUAL_GENOME);
   });
 
+  it("creates the wallpaper from the defaults on the first wallpaper change", () => {
+    const bare = structuredClone(DEFAULT_VISUAL_GENOME) as { wallpaper?: unknown };
+    delete bare.wallpaper;
+    const result = applyGeneChanges(bare as typeof DEFAULT_VISUAL_GENOME, [
+      change("wallpaper.kind", "gradient"),
+      change("wallpaper.to", "accentSoft"),
+    ]) as { wallpaper?: unknown };
+    expect(result.wallpaper).toEqual({ kind: "gradient", from: "ground", to: "accentSoft", angle: 180, pattern: "none" });
+  });
+
   it("returns a number where a color belongs without throwing", () => {
     const result = applyGeneChanges(DEFAULT_VISUAL_GENOME, [change("colors.ink", 7)]) as {
       colors: { ink: unknown };

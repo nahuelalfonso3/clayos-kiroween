@@ -134,6 +134,45 @@ describe("LookHost", () => {
     });
   });
 
+  describe("wallpaper edits", () => {
+    it("accepts wallpaper.kind and wallpaper.from edits, applies them, and Undo restores the previous wallpaper", () => {
+      const s = setup();
+      const original = structuredClone(current(s.host).genome.wallpaper);
+      expect(original?.kind).toBe("gradient");
+
+      expect(s.host.editGene({ path: "wallpaper.kind", value: "pattern" }, "Wallpaper").kind).toBe("accepted");
+      expect(current(s.host).genome.wallpaper?.kind).toBe("pattern");
+      expect(s.root.style.getPropertyValue("--clay-wallpaper")).not.toBe("");
+      const kindUndo = s.notes.at(-1)!.undo!;
+
+      expect(s.host.editGene({ path: "wallpaper.from", value: "lifeSoft" }, "Wallpaper").kind).toBe("accepted");
+      expect(current(s.host).genome.wallpaper).toMatchObject({ kind: "pattern", from: "lifeSoft" });
+      expect(s.notes.at(-1)!.undo).toBeTypeOf("function");
+
+      s.notes.at(-1)!.undo!();
+      expect(current(s.host).genome.wallpaper).toMatchObject({ kind: "pattern", from: original!.from });
+      kindUndo();
+      expect(current(s.host).genome.id).toBe(DEFAULT_VISUAL_GENOME.id);
+      expect(current(s.host).genome.wallpaper).toEqual(original);
+    });
+
+    it("rejects a wallpaper that fails ink contrast with the ink/wallpaper reason and changes nothing", () => {
+      const [base, dusk] = shippedSet() as [VisualGenome, VisualGenome];
+      // Ink just passes on white; a black wallpaper breaks it even under the plate.
+      base.colors = { ...base.colors, ground: "#FFFFFF", surface: "#FFFFFF", ink: "#767676" };
+      const s = setup({ shipped: [base, dusk] });
+      const before = s.host.getState();
+      const notesBefore = s.notes.length;
+      const result = s.host.editGene({ path: "wallpaper.from", value: "#000000" }, "Wallpaper");
+      expect(result).toMatchObject({
+        kind: "rejected",
+        reason: { kind: "contrast", failing: [{ pair: ["ink", "wallpaper"] }] },
+      });
+      expect(s.host.getState()).toBe(before);
+      expect(s.notes).toHaveLength(notesBefore);
+    });
+  });
+
   describe("ask", () => {
     it("applies an accepted answer as asked, with name, reason and Undo, and records no signal", async () => {
       const s = setup();

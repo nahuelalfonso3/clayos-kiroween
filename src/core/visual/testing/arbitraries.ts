@@ -601,3 +601,83 @@ export function arbLookProposalChanges(genome: VisualGenome): fc.Arbitrary<Chang
 export function arbCandidateChanges(genome: VisualGenome): fc.Arbitrary<Change[]> {
   return fc.oneof(arbHandEdit(genome), arbModelOutput(genome), arbLookProposalChanges(genome));
 }
+
+// ---------------------------------------------------------------------------
+// Wallpapers (Property 3)
+// ---------------------------------------------------------------------------
+
+/** The twelve palette tokens a wallpaper color may name. */
+const WALLPAPER_TOKENS = [
+  "ground",
+  "surface",
+  "ink",
+  "muted",
+  "accent",
+  "onAccent",
+  "border",
+  "life",
+  "lifeSoft",
+  "fossil",
+  "field",
+  "accentSoft",
+] as const;
+
+/**
+ * A wallpaper color: a palette token or a hex. Hex draws are biased toward the
+ * near-threshold zone: light and dark grays, the theme colors the passing palettes use,
+ * and anything.
+ */
+const arbWallpaperColor: fc.Arbitrary<string> = fc.oneof(
+  { weight: 3, arbitrary: fc.constantFrom(...WALLPAPER_TOKENS) },
+  { weight: 2, arbitrary: fc.integer({ min: 0, max: 255 }).map(gray) },
+  { weight: 2, arbitrary: fc.integer({ min: 0xc0, max: 0xff }).map(gray) },
+  { weight: 2, arbitrary: fc.integer({ min: 0x00, max: 0x60 }).map(gray) },
+  {
+    weight: 2,
+    arbitrary: fc.constantFrom(
+      ...LIGHT_THEME.ground,
+      ...LIGHT_THEME.ink,
+      ...DARK_THEME.ground,
+      ...DARK_THEME.ink,
+      "#E3DBCD",
+      "#A39E93",
+    ),
+  },
+  { weight: 1, arbitrary: arbColor },
+);
+
+/** A wallpaper (all five genes, any in-bounds value). */
+export const arbWallpaper: fc.Arbitrary<NonNullable<VisualGenome["wallpaper"]>> = fc.record({
+  kind: fc.constantFrom("none", "gradient", "pattern"),
+  from: arbWallpaperColor,
+  to: arbWallpaperColor,
+  angle: fc.integer({ min: 0, max: 360 }),
+  pattern: fc.constantFrom("none", "dots", "grain", "lines", "topography"),
+});
+
+/**
+ * A current Visual_Genome (passing palette, no locks, no wallpaper or a wallpaper) and a
+ * candidate built from it with random palette changes (passing text pairs, random other
+ * colors) and a random wallpaper or none. The candidate may or may not be accepted.
+ */
+export const arbWallpaperCandidate: fc.Arbitrary<{ current: VisualGenome; candidate: VisualGenome }> = fc
+  .tuple(
+    arbVisualGenomeWithPairs(arbPassingPairColors),
+    arbPassingPairColors,
+    arbColors,
+    fc.option(arbWallpaper, { nil: undefined }),
+  )
+  .map(([base, pair, others, wallpaper]) => {
+    // Non-color genes are fixed inside the bounds, so rejection can only come from colors.
+    const current: VisualGenome = {
+      ...base,
+      type: { display: "Instrument Serif", ui: "Geist", mono: "Geist Mono", scale: 1 },
+      shape: { radius: 18, density: "comfortable" },
+      motion: { style: "organic", durationMs: 240 },
+      locked: [],
+    };
+    delete (current as { wallpaper?: unknown }).wallpaper;
+    const candidate: VisualGenome = { ...current, colors: { ...others, ...pair } };
+    if (wallpaper !== undefined) candidate.wallpaper = wallpaper;
+    return { current, candidate };
+  });

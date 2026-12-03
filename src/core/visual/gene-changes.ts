@@ -2,6 +2,7 @@ import { z } from "zod";
 import { oneSentence, shortName } from "../evolution/text-rules";
 import { GENE_PATHS, type GenePath } from "./genes";
 import type { VisualGenome } from "./schema";
+import { DEFAULT_WALLPAPER } from "./wallpaper";
 
 /** One proposed change to one gene. The value is checked later, by the acceptance gate. */
 export const GeneChangeSchema = z
@@ -42,6 +43,7 @@ export function applyGeneChanges(
   const copy = structuredClone(current) as unknown as Record<string, Record<string, unknown>>;
   for (const change of changes) {
     const [group, key] = change.path.split(".") as [string, string];
+    if (group === "wallpaper" && !copy.wallpaper) copy.wallpaper = { ...DEFAULT_WALLPAPER };
     const target = copy[group];
     if (target) target[key] = change.value;
   }

@@ -199,39 +199,39 @@ A few points fixed here because the existing code and the build order need them:
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 1.1, 1.2, 1.3_
 
-- [ ] 10. Add the Wallpaper_Genes and the wallpaper check (wallpaper core)
-  - [-] 10.1 Add the wallpaper genes to the visual schema, genes and bounds
+- [x] 10. Add the Wallpaper_Genes and the wallpaper check (wallpaper core)
+  - [x] 10.1 Add the wallpaper genes to the visual schema, genes and bounds
     - `src/core/visual/schema.ts`: `WallpaperSchema` (strict object of `kind`, `from`, `to`, `angle`, `pattern`) as `wallpaper: WallpaperSchema.exactOptional()`
     - `src/core/visual/genes.ts`: `GENE_PATHS` gains the five `wallpaper.*` paths (25 genes); `geneValue` returns `DEFAULT_WALLPAPER` values when the genome has no `wallpaper`; `GENE_TILES` gains the `wallpaper` tile and `GeneTileId` gains `"wallpaper"`; `"wallpaper"` and `"wallpaper.<gene>"` are lockable paths
     - `src/core/visual/gene-bounds.ts`: `VISUAL_GENE_BOUNDS.wallpaper` (kinds, patterns, integer angle 0 to 360, colors as a `colors` key or `#RRGGBB`), checked in `inBounds`
     - `src/core/visual/gene-changes.ts`: `applyGeneChanges` creates `wallpaper` from `DEFAULT_WALLPAPER` before writing a `wallpaper.*` change into a genome without one
     - _Requirements: 5.1_
 
-  - [~] 10.2 Implement `src/core/visual/wallpaper.ts`
+  - [x] 10.2 Implement `src/core/visual/wallpaper.ts`
     - `DEFAULT_WALLPAPER` (`none`, `ground`, `ground`, 180, `none`), `PATTERN_ALPHA`, `PATTERN_LAYERS`, `PLATE_ALPHA`, `WALLPAPER_AA`, `wallpaperOf` (defaults for missing or out-of-bounds values), `resolveWallpaperColor`
     - `wallpaperLegibility`: builds the Wallpaper_Backdrop segments (none → `ground`; gradient `from → to`; pattern `from`; the pattern overlay toward `ink` up to the stacked alpha), samples 257 steps along the segment and 17 steps of α, widens the luminance range by the design's ε, and returns `bare`, `plate` (composited with `surface` at `PLATE_ALPHA`) or `fail`; `kind: "none"` is exactly the existing `ink`/`ground` check (design decision 2)
     - `toWallpaperVariables`: `--clay-wallpaper` and `--clay-wallpaper-plate` from validated parts only, per the design's CSS table (`linear-gradient(<angle>deg in srgb, …)`, tokens as `var(--clay-color-<kebab>)`), never emitting `;`, `{`, `}`, `<`, `url(` or `data:`
     - _Requirements: 5.3, 5.4_
 
-  - [~] 10.3 Add the wallpaper check to `src/core/visual/acceptance.ts`
+  - [x] 10.3 Add the wallpaper check to `src/core/visual/acceptance.ts`
     - After `checkAa` passes, run `wallpaperLegibility`; `fail` rejects with `{ kind: "contrast", failing: [{ pair: ["ink", "wallpaper"], ratio }] }`; check order stays invalid → locked → bounds → contrast → no-change, and `no-change` covers the wallpaper genes through `GENE_PATHS`
     - `src/shell/visual-dna/rejection-text.ts`: `geneLabel` maps `wallpaper` and `wallpaper.*` to `visual.gene.wallpaper`; add `visual.gene.wallpaper` to both catalogs
     - _Requirements: 5.4, 7.1_
 
-  - [~] 10.4 Write property test for wallpaper legibility
+  - [x] 10.4 Write property test for wallpaper legibility
     - **Property 3: Accepted looks keep ink legible over the wallpaper**
     - `src/core/visual/wallpaper.prop.test.ts`, `{ numRuns: 200 }`: extend `src/core/visual/testing/arbitraries.ts` with wallpapers (kind, palette-token or hex colors, angle, pattern) biased toward near-threshold pairs, plus random palette changes on a current Visual_Genome
     - Whenever `acceptVisual` accepts the candidate, `ink` reaches at least 4.5:1 against every color of an independently computed backdrop: 1025 gradient steps, 33 pattern-opacity steps up to the stacked maximum, 8-bit rounding per channel, composited on the plate at `PLATE_ALPHA` when `wallpaperLegibility` says `plate`; a genome without a wallpaper is checked against `ground` alone
     - **Validates: Requirements 5.8, 5.4**
 
-  - [~] 10.5 Write example tests for the wallpaper core
+  - [x] 10.5 Write example tests for the wallpaper core
     - `src/core/visual/wallpaper.test.ts`: a wallpaper near `ink` gives `plate`; `ink` equal to the wallpaper gives `fail`; CSS has no `url(` or `data:` and passes `cssVariablesToRootRule`; a missing wallpaper gives exactly the `ground` check; `wallpaperOf` replaces out-of-bounds values
     - `src/core/visual/acceptance.test.ts` (extended): the `ink/wallpaper` rejection; a locked `wallpaper` gene is rejected
     - `schema.test.ts`, `gene-bounds.test.ts`, `genes.test.ts` and `gene-changes.test.ts` in `src/core/visual/` (extended): the optional `wallpaper`, its bounds, 25 gene paths and the new tile, and a wallpaper created from defaults
     - _Requirements: 5.1, 5.3, 5.4_
 
-- [ ] 11. Draw and edit the wallpaper (wallpaper shell)
-  - [~] 11.1 Apply the wallpaper to the desktop
+- [x] 11. Draw and edit the wallpaper (wallpaper shell)
+  - [x] 11.1 Apply the wallpaper to the desktop
     - `src/shell/theme/theme-applier.ts`: write `toWallpaperVariables(genome)` after the color variables on every apply, with no tween of its own
     - `src/styles/global.css`: `.clay-wallpaper { background: var(--clay-wallpaper, var(--clay-color-ground)); }`
     - `src/shell/desktop/ProfileDesktop.tsx`: the root `div` swaps `bg-ground` for `clay-wallpaper`
@@ -240,72 +240,72 @@ A few points fixed here because the existing code and the build order need them:
     - `src/shell/visual-dna/LivePreview.tsx`: declare the draft's wallpaper variables on its own scope
     - _Requirements: 5.3, 5.4, 7.3_
 
-  - [~] 11.2 Add the Wallpaper tile to the Visual DNA window
+  - [x] 11.2 Add the Wallpaper tile to the Visual DNA window
     - `src/shell/visual-dna/GenesGrid.tsx`: the Wallpaper tile with a 40px swatch of `--clay-wallpaper` scoped to the current genome, and its lock like other tiles
     - `src/shell/visual-dna/GeneEditor.tsx`: `kindOf` gains `wallpaper.kind` and `wallpaper.pattern` as choices, `wallpaper.angle` as a number (0 to 360, step 1), and `wallpaper.from` / `wallpaper.to` as a `wallpaperColor` kind (a select of the 12 palette tokens plus "Custom color", which reveals the existing color input); edits go through `host.editGene`
     - Add the `visual.gene.wallpaper-*`, `visual.wallpaper.kind.*`, `visual.wallpaper.pattern.*` and `visual.wallpaper.color.custom` keys to both catalogs
     - _Requirements: 5.5, 7.1, 7.2_
 
-  - [~] 11.3 Write example tests for drawing and editing the wallpaper
+  - [x] 11.3 Write example tests for drawing and editing the wallpaper
     - `src/shell/theme/theme-applier.test.ts` (extended): the wallpaper variables are written, and no tween runs under reduced motion
     - `src/shell/visual-dna/GenesGrid.test.tsx` and `GeneEditor.test.tsx` (extended): the Wallpaper tile, the token select, the custom color, the lock, and an edit that passes through the Acceptance_Gate with Undo
     - `src/shell/visual-dna/LivePreview.test.tsx` (extended): the preview scope declares its own `--clay-wallpaper`
     - `src/shell/topbar/TopBar.test.tsx` (extended): the time-recovered label uses `ink`
     - _Requirements: 5.3, 5.5_
 
-- [ ] 12. Ship the wallpapers and teach the visual prompt
-  - [~] 12.1 Add a wallpaper to each shipped look
+- [x] 12. Ship the wallpapers and teach the visual prompt
+  - [x] 12.1 Add a wallpaper to each shipped look
     - `genomes/visual/arcilla-viva.json`: gradient, `ground` → `accentSoft`, 160°, `grain`, after `motion`
     - `genomes/visual/dusk.json`: gradient, `ground` → `accentSoft`, 200°, `topography`
     - `genomes/visual/library.json`: gradient, `ground` → `lifeSoft`, 180°, `lines`
     - The locked lists stay `["type", "shape.radius"]`; update `src/core/visual/default.ts` if it embeds Arcilla viva rather than reading the file
     - _Requirements: 5.2_
 
-  - [~] 12.2 Describe the Wallpaper_Genes in `src/pages/api/_visual/prompt.ts`
+  - [x] 12.2 Describe the Wallpaper_Genes in `src/pages/api/_visual/prompt.ts`
     - Bounds lines for the kinds, patterns, angle range and color form (a palette token, preferred, or `#RRGGBB`); a new `WALLPAPER_RULE` section (what each kind and pattern draws, `ink` keeps 4.5:1 over every wallpaper color with the plate as a fallback, two close tones, a wallpaper request mostly changes `wallpaper.*` genes); examples carry the shipped wallpapers
     - `VISUAL_FIXED_PROMPT` stays byte-identical across requests; the recorded Visual_Cache stays keyed by request text
     - _Requirements: 5.7_
 
-  - [~] 12.3 Check wallpapers in `scripts/validate.ts`
+  - [x] 12.3 Check wallpapers in `scripts/validate.ts`
     - Run `wallpaperLegibility` on every visual genome already checked with `checkAa` (shipped looks, cache results applied to the default, the week's looks) and report `fail` in the contrast section as `ink/wallpaper` with the ratio
     - _Requirements: 5.4, 5.8_
 
-  - [~] 12.4 Write example tests for the shipped wallpapers, the prompt and validation
+  - [x] 12.4 Write example tests for the shipped wallpapers, the prompt and validation
     - `src/core/visual/wallpaper.test.ts` (extended): the three shipped looks are `bare`; the cached `library-at-night.json` look applied to the new Arcilla viva is `bare`
     - `src/pages/api/_visual/prompt.test.ts` (new, or the existing prompt checks in `schemas.test.ts` extended): the five wallpaper paths and the wallpaper rule are in the Fixed_Prompt, which stays byte-identical across requests
     - `scripts/validate.test.ts` (extended): an `ink/wallpaper` failure is reported
     - _Requirements: 5.2, 5.4, 5.7_
 
-  - [~] 12.5 Re-run the Simulated_Week with the recorded seed
+  - [x] 12.5 Re-run the Simulated_Week with the recorded seed
     - Run `npm run simulate-week -- --seed=7` (the seed in `src/demo/week/simulated-week.json`; no key needed)
     - Diff `src/demo/week/simulated-week.json` against the committed file; keep it only when every change is inside a `wallpaper` object of a visual genome; otherwise restore the committed file with `git checkout -- src/demo/week/simulated-week.json` and report the difference to the user
     - `npm run validate` passes on whichever file is kept
     - _Requirements: 1.3, 5.2_
 
-- [~] 13. Checkpoint - wallpapers
+- [x] 13. Checkpoint - wallpapers
   - `npm test`, `npm run validate` and `npm run build` all exit 0; Property 3 runs 200 cases; the existing visual schema, locked-gene and acceptance properties pass with the wallpaper genes in `GENE_PATHS`; every recorded visual cache entry is still accepted.
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 1.1, 1.2, 1.3_
 
 - [ ] 14. Add the `clock` block to the genome (Clock_Piece core)
-  - [~] 14.1 Add `clock` to the kit types, the time zones and the genome schema
+  - [x] 14.1 Add `clock` to the kit types, the time zones and the genome schema
     - `src/core/genome/kit-types.ts`: `KIT_TYPES` gains `"clock"` (nine kit pieces, ten block types with `custom`), so the schema union, `FALLBACK_TEMPLATES`, the `BlockSchema` options, `isBindableGenome` and the model's `ModelBlock` enum all include it
     - `src/core/genome/time-zones.ts` (new): `isTimeZoneName(name)` (the design's pattern, then `new Intl.DateTimeFormat("en-US", { timeZone })` must not throw) and `zoneLabel(name)` (last segment, `_` as spaces)
     - `src/core/genome/schema.ts`: `LOOK_PROPS.clock` = `{ title, zones, labels, hour12, showSeconds }` per the design's Data Models, every prop optional, `labels.length` equal to `zones.length` when both are present, a bad zone failing at `blocks.<i>.props.zones`
     - _Requirements: 6.1, 6.3, 6.6_
 
-  - [~] 14.2 Implement `src/kit/clock/clock-face.ts`
+  - [x] 14.2 Implement `src/kit/clock/clock-face.ts`
     - `clockFace(instant, zone, { locale, hour12, showSeconds })` returns `{ text, hour, minute, second }`: the numbers from `formatToParts` with `hourCycle: "h23"` and `hour % 24`, the `text` from `Intl.DateTimeFormat(locale, { timeZone, hour: "numeric", minute: "2-digit", second?: "2-digit", hour12 })`
     - `nextTickDelay(instant, showSeconds)`: milliseconds to the next second or minute boundary
     - _Requirements: 6.2, 6.5_
 
-  - [~] 14.3 Write property test for the clock face
+  - [-] 14.3 Write property test for the clock face
     - **Property 4: The clock shows the zone's real time**
     - `src/kit/clock/clock-face.prop.test.ts`, `{ numRuns: 200 }`: `fc.date` between 1970 and 2100, `fc.constantFrom(...Intl.supportedValuesOf("timeZone"), "UTC")`, both values of `hour12` and `showSeconds`, locales `en-GB` and `es-UY`
     - `isTimeZoneName` accepts the zone; `hour` (0 to 23) and `minute` equal the UTC time shifted by the offset read from `Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" })`, computed in the test's own arithmetic; `text` equals the matching `Intl.DateTimeFormat` output
     - **Validates: Requirements 6.7, 6.5**
 
-  - [~] 14.4 Write example tests for the clock genome rules
+  - [x] 14.4 Write example tests for the clock genome rules
     - `src/core/genome/validate.test.ts` (extended): bad zones rejected (lower case, unknown, empty list, five zones, labels of the wrong length)
     - `src/core/genome/time-zones.test.ts` (new): `UTC`, `America/Argentina/Buenos_Aires`, `america/new_york` rejected, `zoneLabel("America/New_York")` is "New York"
     - `src/core/genome/fallback.test.ts` (extended): the clock fallback template is valid with empty props

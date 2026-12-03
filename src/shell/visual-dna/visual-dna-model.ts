@@ -4,6 +4,8 @@ import {
   geneValue,
   isLockedGene,
   parseVisualGenome,
+  toCssVariables,
+  toWallpaperVariables,
   type GeneTileId,
   type VisualGenome,
   type VisualLineage,
@@ -47,6 +49,8 @@ export interface GeneTileModel {
   values: string[];
   /** A color for a color tile, else null. */
   swatch: string | null;
+  /** For the Wallpaper tile: the genome's color variables and `--clay-wallpaper`, to scope the swatch. */
+  wallpaperVars?: Record<string, string>;
   lock: LockState;
   /** The accessible name of the lock icon; it names the locked genes. */
   lockName: string;
@@ -121,7 +125,7 @@ export function buildVisualDnaModel(lineage: VisualLineage, input: VisualDnaMode
     const values = tile.genes.map((gene) => String(geneValue(source, gene)));
     const first = tile.genes[0];
     const isColor = first !== undefined && first.startsWith("colors.");
-    return {
+    const model: GeneTileModel = {
       id: tile.id,
       label: t(`visual.gene.${tile.id.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}`),
       values,
@@ -129,6 +133,13 @@ export function buildVisualDnaModel(lineage: VisualLineage, input: VisualDnaMode
       lock,
       lockName,
     };
+    if (tile.id === "wallpaper") {
+      const colorVars = Object.fromEntries(
+        Object.entries(toCssVariables(source)).filter(([name]) => name.startsWith("--clay-color-")),
+      );
+      model.wallpaperVars = { ...colorVars, ...toWallpaperVariables(source) };
+    }
+    return model;
   });
 
   return { cards, previewed, why: previewed.reason, tiles };

@@ -90,7 +90,7 @@ function makeCleanTree(): string {
 
 /** A visual genome with the given fault, derived from the shipped default species. */
 function lowContrastGenome(): VisualGenome {
-  const genome = readRepoJson<VisualGenome>(ARCILLA_VIVA);
+  const { wallpaper: _wallpaper, ...genome } = readRepoJson<VisualGenome>(ARCILLA_VIVA);
   return { ...genome, id: "visual-low-contrast", colors: { ...genome.colors, ink: genome.colors.ground } };
 }
 
@@ -302,6 +302,31 @@ describe("schema validation (Requirements 14.1, 14.4, 14.6, 14.8, 14.9)", () => 
 // ---------------------------------------------------------------------------
 
 describe("AA contrast (Requirement 14.2)", () => {
+
+  it("passes the three shipped looks with their wallpapers (Requirement 5.2)", () => {
+    const root = makeCleanTree();
+    writeJson(root, "genomes/visual/dusk.json", readRepoJson<VisualGenome>(DUSK));
+    writeJson(root, "genomes/visual/library.json", readRepoJson<VisualGenome>(LIBRARY));
+    const report = runValidation(root);
+    expect(report.contrast).toEqual([]);
+    expect(report.validated).toEqual(expect.arrayContaining([ARCILLA_VIVA, DUSK, LIBRARY]));
+  });
+  it("reports a wallpaper that ink cannot be read over as an ink/wallpaper pair (Requirement 5.4)", () => {
+    const root = makeCleanTree();
+    const base = lowContrastGenome();
+    const genome = {
+      ...base,
+      id: "visual-bad-wallpaper",
+      colors: { ...base.colors, ink: "#808080", ground: "#909090", surface: "#909090" },
+      wallpaper: { kind: "gradient", from: "ground", to: "ink", angle: 180, pattern: "none" },
+    };
+    writeJson(root, "genomes/visual/bad-wallpaper.json", genome);
+
+    const report = runValidation(root);
+    const failure = report.contrast.find((entry) => entry.file === "genomes/visual/bad-wallpaper.json");
+    expect(failure?.failing.map((entry) => entry.pair)).toContainEqual(["ink", "wallpaper"]);
+    expect(formatReport(report)).toMatch(/bad-wallpaper\.json: ink on wallpaper has contrast \d+\.\d\d:1/);
+  });
   it("fails a sub-AA visual genome under genomes/visual/, naming the file and each failing pair", () => {
     const root = makeCleanTree();
     writeJson(root, "genomes/visual/low-contrast.json", lowContrastGenome());

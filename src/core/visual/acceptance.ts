@@ -3,6 +3,7 @@ import { checkAa } from "./contrast";
 import { checkBounds } from "./gene-bounds";
 import { GENE_PATHS, geneValue, isLockedGene, type GenePath } from "./genes";
 import { parseVisualGenome, type VisualGenome } from "./schema";
+import { wallpaperLegibility } from "./wallpaper";
 
 export type RejectionReason =
   | { kind: "invalid"; fields: FieldError[] }
@@ -39,6 +40,14 @@ export function acceptVisual(current: VisualGenome, candidate: unknown): Accepta
 
   const aa = checkAa(genome);
   if (!aa.pass) return { kind: "rejected", reason: { kind: "contrast", failing: aa.failing } };
+
+  const legibility = wallpaperLegibility(genome);
+  if (legibility.kind === "fail") {
+    return {
+      kind: "rejected",
+      reason: { kind: "contrast", failing: [{ pair: ["ink", "wallpaper"], ratio: legibility.ratio }] },
+    };
+  }
 
   if (GENE_PATHS.every((path) => geneValue(genome, path) === geneValue(current, path))) {
     return { kind: "rejected", reason: { kind: "no-change" } };

@@ -10,6 +10,7 @@ function kebab(word: string): string {
 
 /** The Gene_Tile label of a Gene_Path or a bare color name ("colors.onAccent", "ink"). */
 export function geneLabel(path: string, t: Translator): string {
+  if (path === "wallpaper" || path.startsWith("wallpaper.")) return t("visual.gene.wallpaper");
   const [group, name] = path.includes(".") ? path.split(".") : ["colors", path];
   if (group === "colors" && name) return t(`visual.gene.${kebab(name)}`);
   if (group === "type") return t("visual.gene.type");

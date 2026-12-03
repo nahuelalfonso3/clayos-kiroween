@@ -32,6 +32,13 @@
     "style": "organic",
     "durationMs": 240
   },
+  "wallpaper": {
+    "kind": "gradient",
+    "from": "ground",
+    "to": "lifeSoft",
+    "angle": 180,
+    "pattern": "lines"
+  },
   "locked": ["type", "shape.radius"],
   "reason": "An example of a look grown from the request 'make it feel like a library at night'."
 }

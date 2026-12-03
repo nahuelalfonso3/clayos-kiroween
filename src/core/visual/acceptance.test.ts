@@ -86,6 +86,31 @@ describe("acceptVisual order and completeness (Requirements 6.3, 6.4)", () => {
     expect(rejection(arcilla, candidate)).toEqual({ kind: "locked", paths: ["locked"] });
   });
 
+  it("rejects an ink/wallpaper pair that fails even on the plate (Requirement 5.4)", () => {
+    const candidate = edited(open, (g) => {
+      g.colors.surface = "#858585";
+      g.colors.muted = g.colors.ink; // keeps muted/surface at AA so only the wallpaper check can fire
+      g.wallpaper = { kind: "pattern", from: "ink", to: "ink", angle: 180, pattern: "none" };
+    });
+    const reason = rejection(open, candidate);
+    expect(reason.kind).toBe("contrast");
+    if (reason.kind === "contrast") {
+      expect(reason.failing).toHaveLength(1);
+      expect(reason.failing[0]?.pair).toEqual(["ink", "wallpaper"]);
+      expect(reason.failing[0]?.ratio).toBeLessThan(4.5);
+    }
+  });
+
+  it("rejects a change to a locked `wallpaper` gene (Requirement 5.1)", () => {
+    const locked = edited(arcilla, (g) => void (g.locked = [...g.locked, "wallpaper"]));
+    const candidate = edited(locked, (g) => {
+      g.wallpaper = { kind: "gradient", from: "ground", to: "accentSoft", angle: 90, pattern: "none" };
+    });
+    const reason = rejection(locked, candidate);
+    expect(reason.kind).toBe("locked");
+    if (reason.kind === "locked") expect(reason.paths).toEqual(["wallpaper.angle", "wallpaper.pattern"]);
+  });
+
   it("accepts a valid, unlocked change", () => {
     const candidate = edited(arcilla, (g) => void (g.motion.durationMs = 300));
     expect(acceptVisual(arcilla, candidate).kind).toBe("accepted");

@@ -31,8 +31,30 @@ export interface GeneEditorProps {
 type Kind =
   | { type: "color" }
   | { type: "font"; role: "display" | "ui" | "mono" }
-  | { type: "choice"; options: readonly string[] }
+  | { type: "choice"; options: readonly string[]; labelPrefix?: string }
+  | { type: "wallpaperColor" }
   | { type: "number"; min: number; max: number; step: number; integer: boolean };
+
+/** The 12 palette tokens a wallpaper color may name. */
+const PALETTE_TOKENS = [
+  "ground",
+  "surface",
+  "ink",
+  "muted",
+  "accent",
+  "onAccent",
+  "border",
+  "life",
+  "lifeSoft",
+  "fossil",
+  "field",
+  "accentSoft",
+] as const;
+const CUSTOM = "__custom__";
+
+function kebabCase(word: string): string {
+  return word.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
 
 function kindOf(path: GenePath): Kind {
   switch (path) {
@@ -52,6 +74,19 @@ function kindOf(path: GenePath): Kind {
       return { type: "choice", options: VISUAL_GENE_BOUNDS.density };
     case "motion.style":
       return { type: "choice", options: VISUAL_GENE_BOUNDS.motionStyle };
+    case "wallpaper.kind":
+      return { type: "choice", options: VISUAL_GENE_BOUNDS.wallpaper.kind, labelPrefix: "visual.wallpaper.kind." };
+    case "wallpaper.pattern":
+      return {
+        type: "choice",
+        options: VISUAL_GENE_BOUNDS.wallpaper.pattern,
+        labelPrefix: "visual.wallpaper.pattern.",
+      };
+    case "wallpaper.angle":
+      return { type: "number", ...VISUAL_GENE_BOUNDS.wallpaper.angle, step: 1 };
+    case "wallpaper.from":
+    case "wallpaper.to":
+      return { type: "wallpaperColor" };
     default:
       return { type: "color" };
   }
@@ -66,6 +101,11 @@ const GENE_LABEL_KEYS: Partial<Record<GenePath, string>> = {
   "shape.density": "visual.gene.density",
   "motion.style": "visual.gene.style",
   "motion.durationMs": "visual.gene.duration",
+  "wallpaper.kind": "visual.gene.wallpaper-kind",
+  "wallpaper.from": "visual.gene.wallpaper-from",
+  "wallpaper.to": "visual.gene.wallpaper-to",
+  "wallpaper.angle": "visual.gene.wallpaper-angle",
+  "wallpaper.pattern": "visual.gene.wallpaper-pattern",
 };
 
 function labelOf(path: GenePath, t: Translator): string {
@@ -83,7 +123,7 @@ function fontOptions(role: "display" | "ui" | "mono"): string[] {
 
 /** The allowed form or range, as one sentence. */
 function allowedForm(kind: Kind, t: Translator, locale: string): string {
-  if (kind.type === "color") return t("visual.editor.form.color");
+  if (kind.type === "color" || kind.type === "wallpaperColor") return t("visual.editor.form.color");
   if (kind.type === "number") {
     const format = new Intl.NumberFormat(locale);
     return t("visual.editor.form.range", { min: format.format(kind.min), max: format.format(kind.max) });
@@ -94,6 +134,11 @@ function allowedForm(kind: Kind, t: Translator, locale: string): string {
 /** The value of an input if it is well-formed for its gene, else undefined. */
 function wellFormedValue(kind: Kind, text: string): string | number | undefined {
   if (kind.type === "color") return /^#[0-9A-Fa-f]{6}$/.test(text) ? text : undefined;
+  if (kind.type === "wallpaperColor") {
+    return (PALETTE_TOKENS as readonly string[]).includes(text) || /^#[0-9A-Fa-f]{6}$/.test(text)
+      ? text
+      : undefined;
+  }
   if (kind.type === "number") {
     if (text.trim() === "") return undefined;
     const n = Number(text);
@@ -120,11 +165,14 @@ export function GeneEditor({ t, locale, genome, tile, host, onDraft, onClose }: 
   const genes = GENE_TILES.find((entry) => entry.id === tile)?.genes ?? [];
   const [values, setValues] = useState(() => initialValues(genome, genes));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  /** Wallpaper color genes where "Custom color" was picked and no hex has been applied yet. */
+  const [customGenes, setCustomGenes] = useState<Record<string, boolean>>({});
 
   // A new tile or a changed look starts the inputs again from the current genes.
   useEffect(() => {
     setValues(initialValues(genome, genes));
     setErrors({});
+    setCustomGenes({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [genome.id, tile]);
 
@@ -209,6 +257,48 @@ export function GeneEditor({ t, locale, genome, tile, host, onDraft, onClose }: 
                   className={`${INPUT} ${FOCUS}`}
                 />
               ) : null}
+              {kind.type === "wallpaperColor" ? (
+                <>
+                  <select
+                    id={id}
+                    value={customGenes[gene] || !(PALETTE_TOKENS as readonly string[]).includes(text) ? CUSTOM : text}
+                    disabled={locked}
+                    aria-label={t("visual.editor.input", { gene: label })}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      if (next === CUSTOM) {
+                        setCustomGenes((prev) => ({ ...prev, [gene]: true }));
+                        const token = (PALETTE_TOKENS as readonly string[]).includes(text) ? text : null;
+                        if (token) set(genome.colors[token as keyof VisualGenome["colors"]]);
+                      } else {
+                        setCustomGenes((prev) => ({ ...prev, [gene]: false }));
+                        set(next);
+                      }
+                    }}
+                    className={`${INPUT} ${FOCUS}`}
+                  >
+                    {PALETTE_TOKENS.map((token) => (
+                      <option key={token} value={token}>
+                        {t(`visual.gene.${kebabCase(token)}`)}
+                      </option>
+                    ))}
+                    <option value={CUSTOM}>{t("visual.wallpaper.color.custom")}</option>
+                  </select>
+                  {customGenes[gene] || !(PALETTE_TOKENS as readonly string[]).includes(text) ? (
+                    <input
+                      type="text"
+                      value={text}
+                      disabled={locked}
+                      spellCheck={false}
+                      maxLength={7}
+                      aria-label={t("visual.editor.input", { gene: label })}
+                      aria-invalid={error ? true : undefined}
+                      onChange={(e) => set(e.target.value)}
+                      className={`${INPUT} ${FOCUS}`}
+                    />
+                  ) : null}
+                </>
+              ) : null}
               {kind.type === "font" || kind.type === "choice" ? (
                 <select
                   id={id}
@@ -220,7 +310,7 @@ export function GeneEditor({ t, locale, genome, tile, host, onDraft, onClose }: 
                 >
                   {(kind.type === "font" ? fontOptions(kind.role) : kind.options).map((option) => (
                     <option key={option} value={option}>
-                      {option}
+                      {kind.type === "choice" && kind.labelPrefix ? t(`${kind.labelPrefix}${option}`) : option}
                     </option>
                   ))}
                 </select>

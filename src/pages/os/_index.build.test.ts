@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import en from "../../i18n/en.json";
 import es from "../../i18n/es.json";
-import { DEFAULT_VISUAL_GENOME, toCssVariables } from "../../core/visual";
+import { DEFAULT_VISUAL_GENOME, toCssVariables, toWallpaperVariables } from "../../core/visual";
 import {
   bodyOf,
   inlineRootDeclarations,
@@ -58,7 +58,7 @@ const [configUrl, root, outDir, envDir] = process.argv.slice(1);
 const { default: config } = await import(configUrl);
 await build({ ...config, vite: { ...config.vite, envDir }, configFile: false, root, outDir, logLevel: "warn" });
 `;
-const EXPECTED = toCssVariables(DEFAULT_VISUAL_GENOME);
+const EXPECTED = { ...toCssVariables(DEFAULT_VISUAL_GENOME), ...toWallpaperVariables(DEFAULT_VISUAL_GENOME) };
 
 /** A cursor rule that replaces the system cursor, with any spacing a minifier may leave. */
 const CUSTOM_CURSOR = /cursor\s*:\s*(?:url\(|none)/i;
@@ -149,9 +149,9 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
     expect(metaContent(html, "description")).toBe(en["os.description"]);
   });
 
-  it("inlines exactly the 20 --clay-* declarations of the default genome", () => {
+  it("inlines exactly the 22 --clay-* declarations of the default genome", () => {
     const declarations = inlineRootDeclarations(html);
-    expect(Object.keys(declarations)).toHaveLength(20);
+    expect(Object.keys(declarations)).toHaveLength(22);
     expect(declarations).toEqual(EXPECTED);
   });
 

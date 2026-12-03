@@ -30,6 +30,26 @@ describe("shipped visual genomes (Requirement 6.4)", () => {
   });
 });
 
+describe("optional wallpaper (Requirement 5.1)", () => {
+  const wallpaper = { kind: "gradient", from: "ground", to: "#336699", angle: 90, pattern: "dots" };
+
+  it("accepts a genome with a wallpaper", () => {
+    const raw = readShippedGenome("arcilla-viva.json");
+    raw["wallpaper"] = wallpaper;
+    expect(parseVisualGenome(raw)).toEqual({ ok: true, value: raw });
+  });
+
+  it("rejects an unknown wallpaper key and a wrong type", () => {
+    const extra = readShippedGenome("arcilla-viva.json");
+    extra["wallpaper"] = { ...wallpaper, image: "x" };
+    expect(parseVisualGenome(extra).ok).toBe(false);
+
+    const wrong = readShippedGenome("arcilla-viva.json");
+    wrong["wallpaper"] = { ...wallpaper, angle: "90" };
+    expect(parseVisualGenome(wrong).ok).toBe(false);
+  });
+});
+
 describe("no cursor gene (Requirement 6.3)", () => {
   /** The shipped Arcilla viva genome with a `cursor` key added to the top level or to one group. */
   function withCursorKey(group: string | null): Record<string, unknown> {

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { toCssVariables, type VisualGenome } from "../../core/visual";
+import { toCssVariables, toWallpaperVariables, type VisualGenome } from "../../core/visual";
 import type { Translator } from "../../i18n/translate";
 
 export interface LivePreviewProps {
@@ -13,7 +13,7 @@ export interface LivePreviewProps {
  * every child out of focus.
  */
 export function LivePreview({ t, previewed }: LivePreviewProps) {
-  const style = toCssVariables(previewed) as CSSProperties;
+  const style = { ...toCssVariables(previewed), ...toWallpaperVariables(previewed) } as CSSProperties;
   return (
     <div
       data-clay-theme-scope=""

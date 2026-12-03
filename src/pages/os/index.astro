@@ -19,11 +19,19 @@ import { Desktop } from "../../shell/desktop/Desktop";
 import PwaHead from "../_pwa/PwaHead.astro";
 import FontPreload from "../_pwa/FontPreload.astro";
 import en from "../../i18n/en.json";
-import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables } from "../../core/visual";
+import {
+  DEFAULT_VISUAL_GENOME,
+  cssVariablesToRootRule,
+  toCssVariables,
+  toWallpaperVariables,
+} from "../../core/visual";
 
 // Values are escaped by toCssVariables and checked again by cssVariablesToRootRule,
 // so the rule cannot hold a raw closing style tag or break out of its declarations.
-const rootRule = cssVariablesToRootRule(toCssVariables(DEFAULT_VISUAL_GENOME));
+const rootRule = cssVariablesToRootRule({
+  ...toCssVariables(DEFAULT_VISUAL_GENOME),
+  ...toWallpaperVariables(DEFAULT_VISUAL_GENOME),
+});
 ---
 
 <!doctype html>

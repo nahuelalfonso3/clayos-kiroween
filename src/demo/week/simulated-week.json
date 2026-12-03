@@ -1,5 +1,5 @@
 {
-  "id": "week-3058d9fb",
+  "id": "week-d5f55537",
   "seed": 7,
   "timeZone": "America/Argentina/Buenos_Aires",
   "start": "2026-11-23T03:00:00.000Z",
@@ -1294,6 +1294,13 @@
             "style": "organic",
             "durationMs": 240
           },
+          "wallpaper": {
+            "kind": "gradient",
+            "from": "ground",
+            "to": "accentSoft",
+            "angle": 200,
+            "pattern": "topography"
+          },
           "locked": [
             "type",
             "shape.radius"
@@ -1343,6 +1350,13 @@
             "style": "organic",
             "durationMs": 240
           },
+          "wallpaper": {
+            "kind": "gradient",
+            "from": "ground",
+            "to": "accentSoft",
+            "angle": 200,
+            "pattern": "topography"
+          },
           "locked": [
             "type",
             "shape.radius"
@@ -1391,6 +1405,13 @@
           "motion": {
             "style": "organic",
             "durationMs": 240
+          },
+          "wallpaper": {
+            "kind": "gradient",
+            "from": "ground",
+            "to": "accentSoft",
+            "angle": 200,
+            "pattern": "topography"
           },
           "locked": [
             "type",
@@ -1445,6 +1466,13 @@
           "motion": {
             "style": "organic",
             "durationMs": 240
+          },
+          "wallpaper": {
+            "kind": "gradient",
+            "from": "ground",
+            "to": "accentSoft",
+            "angle": 200,
+            "pattern": "topography"
           },
           "locked": [
             "type",

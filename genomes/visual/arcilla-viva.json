@@ -32,6 +32,13 @@
     "style": "organic",
     "durationMs": 240
   },
+  "wallpaper": {
+    "kind": "gradient",
+    "from": "ground",
+    "to": "accentSoft",
+    "angle": 160,
+    "pattern": "grain"
+  },
   "locked": ["type", "shape.radius"],
   "reason": "The species you installed. Clay, paper and ink."
 }

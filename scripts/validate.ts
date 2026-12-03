@@ -55,6 +55,7 @@ import { toFieldErrors, type FieldError } from "../src/core/genome/validate";
 import { simulatedWeekSchemaWithKeys } from "../src/core/simulation/week-schema";
 import { checkAa } from "../src/core/visual/contrast";
 import { VisualGenomeSchema, type VisualGenome } from "../src/core/visual/schema";
+import { toWallpaperVariables, wallpaperLegibility, WALLPAPER_AA } from "../src/core/visual/wallpaper";
 import {
   findCoreBoundaryViolations,
   findApiKeyNameOutsideApi,
@@ -92,6 +93,8 @@ export interface ValidationReport {
   readonly schema: readonly SchemaFailure[];
   /** Check 2: visual genomes that fail AA. */
   readonly contrast: readonly ContrastFailure[];
+  /** Check 2b: visual genomes whose wallpaper CSS holds `url(` or `data:` (reported with the file). */
+  readonly wallpaperCss: readonly Finding[];
   /** Check 3: files under `src/` with a custom cursor. */
   readonly customCursors: readonly Finding[];
   /** Check 4: core modules that break the import boundary. */
@@ -255,6 +258,36 @@ function weekVisualGenomes(week: unknown): VisualGenome[] {
   return visuals.flatMap((record) => (record.kind === "born" && record.genome ? [record.genome] : []));
 }
 
+/**
+ * Wallpaper checks for one genome that has a wallpaper (Requirement 5.4): `ink` must stay legible
+ * (`wallpaperLegibility` not `fail`, reported as an `ink/wallpaper` pair in the contrast list) and the
+ * generated CSS must hold no `url(` and no `data:` (no image can ever be loaded).
+ */
+function checkWallpaper(
+  file: string,
+  genome: VisualGenome,
+  contrast: ContrastFailure[],
+  wallpaperCss: Finding[],
+): void {
+  if (genome.wallpaper === undefined) return;
+  const legibility = wallpaperLegibility(genome);
+  if (legibility.kind === "fail") {
+    const entry = { pair: ["ink", "wallpaper"] as const, ratio: legibility.ratio };
+    const existing = contrast.findIndex((failure) => failure.file === file);
+    if (existing >= 0) {
+      const current = contrast[existing] as ContrastFailure;
+      contrast[existing] = { file, failing: [...current.failing, entry] };
+    } else {
+      contrast.push({ file, failing: [entry] });
+    }
+  }
+  const css = Object.values(toWallpaperVariables(genome)).join(" ");
+  const found = /url\(|data:/i.exec(css);
+  if (found) {
+    wallpaperCss.push({ file, reason: `wallpaper CSS contains "${found[0]}"; wallpapers must be generated gradients only` });
+  }
+}
+
 // ---------------------------------------------------------------------------
 // runValidation
 // ---------------------------------------------------------------------------
@@ -275,6 +308,7 @@ export function runValidation(
 
   const schema: SchemaFailure[] = [];
   const contrast: ContrastFailure[] = [];
+  const wallpaperCss: Finding[] = [];
   const validated: string[] = [];
   const notValidatedYet: string[] = [];
 
@@ -304,11 +338,13 @@ export function runValidation(
 
     // Every Visual_Genome the week holds (born visual records) must pass AA too.
     if (isWeek) {
-      const failing = weekVisualGenomes(parsed.data).flatMap((genome) => {
+      const genomes = weekVisualGenomes(parsed.data);
+      const failing = genomes.flatMap((genome) => {
         const aa = checkAa(genome);
         return aa.pass ? [] : aa.failing;
       });
       if (failing.length > 0) contrast.push({ file, failing });
+      for (const genome of genomes) checkWallpaper(file, genome, contrast, wallpaperCss);
       continue;
     }
 
@@ -316,6 +352,7 @@ export function runValidation(
     if (entry.schema === VisualGenomeSchema) {
       const aa = checkAa(parsed.data as VisualGenome);
       if (!aa.pass) contrast.push({ file, failing: aa.failing });
+      checkWallpaper(file, parsed.data as VisualGenome, contrast, wallpaperCss);
     }
   }
 
@@ -330,13 +367,14 @@ export function runValidation(
   const ok =
     schema.length === 0 &&
     contrast.length === 0 &&
+    wallpaperCss.length === 0 &&
     customCursors.length === 0 &&
     coreBoundary.length === 0 &&
     determinism.length === 0 &&
     kitBoundary.length === 0 &&
     apiKeyName.length === 0;
 
-  return { schema, contrast, customCursors, coreBoundary, determinism, kitBoundary, apiKeyName, validated, notValidatedYet, ok };
+  return { schema, contrast, wallpaperCss, customCursors, coreBoundary, determinism, kitBoundary, apiKeyName, validated, notValidatedYet, ok };
 }
 
 // ---------------------------------------------------------------------------
@@ -352,6 +390,7 @@ export function countProblems(report: ValidationReport): number {
   return (
     report.schema.length +
     report.contrast.length +
+    report.wallpaperCss.length +
     report.customCursors.length +
     report.coreBoundary.length +
     report.determinism.length +
@@ -382,7 +421,7 @@ function schemaLines(failure: SchemaFailure): string[] {
 function contrastLines(failure: ContrastFailure): string[] {
   return failure.failing.map(
     ({ pair: [foreground, background], ratio }) =>
-      `${failure.file}: ${foreground} on ${background} has contrast ${formatRatio(ratio)}:1, below the 4.5:1 AA minimum`,
+      `${failure.file}: ${foreground} on ${background} has contrast ${formatRatio(ratio)}:1, below the ${WALLPAPER_AA}:1 AA minimum`,
   );
 }
 
@@ -421,6 +460,7 @@ export function formatReport(report: ValidationReport): string {
 
   addSection("Schema validation", report.schema.length, report.schema.flatMap(schemaLines), true);
   addSection("AA contrast", report.contrast.length, report.contrast.flatMap(contrastLines), true);
+  addSection("Wallpaper CSS", report.wallpaperCss.length, report.wallpaperCss.map(formatFinding), true);
   addSection("Custom cursor", report.customCursors.length, report.customCursors.map(formatFinding), true);
   addSection("Core import boundary", report.coreBoundary.length, report.coreBoundary.map(formatFinding), true);
   addSection("Kit import boundary", report.kitBoundary.length, report.kitBoundary.map(formatFinding), true);

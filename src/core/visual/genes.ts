@@ -79,6 +79,16 @@ export function geneValue(genome: VisualGenome, path: GenePath): GeneValue {
       return genome.motion.style;
     case "motion.durationMs":
       return genome.motion.durationMs;
+    case "wallpaper.kind":
+      return (genome.wallpaper ?? DEFAULT_WALLPAPER).kind;
+    case "wallpaper.from":
+      return (genome.wallpaper ?? DEFAULT_WALLPAPER).from;
+    case "wallpaper.to":
+      return (genome.wallpaper ?? DEFAULT_WALLPAPER).to;
+    case "wallpaper.angle":
+      return (genome.wallpaper ?? DEFAULT_WALLPAPER).angle;
+    case "wallpaper.pattern":
+      return (genome.wallpaper ?? DEFAULT_WALLPAPER).pattern;
   }
 }
 
@@ -129,9 +139,10 @@ export type GeneTileId =
   | "accentSoft"
   | "type"
   | "corners"
-  | "motion";
+  | "motion"
+  | "wallpaper";
 
-/** The 12 color tiles, then `type`, `corners` and `motion`. */
+/** The 12 color tiles, then `type`, `corners`, `motion` and `wallpaper`. */
 export const GENE_TILES: readonly { id: GeneTileId; genes: readonly GenePath[] }[] = [
   { id: "ground", genes: ["colors.ground"] },
   { id: "surface", genes: ["colors.surface"] },
@@ -148,4 +159,8 @@ export const GENE_TILES: readonly { id: GeneTileId; genes: readonly GenePath[] }
   { id: "type", genes: ["type.display", "type.ui", "type.mono", "type.scale"] },
   { id: "corners", genes: ["shape.radius", "shape.density"] },
   { id: "motion", genes: ["motion.style", "motion.durationMs"] },
+  {
+    id: "wallpaper",
+    genes: ["wallpaper.kind", "wallpaper.from", "wallpaper.to", "wallpaper.angle", "wallpaper.pattern"],
+  },
 ];

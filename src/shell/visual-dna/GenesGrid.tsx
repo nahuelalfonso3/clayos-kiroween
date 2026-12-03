@@ -57,7 +57,14 @@ export function GenesGrid({ t, tiles, openTile, onOpen }: GenesGridProps) {
                 openTile === tile.id ? "border-accent" : "border-border"
               } ${FOCUS}`}
             >
-              {tile.swatch ? (
+              {tile.wallpaperVars ? (
+                <span
+                  aria-hidden="true"
+                  data-testid="wallpaper-swatch"
+                  className="size-10 shrink-0 rounded-control border border-border"
+                  style={{ ...tile.wallpaperVars, background: "var(--clay-wallpaper)" } as CSSProperties}
+                />
+              ) : tile.swatch ? (
                 <span
                   aria-hidden="true"
                   className="size-10 shrink-0 rounded-control border border-border bg-(--swatch)"

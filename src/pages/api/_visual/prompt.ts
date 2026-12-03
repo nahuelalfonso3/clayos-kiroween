@@ -37,6 +37,10 @@ Bounds (a value outside them is discarded):
 - motion.style: one of ${VISUAL_GENE_BOUNDS.motionStyle.map((v) => `"${v}"`).join(", ")}.
 - motion.durationMs: an integer from ${VISUAL_GENE_BOUNDS.durationMs.min} to ${VISUAL_GENE_BOUNDS.durationMs.max} (milliseconds).
 - colors.*: a "#RRGGBB" string.
+- wallpaper.kind: one of ${VISUAL_GENE_BOUNDS.wallpaper.kind.map((v) => `"${v}"`).join(", ")}.
+- wallpaper.pattern: one of ${VISUAL_GENE_BOUNDS.wallpaper.pattern.map((v) => `"${v}"`).join(", ")}.
+- wallpaper.angle: an integer from ${VISUAL_GENE_BOUNDS.wallpaper.angle.min} to ${VISUAL_GENE_BOUNDS.wallpaper.angle.max} (degrees).
+- wallpaper.from, wallpaper.to: a palette token name (one of the 12 keys of "colors", preferred, so the wallpaper follows the palette) or a "#RRGGBB" string.
 
 Font_Catalog (family, role):
 ${FONT_CATALOG.map((font) => `- ${font.family} (${font.role})`).join("\n")}`;
@@ -47,6 +51,15 @@ When you change one color of a pair, check the other. A look that breaks any pai
 
 const LOCK_RULE = `Locked genes: the current genome's "locked" list names Gene_Paths or whole groups (for example "type" covers type.display, type.ui, type.mono and type.scale; "shape.radius" covers one gene). Never include a Gene_Change for a locked gene, even when the request asks for it. A locked gene must keep its value.`;
 
+const WALLPAPER_RULE = `Wallpaper rule: the wallpaper genes paint the desktop background with CSS only.
+- kind "none": plain colors.ground. kind "gradient": a blend from wallpaper.from to wallpaper.to at wallpaper.angle degrees. kind "pattern": wallpaper.from as a flat color with the pattern drawn over it (wallpaper.to and wallpaper.angle are ignored).
+- pattern draws a faint texture over the wallpaper: "none" nothing, "dots" a dot grid, "grain" fine speckle, "lines" thin stripes, "topography" soft contour lines. Patterns are subtle, so they work on any kind.
+- Prefer palette tokens for from and to. Use "#RRGGBB" only when no token has the color the request needs (and then also change the palette so the wallpaper and the colors agree).
+- Text must stay legible: colors.ink needs at least 4.5:1 over every color of the wallpaper (both ends of a gradient and the pattern on top). If ink is too close to the wallpaper, ClayOS puts a plate behind labels; if even that fails, the look is discarded. For a dark wallpaper, make ink light, and the reverse.
+- Keep from and to two close tones (a gentle gradient), not opposites.
+- A request about a wallpaper, background or scene (for example "a forest at night wallpaper") mostly changes wallpaper.* genes and a matching palette: set kind, from, to, angle and pattern, then move ground, surface, ink, muted, accent and the soft colors to the same mood, keeping every contrast pair above.
+- A locked wallpaper gene, or the lock "wallpaper", must not change.`;
+
 function json(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
@@ -54,9 +67,9 @@ function json(value: unknown): string {
 const EXAMPLES = `Examples: the three shipped genomes, with their reasons. They show the range of looks that pass every rule.
 ${[arcillaViva, dusk, library].map((genome, index) => `Example ${index + 1}:\n${json(genome)}`).join("\n\n")}`;
 
-/** Builds the Fixed_Prompt: instructions, genes and bounds, the AA rule, the lock rule, examples. */
+/** Builds the Fixed_Prompt: instructions, genes and bounds, the AA rule, the wallpaper rule, the lock rule, examples. */
 export function buildVisualFixedPrompt(): string {
-  return [INSTRUCTIONS, GENES, CONTRAST_RULE, LOCK_RULE, EXAMPLES].join("\n\n---\n\n");
+  return [INSTRUCTIONS, GENES, CONTRAST_RULE, WALLPAPER_RULE, LOCK_RULE, EXAMPLES].join("\n\n---\n\n");
 }
 
 /** Computed once at module load; byte-identical for every request of this build. */

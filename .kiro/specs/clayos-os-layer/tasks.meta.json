@@ -7,6 +7,10 @@
     "4.2 Write property test for Window_State": {
       "status": "passed",
       "lastRunTimestamp": 1796333049005
+    },
+    "10.4 Write property test for wallpaper legibility": {
+      "status": "passed",
+      "lastRunTimestamp": 1796335149076
     }
   },
   "executionHistory": {
@@ -530,6 +534,11 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796334714657
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334832331
       }
     ],
     "10.2 Implement `src/core/visual/wallpaper.ts`": [
@@ -537,6 +546,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930569
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334832981
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334941425
       }
     ],
     "10.3 Add the wallpaper check to `src/core/visual/acceptance.ts`": [
@@ -544,6 +563,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930601
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334942042
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335009847
       }
     ],
     "10.4 Write property test for wallpaper legibility": [
@@ -551,6 +580,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930633
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335039934
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335169208
       }
     ],
     "10.5 Write example tests for the wallpaper core": [
@@ -558,6 +597,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930668
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335040967
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335170006
       }
     ],
     "11.1 Apply the wallpaper to the desktop": [
@@ -565,6 +614,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930713
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335041782
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335170662
       }
     ],
     "11.2 Add the Wallpaper tile to the Visual DNA window": [
@@ -572,6 +631,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930751
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335171667
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335496848
       }
     ],
     "11.3 Write example tests for drawing and editing the wallpaper": [
@@ -579,6 +648,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930793
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335593017
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335792632
       }
     ],
     "12.1 Add a wallpaper to each shipped look": [
@@ -586,6 +665,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930829
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335262849
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335494461
       }
     ],
     "12.2 Describe the Wallpaper_Genes in `src/pages/api/_visual/prompt.ts`": [
@@ -593,6 +682,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930868
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335593894
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335793423
       }
     ],
     "12.3 Check wallpapers in `scripts/validate.ts`": [
@@ -600,6 +699,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930900
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335262945
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335495593
       }
     ],
     "12.4 Write example tests for the shipped wallpapers, the prompt and validation": [
@@ -607,6 +716,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930932
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335794155
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335909557
       }
     ],
     "12.5 Re-run the Simulated_Week with the recorded seed": [
@@ -614,6 +733,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930960
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335910148
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336044609
       }
     ],
     "13. Checkpoint - wallpapers": [
@@ -621,6 +750,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331930994
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336045141
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336134323
       }
     ],
     "14.1 Add `clock` to the kit types, the time zones and the genome schema": [
@@ -628,6 +767,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331931029
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336134708
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336269791
       }
     ],
     "14.2 Implement `src/kit/clock/clock-face.ts`": [
@@ -635,6 +784,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331931060
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336269862
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336354527
       }
     ],
     "14.3 Write property test for the clock face": [
@@ -642,6 +801,11 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331931094
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336355745
       }
     ],
     "14.4 Write example tests for the clock genome rules": [
@@ -649,6 +813,16 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796331931127
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336308246
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336355327
       }
     ],
     "15.1 Implement `src/kit/clock/Clock.tsx` and register it": [
@@ -768,6 +942,27 @@
         "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796334495120
+      }
+    ],
+    "10. Add the Wallpaper_Genes and the wallpaper check (wallpaper core)": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335170040
+      }
+    ],
+    "11. Draw and edit the wallpaper (wallpaper shell)": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796335792679
+      }
+    ],
+    "12. Ship the wallpapers and teach the visual prompt": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796336044656
       }
     ]
   }
