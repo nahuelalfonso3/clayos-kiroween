@@ -97,3 +97,24 @@ describe("Dock", () => {
     expect(screen.getByRole("navigation", { name: "Apps" })).toBeTruthy();
   });
 });
+describe("Dock accent (22.1)", () => {
+  it("colors a tile from its accent token and leaves others alone", () => {
+    render(
+      <Dock
+        apps={[
+          { id: "a", species: "alpha", accent: "life" },
+          { id: "b", species: "beta" },
+        ]}
+        openAppIds={new Set()}
+        t={t}
+        onOpenApp={vi.fn()}
+        onNewApp={vi.fn()}
+        onOpenPlaceholder={vi.fn()}
+      />,
+    );
+    const [a, b] = screen.getAllByRole("button");
+    expect(a?.getAttribute("data-accent")).toBe("life");
+    expect(a?.getAttribute("style")).toContain("--clay-color-life-soft");
+    expect(b?.getAttribute("data-accent")).toBeNull();
+  });
+});

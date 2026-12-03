@@ -77,3 +77,23 @@ None.
 
 ### Status
 Latest run is PASS. `npm test`, `npm run validate` and `npm run build` exit 0 with no environment variables set. Warning: set `PUBLIC_SITE_URL` to an https URL in Vercel so the landing QR renders.
+
+## Run 4 (task 22.4, after the user's `npm run birth-check` with a real key)
+Overall: PASS on every check that could be run. Checks 6 and 7 are verified by tests only (no browser or server). No files outside this report were changed, `.env` was not read and no cache entry was written (`git status` shows no change under `src/demo/`).
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | `npm run build` and `npm test` | PASS | Both exit 0, run with `env -i` (no environment variables). Build "Complete!", `sw.js` lists 70 files. |
+| 2 | `npm run validate` | PASS | Exit 0, "validate: OK (29 files validated)". |
+| 3 | Birth cache (six Demo_Path_Requests) | PASS | Entries match by Cache_Key: "a 7-minute workout", "track what I spend", "tech news without the feed", and the three suggestions in `en.json` (water, stretch timer, tech digest). Each has `recordedWith` `claude-sonnet-5-5` and an ISO UTC `recordedAt`. `birth/sketch-pad.json` (Not_Yet) exists. |
+| 4 | Mutation cache | PASS | 9 entries in `src/demo/cache/mutate/`, each with `recordedWith` and ISO `recordedAt`; unchanged since Run 3. `simulated-week.json` exists. |
+| 5a | Visual cache | PASS | `library-at-night.json` matches "make it feel like a library at night", recorded 2026-12-01T00:09:19.343Z. |
+| 5b | Piece cache | PASS | `pieces/sketch-pad.json`: `reads` and `writes` are `a-sketch-pad`, `recordedWith` `claude-sonnet-5-5`, `recordedAt` 2026-12-03T19:24:20.831Z. |
+| 6 | Demo path from cache alone | PASS (by tests) | Full suite passes with no key and no network, so the demo path answers from the recorded caches. Not verified in a browser. |
+| 7 | `/api/health` | PASS (by unit test) | Live endpoint not called. |
+| 8 | No custom cursor, logos or keys | PASS | No `cursor: url(` or `cursor: none` in `src/`; `sk-ant-` appears only as a fake key in `src/pages/api/_piece/handle-piece.test.ts`. |
+### FAILs and fix
+None.
+### Fixes applied in this run
+None.
+### Status
+Latest run is PASS for every check.

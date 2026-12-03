@@ -1415,6 +1415,81 @@
         "chatSessionId": "sess_411ca97b-1a7c-4fa4-a4c8-4590fc9373c8",
         "timestamp": 1796328497742
       }
+    ],
+    "22.1 Give the kit pieces props that create variety": [
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796328665031
+      },
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796328670661
+      },
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796328908653
+      }
+    ],
+    "22.2 Let the birth prompt compose instead of copy": [
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796328665081
+      },
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796328909253
+      },
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796329026336
+      }
+    ],
+    "22.3 Measure variety with the real model": [
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796328665157
+      },
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796329026897
+      },
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796329128377
+      }
+    ],
+    "22.4 Checkpoint - varied births": [
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796328665192
+      },
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796330130904
+      },
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796330198935
+      }
+    ],
+    "22. Make born apps really different from each other": [
+      {
+        "executionId": "a71c3b44-f29c-4790-acd9-0ddf23f3355b",
+        "chatSessionId": "sess_62c0da8b-75e6-4927-bc95-9787cc67fa89",
+        "timestamp": 1796330198991
+      }
     ]
   }
 }

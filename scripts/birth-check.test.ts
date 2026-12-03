@@ -4,7 +4,7 @@ import type { ProviderResult } from "../src/pages/api/_ai/ai-provider";
 import { FakeAiProvider } from "../src/pages/api/_ai/testing/fake-ai-provider";
 import type { Classification } from "../src/pages/api/_birth/birth-answer";
 import type { RequestsFile } from "../src/pages/api/_birth/requests-file";
-import { main, PASS_RATIO } from "./birth-check";
+import { main, MAX_REPEAT_SHARE, PASS_RATIO, scoreVariety, type VarietyInput } from "./birth-check";
 
 // Example tests for `npm run birth-check` (Requirements 21.1, 21.2, 21.4, 21.5, 21.6).
 // Only `main` runs, with a fake provider and an in-test env: no network, no .env.
@@ -12,7 +12,7 @@ import { main, PASS_RATIO } from "./birth-check";
 const TEST_KEY = `test-${Math.random().toString(36).slice(2)}-key`;
 const ENV = { ANTHROPIC_API_KEY: TEST_KEY, ANTHROPIC_MODEL: "primary" };
 
-const buildableOutput = JSON.stringify({
+const buildableOutput = (extra: object[] = []) => JSON.stringify({
   classification: "buildable",
   template: "log",
   species: "spending",
@@ -25,9 +25,21 @@ const buildableOutput = JSON.stringify({
       writes: "expenses",
     },
     { id: "list", type: "list", propsJson: "{}", reads: "expenses" },
+    ...extra,
   ],
 });
-const okResult: ProviderResult = { kind: "answer", answer: { text: buildableOutput, model: "primary" } };
+/** Five different block sequences, so the answers pass the variety check (largest share 20%). */
+const EXTRAS: object[][] = [
+  [],
+  [{ id: "t", type: "text", propsJson: "{}" }],
+  [{ id: "c", type: "chart", propsJson: "{}", reads: "expenses" }],
+  [{ id: "tb", type: "table", propsJson: "{}", reads: "expenses" }],
+  [{ id: "cd", type: "cards", propsJson: "{}", reads: "expenses" }],
+];
+const okResult = (i: number): ProviderResult => ({
+  kind: "answer",
+  answer: { text: buildableOutput(EXTRAS[i % EXTRAS.length]), model: "primary" },
+});
 
 /** Thirty distinct requests; the first `buildable` expect "buildable", the rest "not yet". */
 function requestsFile(buildable: number): RequestsFile {
@@ -39,7 +51,7 @@ function requestsFile(buildable: number): RequestsFile {
 
 function run(buildable: number, env: Record<string, string | undefined> = ENV) {
   const lines: string[] = [];
-  const ai = new FakeAiProvider(Array.from({ length: 200 }, () => okResult));
+  const ai = new FakeAiProvider(Array.from({ length: 200 }, (_, i) => okResult(i)));
   const promise = main(env, {
     ai,
     requests: requestsFile(buildable),
@@ -77,5 +89,47 @@ describe("birth-check main", () => {
     const text = lines.join("\n");
     expect(text).toContain("validated and matched: 26 of 30");
     expect(text).toContain("Result: fail");
+  });
+});
+
+const genome = (types: string[], props: Record<string, unknown> = {}, accent?: string): VarietyInput => ({
+  blocks: types.map((type) => ({ type, props })),
+  accent,
+});
+describe("scoreVariety", () => {
+  it("reports sequences, new props and the share of the most common sequence", () => {
+    const report = scoreVariety([
+      genome(["form", "list"]),
+      genome(["form", "list"], { title: "Log" }, "life"),
+      genome(["timer"], { kind: "x" }),
+      genome(["cards", "text"]),
+    ]);
+    expect(report.entries.map((e) => e.sequence)).toEqual(["form > list", "form > list", "timer", "cards > text"]);
+    expect(report.entries[1]?.props).toEqual(["form.title", "list.title", "accent"]);
+    expect(report.topSequence).toBe("form > list");
+    expect(report.share).toBe(0.5);
+    expect(report.passed).toBe(false);
+  });
+  it("passes at exactly the limit and fails just above it", () => {
+    const same = (n: number) => Array.from({ length: n }, () => genome(["form", "list"]));
+    const others = (n: number) => Array.from({ length: n }, (_, i) => genome(["text", ...Array(i).fill("list")]));
+    expect(scoreVariety([...same(3), ...others(7)]).share).toBeCloseTo(MAX_REPEAT_SHARE);
+    expect(scoreVariety([...same(3), ...others(7)]).passed).toBe(true);
+    expect(scoreVariety([...same(4), ...others(6)]).passed).toBe(false);
+  });
+  it("passes with no answers", () => {
+    expect(scoreVariety([])).toMatchObject({ total: 0, share: 0, passed: true });
+  });
+  it("makes main exit 1 when every answer has the same sequence", async () => {
+    const lines: string[] = [];
+    const same: ProviderResult = { kind: "answer", answer: { text: buildableOutput(), model: "primary" } };
+    const code = await main(ENV, {
+      ai: new FakeAiProvider(Array.from({ length: 200 }, () => same)),
+      requests: requestsFile(30),
+      clock: fixedClock(new Date("2026-02-03T10:00:00.000Z")),
+      print: (l) => lines.push(l),
+    });
+    expect(code).toBe(1);
+    expect(lines.join("\n")).toContain("Variety: fail");
   });
 });

@@ -550,5 +550,7 @@
   "sync.status.failing.too-large": "Your ClayOS is too big to sync right now.",
   "sync.status.failing.rejected-records": "Some records didn't fit and were skipped.",
   "sync.status.failing.server": "The sync server isn't answering. I'll try again soon.",
-  "sync.status.failing.rate-limited": "Too many requests. I'll try again in a while."
+  "sync.status.failing.rate-limited": "Too many requests. I'll try again in a while.",
+  "kit.chart.progress-alt": "Progress: {total} of {goal}",
+  "kit.chart.progress": "{total} of {goal} today"
 }

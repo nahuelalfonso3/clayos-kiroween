@@ -99,6 +99,7 @@ function check(
     environments: ["any"],
     blocks,
     ...(out.end ? { end: out.end } : {}),
+    ...(out.accent ? { accent: out.accent } : {}),
     locked: [],
     hypothesis: null,
   };

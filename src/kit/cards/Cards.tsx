@@ -7,7 +7,9 @@ import {
   Icon,
   Skeleton,
   readBoolean,
+  readChoice,
   readNumber,
+  readString,
   readStringArray,
   useTask,
 } from "../shared";
@@ -41,6 +43,8 @@ export const Cards: KitPieceComponent = (props: KitPieceProps): ReactElement => 
   const { block, records, state, endMessage, t, emit, reportEnd, retry } = props;
   const limit = Math.max(1, Math.floor(readNumber(block.props, "limit", DEFAULT_LIMIT)));
   const fields = readStringArray(block.props, "fields", DEFAULT_FIELDS);
+  const layout = readChoice(block.props, "layout", ["grid", "stack"], "stack");
+  const accentField = readString(block.props, "accentField", "");
   const markAsRead = readBoolean(block.props, "markAsRead", false);
   const [titleField, ...otherFields] = fields.length > 0 ? fields : DEFAULT_FIELDS;
 
@@ -99,17 +103,30 @@ export const Cards: KitPieceComponent = (props: KitPieceProps): ReactElement => 
       {visible.length === 0 ? (
         <EmptyState message={t("kit.empty.generic")} />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul
+          data-cards-layout={layout}
+          className={layout === "grid" ? "grid gap-3" : "flex flex-col gap-3"}
+          style={layout === "grid" ? { gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" } : undefined}
+        >
           {visible.map((record) => {
             const isRead = read.has(record.id);
             const url = safeUrl(record["url"]);
             const title = text(titleField && record[titleField]);
+            const accentValue = accentField === "" ? "" : text(record[accentField]);
             return (
               <li
                 key={record.id}
                 data-read={isRead ? "true" : "false"}
                 className={`flex flex-col gap-2 rounded-control border border-border bg-surface p-4 ${isRead ? "opacity-60" : ""}`}
               >
+                {accentValue !== "" ? (
+                  <span
+                    data-accent-field={accentField}
+                    className="self-start rounded-control bg-accent-soft px-2 py-1 font-mono text-xs text-ink"
+                  >
+                    {accentValue}
+                  </span>
+                ) : null}
                 <h3 className="text-base font-medium text-ink">
                   {url ? (
                     <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">

@@ -3,6 +3,7 @@ import { DEMO_GENOMES } from "../../../demo/genomes";
 import { BirthAnswerSchema, BornAnswerSchema, NotYetAnswerSchema } from "./birth-answer";
 import { BirthRequestSchema } from "./birth-request";
 import { cacheKey } from "./cache-key";
+import { ModelOutputSchema } from "./model-output-schema";
 import { RequestsFileSchema } from "./requests-file";
 
 // Example tests for the clayos-birth schemas (Requirements 5.3, 5.5, 5.6, 5.7, 8.5, 20.3).
@@ -51,6 +52,25 @@ describe("BirthAnswerSchema", () => {
 
   it("rejects a Not_Yet_Answer from a fallback template", () => {
     expect(NotYetAnswerSchema.safeParse({ ...notYet, origin: "fallback-template" }).success).toBe(false);
+  });
+});
+
+describe("ModelOutputSchema without a template", () => {
+  const built = {
+    classification: "buildable",
+    species: "reading",
+    purpose: "Log pages and see the goal ring",
+    blocks: [{ id: "log", type: "form", propsJson: '{"submitLabel":"Log pages"}', writes: "pages" }],
+  };
+
+  it("accepts a built output with no template, and with an accent", () => {
+    expect(ModelOutputSchema.safeParse(built).success).toBe(true);
+    expect(ModelOutputSchema.safeParse({ ...built, template: "log", accent: "life" }).success).toBe(true);
+  });
+
+  it("rejects an unknown template and a raw-color accent", () => {
+    expect(ModelOutputSchema.safeParse({ ...built, template: "none-of-these" }).success).toBe(false);
+    expect(ModelOutputSchema.safeParse({ ...built, accent: "#ff0000" }).success).toBe(false);
   });
 });
 

@@ -550,5 +550,7 @@
   "sync.status.failing.too-large": "Tu ClayOS es demasiado grande para sincronizar ahora.",
   "sync.status.failing.rejected-records": "Algunos registros no encajaron y se omitieron.",
   "sync.status.failing.server": "El servidor de sincronización no responde. Lo intentaré de nuevo pronto.",
-  "sync.status.failing.rate-limited": "Demasiadas peticiones. Lo intentaré de nuevo en un rato."
+  "sync.status.failing.rate-limited": "Demasiadas peticiones. Lo intentaré de nuevo en un rato.",
+  "kit.chart.progress-alt": "Progreso: {total} de {goal}",
+  "kit.chart.progress": "{total} de {goal} hoy"
 }

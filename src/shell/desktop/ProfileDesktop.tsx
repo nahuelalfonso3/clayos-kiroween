@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import type { CollectionSchema, DataStore, StoreRecord, SystemSourceFeed } from "../../core/store";
-import { INTERNAL_COLLECTIONS, parseAppGenome } from "../../core/genome";
+import { genomeAccent, INTERNAL_COLLECTIONS, parseAppGenome } from "../../core/genome";
 import { loadUses } from "../../core/environments";
 import { DEFAULT_SETTINGS, effectiveMode, type Settings } from "../../core/evolution/mode";
 import type { MemoryOptions } from "../../core/memory";
@@ -1097,11 +1097,14 @@ export function ProfileDesktop({
       if (seen.has(app.species)) continue;
       seen.add(app.species);
       if (!evo.specimens.some((s) => s.species === app.species)) {
-        tiles.push({ id: app.id, species: app.species });
+        tiles.push({ id: app.id, species: app.species, accent: genomeAccent(app.genome) });
         continue;
       }
       const incumbent = incumbentOf(evo, app.species);
-      if (incumbent) tiles.push({ id: incumbent.id, species: incumbent.species });
+      if (incumbent) {
+        const genome = installedApps.find((a) => a.id === incumbent.id)?.genome ?? app.genome;
+        tiles.push({ id: incumbent.id, species: incumbent.species, accent: genomeAccent(genome) });
+      }
     }
     return tiles;
   }, [installedApps, evo]);
@@ -1239,6 +1242,7 @@ export function ProfileDesktop({
               window={win}
               title={title}
               generationLabel={label}
+              accent={isApp && !view ? genomeAccent(genomeInput) : undefined}
               survivalReason={isApp && !view ? (latestSurvived?.sentence ?? app?.survivalReason) : undefined}
               footerUndo={
                 dismissedResult && earlyResult === null && win.id === dismissedResult.selection.survivorId

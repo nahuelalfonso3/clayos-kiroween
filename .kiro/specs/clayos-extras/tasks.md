@@ -454,23 +454,23 @@ A few points fixed here because the existing code needs them:
   - [x] 21.2 Checkpoint - title bar
     - `npm test`, `npm run validate` and `npm run build` exit 0 with no environment variables set. Ask the user if questions arise.
 
-- [ ] 22. Make born apps really different from each other
-  - [ ] 22.1 Give the kit pieces props that create variety
+- [x] 22. Make born apps really different from each other
+  - [x] 22.1 Give the kit pieces props that create variety
     - User feedback on the live site: apps born from very different requests look almost identical. Live probes on 2026-12-03 confirm it: "a habit tracker for reading 20 pages a day", "a budget for my trip to New York" and "a recipe book" came back as form + text + chart + list (or form + text + cards) with no titles and the same look. Causes: the birth prompt forces "pick the Birth_Template closest to the request… Do not invent a layout from scratch", and the eight kit pieces (`KIT_PIECES` in `src/pages/api/_birth/kit-pieces.ts`) have almost no props that change how a block looks
     - Add optional props, documented in `.kiro/steering/genome-format.md`, validated in the genome schema and honoured by the renderer, all backward compatible (every existing and cached genome stays valid and renders the same): a block `title`; chart `kind` ("bars" | "line" | "progress") and `goal` (number, drawn as a target line or a ring); list `style` ("checklist" | "compact" | "timeline"); cards `layout` ("grid" | "stack") and `accentField`; text `style` ("plain" | "stat", a big number with a label); form `submitLabel`; and an app-level `accent` chosen from the current Visual DNA palette tokens (never a raw color), used for the window header strip and the dock tile
     - Keep AA contrast through the existing visual checks; no custom cursor; strings stay in the catalogs
     - Tests: schema accepts and rejects the new props; renderer examples for each new style; every demo and cached genome still validates
     - _Requirements: 17.2, 17.3_
-  - [ ] 22.2 Let the birth prompt compose instead of copy
+  - [x] 22.2 Let the birth prompt compose instead of copy
     - Rewrite the instructions in `src/pages/api/_birth/prompt.ts`: the Birth_Templates become examples of good apps, not a mold; the model composes blocks, their order and the new props from the request's main action (a timer-first app starts with the timer; a collection such as recipes, books or places uses cards; a goal such as "20 pages a day" uses a progress chart with that goal; a budget uses a stat total and a line or bars chart), uses the person's own words for titles, field names and units, and only falls back to the form + text + chart + list shape when it truly fits. `template` in the model output becomes optional (or "none")
     - `KIT_PIECES` is shared with the mutation prompt, so mutations can now change these props too; keep both Fixed_Prompts byte-stable within a build
     - Tests: prompt snapshot or content tests updated; the output schema accepts genomes without a template
     - _Requirements: 3.1 of the birth spec (clayos-birth), 17.2_
-  - [ ] 22.3 Measure variety with the real model
+  - [x] 22.3 Measure variety with the real model
     - Extend `scripts/birth-check.ts` with a variety report over its requests: for each answer print the block-type sequence and the new props used, and report the share of answers that repeat the single most common block-type sequence; the check fails if that share is above 30%. Unit-test the variety scoring with fake answers
     - Then stop and ask the user to run `npm run birth-check` with a real key (it is run by hand); never call the model from tests
     - _Requirements: 17.2_
-  - [ ] 22.4 Checkpoint - varied births
+  - [x] 22.4 Checkpoint - varied births
     - After the user's birth-check run: `npm test`, `npm run validate` and `npm run build` exit 0 with no environment variables set; rerun the Demo_Keeper and append its report; the demo path still answers from the recorded caches. Ask the user if questions arise.
 
 ## Notes

@@ -35,6 +35,14 @@ Rules:
 - `reads`/`writes` name collections in the shared store. The store schema is sent to the AI so it can only bind to collections that exist (or propose one new collection at birth).
 - Some collections are fed by **system sources** instead of the user. For the hackathon there is one: `news` (Hacker News via `/api/news`). A genome reads it like any other collection; it can never write to it.
 - An app can declare an `end` condition (for example `"end": { "when": "allRead", "message": "You're up to date." }`). Reaching the end counts as `taskFinished`. Whether apps stop at their end depends on the Focused / Free option.
+- **Look props** (all optional; a genome without them renders exactly as before). A wrong value is rejected at `blocks.<i>.props.<key>`:
+  - any kit block: `title` (string, 1 to 80 characters), drawn as a heading above the block, in the person's own words;
+  - `chart`: `kind` (`"bars"` default | `"line"` | `"progress"`) and `goal` (positive number). `goal` is a dashed target line on bars and line; with `"progress"` it is a ring of today's total against the goal (without `goal`, `"progress"` draws bars);
+  - `list`: `style` (`"checklist"` | `"compact"` | `"timeline"`; no `style` is the plain list);
+  - `cards`: `layout` (`"grid"` | `"stack"` default) and `accentField` (a record field shown as a tag on each card);
+  - `text`: `style` (`"plain"` default | `"stat"`). `stat` shows the rendered text as a big number; when the text contains `": "`, the part before the last one becomes the label ("This week: 1,240" gives label "This week", value "1,240");
+  - `form`: `submitLabel` (string, 1 to 80 characters) replaces the default "Save".
+- **App accent**: an optional top-level `"accent"`, one of the Visual DNA palette tokens `"accent"`, `"life"` or `"muted"`, never a raw color. It colors the window header strip and the dock tile and follows the visual genome when it changes.
 - Every genome must render. If validation fails: one AI repair attempt, then a fallback template for the closest kit piece.
 
 ## Mutation

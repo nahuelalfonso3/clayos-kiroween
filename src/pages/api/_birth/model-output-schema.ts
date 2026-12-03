@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CollectionSchemaSchema } from "../../../core/store";
-import { KIT_TYPES } from "../../../core/genome";
+import { ACCENT_TOKENS, KIT_TYPES } from "../../../core/genome";
 
 export const APP_TYPES = ["tracker", "log", "timer", "checklist", "planner", "digest"] as const;
 export type AppType = (typeof APP_TYPES)[number];
@@ -24,7 +24,10 @@ const ModelCollection = CollectionSchemaSchema;
 const ModelEnd = z.strictObject({ when: z.string(), message: z.string() });
 
 const builtShape = {
-  template: z.enum(APP_TYPES),
+  /** The Birth_Template the model drew from. Optional: templates are examples, not a mold. */
+  template: z.enum(APP_TYPES).exactOptional(),
+  /** App accent: a Visual DNA palette token, never a raw color. */
+  accent: z.enum(ACCENT_TOKENS).exactOptional(),
   species: z.string(),
   purpose: z.string(),
   blocks: z.array(ModelBlock).min(1).max(12),

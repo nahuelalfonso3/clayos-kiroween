@@ -65,3 +65,9 @@ export function readStringArray(props: unknown, key: string, fallback: readonly 
   const value = bag(props)?.[key];
   return Array.isArray(value) && value.every((item) => typeof item === "string") ? (value as string[]) : fallback;
 }
+
+/** A prop that must be one of `allowed`, else `fallback`. */
+export function readChoice<T extends string>(props: unknown, key: string, allowed: readonly T[], fallback: T): T {
+  const value = bag(props)?.[key];
+  return allowed.find((option) => option === value) ?? fallback;
+}

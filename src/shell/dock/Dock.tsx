@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Translator } from "../../i18n/translate";
+import type { AccentToken } from "../../core/genome";
 import { appMonogram, appTitle } from "../desktop/app-identity";
 import { SettingsIcon } from "../settings/SettingsIcon";
 import { DnaIcon } from "../visual-dna/DnaIcon";
@@ -10,6 +11,8 @@ export type PlaceholderFeature = "evolution-lab" | "fossil-record" | "visual-dna
 export interface DockApp {
   id: string;
   species: string;
+  /** The app genome's accent token, if it has one. */
+  accent?: AccentToken;
 }
 
 export interface DockProps {
@@ -91,6 +94,7 @@ export function Dock({
               label={t("dock.open-app", { title })}
               monogram={appMonogram(title)}
               open={openAppIds.has(app.id)}
+              accent={app.accent}
               onPress={() => onOpenApp(app.id)}
             />
           );

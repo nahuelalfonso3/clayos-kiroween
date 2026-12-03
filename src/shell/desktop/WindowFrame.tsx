@@ -1,5 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { animateWindowClose, animateWindowOpen, currentMotionDurationMs } from "../motion/motion";
+import type { AccentToken } from "../../core/genome";
+import { accentVars } from "../../core/genome";
 import type { Translator } from "../../i18n/translate";
 import { ResizeHandle } from "./ResizeHandle";
 import { TitleBar } from "./TitleBar";
@@ -14,6 +16,8 @@ export interface WindowFrameProps {
   /** Undoes the Selection that made this version the survivor; shown in the footer. */
   footerUndo?: () => void;
   focused: boolean;
+  /** The app accent (a palette token); draws the header strip. */
+  accent?: AccentToken;
   t: Translator;
   /** Controls drawn in the Title_Bar before the close button. */
   titleActions?: ReactNode;
@@ -39,6 +43,7 @@ export function WindowFrame({
   survivalReason,
   footerUndo,
   focused,
+  accent,
   t,
   titleActions,
   trialLine,
@@ -77,6 +82,14 @@ export function WindowFrame({
       style={{ left: win.x, top: win.y, width: win.width, height: win.height, zIndex: win.z }}
       className="absolute flex flex-col overflow-hidden rounded-window border border-border bg-surface text-ink shadow-(--clay-shadow-window)"
     >
+      {accent ? (
+        <div
+          aria-hidden="true"
+          data-window-accent={accent}
+          className="h-1 shrink-0"
+          style={{ background: accentVars(accent).strong }}
+        />
+      ) : null}
       <TitleBar
         title={title}
         generationLabel={generationLabel}

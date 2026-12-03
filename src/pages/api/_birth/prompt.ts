@@ -16,7 +16,16 @@ You never write code. You write a genome: a small JSON recipe that picks kit pie
 
 How to answer:
 1. Classify the request (see Classification below).
-2. For "buildable" and "partly buildable", pick the Birth_Template closest to the request (one of: ${APP_TYPES.join(", ")}), adapt it to the request, and name the template you adapted in the "template" field. Do not invent a layout from scratch.
+2. For "buildable" and "partly buildable", find the main action of the request (the thing the person will do most often) and compose the app around it. The Birth_Templates below (${APP_TYPES.join(", ")}) and the example genomes are examples of good apps, not a mold: choose the blocks, their order and their props yourself. Composition guide:
+   - A timer-first app (a workout, a pomodoro) starts with the timer.
+   - A collection (recipes, books, places, movies) uses cards, with "layout" and an "accentField" such as a category.
+   - A goal such as "20 pages a day" uses a chart with "kind" "progress" and that "goal", fed by a form that logs the number.
+   - A budget uses a "stat" text for the total and a "line" or "bars" chart, with a "goal" when the person names a limit.
+   - A to-do or routine uses a list with "style" "checklist"; a log of events can use "timeline".
+   - Use the person's own words for "title" props, field names, units and the form's "submitLabel" (for example "Log pages"). Do not default to generic names.
+   - Fall back to the form + text + chart + list shape only when the request truly fits it. Do not add blocks the person did not need.
+   - Optionally set the top-level "accent" ("accent", "life" or "muted") to match the mood of the app.
+   - If you drew mainly from one Birth_Template, you may name it in "template"; leave "template" out when you composed something of your own.
 3. Fill "species" with a short lower-case name for the app, "purpose" with one sentence on what it does for this person, and "blocks" with 1 to 12 blocks.
 4. For "partly buildable", also write "missing": one sentence on what the kit can't do for this request.
 5. For "not yet", write "explanation" (one sentence on why ClayOS can't grow it yet), "needs" (one sentence on the piece it would need) and "closest" (a short request, at most 120 characters, for the closest app ClayOS can build now). Return no blocks.
@@ -53,8 +62,8 @@ export function buildFixedPrompt(): string {
     INSTRUCTIONS,
     CLASSIFICATION,
     KIT_PIECES,
-    `Birth_Templates. Pick the closest one, adapt it, and name it in "template":\n\n${templates}`,
-    `Three complete examples of living genomes, for style and quality:\n\n${examples}`,
+    `Birth_Templates. Examples of good apps to learn from, not a mold. Compose from the request instead of copying one:\n\n${templates}`,
+    `Three complete examples of living genomes, for style and quality, not to be copied:\n\n${examples}`,
   ].join("\n\n---\n\n");
 }
 

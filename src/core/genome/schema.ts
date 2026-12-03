@@ -21,16 +21,52 @@ const CollectionName = z.string().min(1);
  */
 const Props = z.record(z.string(), z.json());
 
+/** A short label, in the person's own words. */
+const Label = z.string().trim().min(1).max(80);
+/**
+ * The optional look props (task 22.1), per kit piece. Only these keys are
+ * checked; every other prop stays free-form, so existing genomes stay valid.
+ */
+const LOOK_PROPS: Partial<Record<KitType, Record<string, z.ZodType>>> = {
+  list: { title: Label, style: z.enum(["checklist", "compact", "timeline"]) },
+  cards: { title: Label, layout: z.enum(["grid", "stack"]), accentField: z.string().min(1).max(60) },
+  table: { title: Label },
+  chart: {
+    title: Label,
+    kind: z.enum(["bars", "line", "progress"]),
+    goal: z.number().finite().positive(),
+  },
+  calendar: { title: Label },
+  timer: { title: Label },
+  form: { title: Label, submitLabel: Label },
+  text: { title: Label, style: z.enum(["plain", "stat"]) },
+};
+/** Adds an issue at `props.<key>` for each look prop that has the wrong value. */
+function checkLookProps(type: KitType, props: Record<string, unknown>, ctx: z.RefinementCtx): void {
+  const shapes = LOOK_PROPS[type] ?? {};
+  for (const [key, shape] of Object.entries(shapes)) {
+    if (!(key in props)) continue;
+    const result = shape.safeParse(props[key]);
+    if (!result.success) {
+      ctx.addIssue({ code: "custom", path: ["props", key], message: `Invalid value for ${type} prop "${key}"` });
+    }
+  }
+}
 /** One option of the block union for a single kit piece. It has no `piece` key (Requirement 3.11). */
 function kitBlock<T extends KitType>(type: T) {
-  return z.strictObject({
-    id: z.string(),
-    type: z.literal(type),
-    props: Props,
-    reads: CollectionName.exactOptional(),
-    writes: CollectionName.exactOptional(),
-  });
+  return z
+    .strictObject({
+      id: z.string(),
+      type: z.literal(type),
+      props: Props,
+      reads: CollectionName.exactOptional(),
+      writes: CollectionName.exactOptional(),
+    })
+    .superRefine((block, ctx) => checkLookProps(type, block.props, ctx));
 }
+/** The app accent: a Visual DNA palette token, never a raw color. */
+export const ACCENT_TOKENS = ["accent", "life", "muted"] as const;
+export type AccentToken = (typeof ACCENT_TOKENS)[number];
 
 /** An AI-written piece. It must name the generated piece it renders (Requirement 3.10). */
 const CustomBlock = z.strictObject({
@@ -75,6 +111,8 @@ export const AppGenomeSchema = z.strictObject({
   /** 1 to 12 blocks (Requirement 3.4). */
   blocks: z.array(BlockSchema).min(1).max(12),
   end: EndCondition.exactOptional(),
+  /** Palette token for the window header strip and the dock tile (task 22.1). */
+  accent: z.enum(ACCENT_TOKENS).exactOptional(),
   /** Locked gene paths, for example `blocks.log.props.fields`. */
   locked: z.array(z.string()),
   /** One sentence on why this version was proposed, or `null` (Requirement 3.12). */

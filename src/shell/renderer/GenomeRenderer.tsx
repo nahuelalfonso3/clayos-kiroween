@@ -141,10 +141,17 @@ function BlockHost(props: BlockHostProps): ReactElement {
 
   const reportEnd = useCallback((condition: EndCondition): void => onReportEnd(condition), [onReportEnd]);
 
+  const rawTitle = (block.props as Record<string, unknown>)["title"];
+  const blockTitle = typeof rawTitle === "string" ? rawTitle.trim() : "";
   const shown = ended ? endedBinding(binding) : binding;
 
   return (
     <div ref={rootRef} data-block-id={block.id}>
+      {blockTitle !== "" && resolved.kind !== "custom" ? (
+        <h2 data-block-title="true" className="mb-2 font-display text-lg text-ink">
+          {blockTitle}
+        </h2>
+      ) : null}
       {resolved.kind === "custom" ? (
         <p style={{ color: "var(--clay-color-muted)" }}>{t(resolved.messageKey)}</p>
       ) : resolved.kind === "piece-frame" ? (

@@ -15,6 +15,7 @@ import {
   Skeleton,
   localDayKey,
   parseRecordInstant,
+  readChoice,
   readString,
   readStringArray,
   useTask,
@@ -128,6 +129,7 @@ export const List: KitPieceComponent = ({
   const task = useTask(emit);
   const fields = readStringArray(block.props, "fields", []);
   const groupBy = readString(block.props, "groupBy", "");
+  const style = readChoice<string>(block.props, "style", ["checklist", "compact", "timeline"], "default");
   const removable = block.reads !== undefined && block.writes === block.reads;
 
   const [query, setQuery] = useState("");
@@ -215,14 +217,35 @@ export const List: KitPieceComponent = ({
                 {group.heading}
               </h3>
             ) : null}
-            <ul className="flex flex-col">
+            <ul
+              data-list-style={style}
+              className={style === "timeline" ? "ml-2 flex flex-col border-l-2 border-border" : "flex flex-col"}
+            >
               {group.rows.map((record) => {
                 const [label, value] = shownFields(record, fields);
                 return (
                   <li
                     key={record.id}
-                    className="flex min-h-11 items-center gap-3 border-b border-border py-1"
+                    className={
+                      style === "compact"
+                        ? "flex min-h-11 items-center gap-2 border-b border-border py-0.5 text-xs"
+                        : style === "timeline"
+                          ? "relative flex min-h-11 items-center gap-3 py-1 pl-4"
+                          : "flex min-h-11 items-center gap-3 border-b border-border py-1"
+                    }
                   >
+                    {style === "timeline" ? (
+                      <span
+                        aria-hidden="true"
+                        data-timeline-dot="true"
+                        className="absolute -left-[7px] h-3 w-3 rounded-full border-2 border-surface bg-accent"
+                      />
+                    ) : null}
+                    {style === "checklist" ? (
+                      <span aria-hidden="true" data-checklist-mark="true" className="text-muted">
+                        <Icon name="check" size={16} />
+                      </span>
+                    ) : null}
                     <span className="min-w-0 flex-1 truncate text-sm text-ink">
                       {label}
                     </span>

@@ -1,6 +1,6 @@
 import { useMemo, type ReactElement } from "react";
 import type { KitPieceComponent, KitPieceProps } from "../types";
-import { EmptyState, ErrorState, Skeleton, readString } from "../shared";
+import { EmptyState, ErrorState, Skeleton, readChoice, readString } from "../shared";
 import { renderTemplate } from "./template";
 
 const MIN_HEIGHT = 56;
@@ -33,5 +33,16 @@ export const Text: KitPieceComponent = (props: KitPieceProps): ReactElement => {
     return <EmptyState message={t("kit.empty.text")} minHeight={MIN_HEIGHT} />;
   }
 
+  if (readChoice(block.props, "style", ["plain", "stat"], "plain") === "stat") {
+    const split = rendered.lastIndexOf(": ");
+    const label = split > 0 ? rendered.slice(0, split) : "";
+    const value = split > 0 ? rendered.slice(split + 2) : rendered;
+    return (
+      <div data-text-style="stat" className="flex flex-col gap-1">
+        <p className="font-display text-5xl leading-none text-ink">{value}</p>
+        {label !== "" ? <p className="text-sm text-muted">{label}</p> : null}
+      </div>
+    );
+  }
   return <p className="font-display text-xl text-ink">{rendered}</p>;
 };

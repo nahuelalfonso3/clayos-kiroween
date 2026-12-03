@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
 import type { KitPieceComponent, KitRecord } from "../types";
-import { EmptyState, ErrorState, Icon, Skeleton, useKeystrokeBurst, useTask } from "../shared";
+import { EmptyState, ErrorState, Icon, Skeleton, readString, useKeystrokeBurst, useTask } from "../shared";
 import { parseFreeText } from "./free-text";
 
 const MIN_HEIGHT = 160;
@@ -59,6 +59,7 @@ export const Form: KitPieceComponent = ({
 }): ReactElement => {
   const task = useTask(emit);
   const fields = readFields(block.props);
+  const submitLabel = readString(block.props, "submitLabel", "").trim() || t("form.submit");
   const canWrite = block.writes !== undefined;
 
   const [values, setValues] = useState<Readonly<Record<string, string>>>({});
@@ -183,7 +184,7 @@ export const Form: KitPieceComponent = ({
         type="submit"
         className="inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-4 text-sm text-surface"
       >
-        {t("form.submit")}
+        {submitLabel}
       </button>
       {saved ? (
         <div

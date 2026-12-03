@@ -347,3 +347,11 @@ describe("GenomeRenderer streaming", () => {
     expect(first?.parentElement?.firstElementChild).toBe(first);
   });
 });
+describe("look props in the renderer (22.1)", () => {
+  it("draws a block title above the block, and none without one", () => {
+    const { container } = renderGenome(genome([{ ...textBlock("a"), props: { template: "Hi", title: "Pages read" } }, textBlock("b")]));
+    const titles = container.querySelectorAll("[data-block-title]");
+    expect(titles.length).toBe(1);
+    expect(titles[0]?.textContent).toBe("Pages read");
+  });
+});

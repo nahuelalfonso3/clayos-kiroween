@@ -4,6 +4,7 @@ import type { CollectionSchema } from "../../../core/store";
 import { DEMO_GENOMES } from "../../../demo/genomes";
 import { isBindableGenome } from "./bindable";
 import { BIRTH_TEMPLATES } from "./birth-templates";
+import { KIT_PIECES } from "./kit-pieces";
 import { APP_TYPES } from "./model-output-schema";
 import { buildFixedPrompt, buildRequestContext } from "./prompt";
 import { closestKitPiece, toSpecies } from "./species";
@@ -41,6 +42,23 @@ describe("buildFixedPrompt", () => {
     for (const type of APP_TYPES) expect(a).toContain(BIRTH_TEMPLATES[type].id);
     expect(DEMO_GENOMES).toHaveLength(3);
     for (const genome of DEMO_GENOMES) expect(a).toContain(genome.id);
+  });
+
+  it("treats templates as examples and documents the look props", () => {
+    const a = buildFixedPrompt();
+    expect(a).toContain("not a mold");
+    expect(a).toContain("main action");
+    expect(a).toContain("person's own words");
+    expect(a).toContain("only when the request truly fits");
+    expect(a).not.toContain("Do not invent a layout from scratch");
+    for (const prop of ["style", "kind", "goal", "layout", "accentField", "submitLabel", "title", "accent"]) {
+      expect(a).toContain(`"${prop}"`);
+    }
+  });
+
+  it("shares the look props with the mutation prompt through KIT_PIECES", async () => {
+    const { MUTATION_FIXED_PROMPT } = await import("../_mutate/prompt");
+    expect(MUTATION_FIXED_PROMPT).toContain(KIT_PIECES);
   });
 });
 
