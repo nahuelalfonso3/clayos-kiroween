@@ -14,6 +14,12 @@ describe("clock-format (Requirements 6.4, 6.5)", () => {
     expect(formatDate(new Date("2025-11-27T07:42:00Z"), TZ)).toBe("Thu 27 Nov");
   });
 
+  it("formats the date in es-419 and keeps the 24-hour time", () => {
+    const d = new Date("2025-11-27T21:05:00Z");
+    expect(formatDate(d, TZ, "es-419")).toMatch(/^jue\.? 27 nov\.?$/);
+    expect(formatTime(d, TZ, "es-419")).toBe("21:05");
+  });
+
   it("honours the time zone", () => {
     const d = new Date("2025-11-27T23:30:00Z");
     expect(formatTime(d, "Asia/Tokyo")).toBe("8:30");

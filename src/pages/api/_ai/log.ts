@@ -9,6 +9,8 @@ export interface LogFields {
   origin?: AnswerOrigin;
   model?: string;
   durationMs?: number;
+  /** Decoded ciphertext length; only the sync endpoint sets it. */
+  bytes?: number;
 }
 
 export const consoleSink: LogSink = (line) => console.info(line);
@@ -21,6 +23,7 @@ export function logLine(sink: LogSink = consoleSink, fields: LogFields, key: str
     ...(fields.origin !== undefined ? { origin: fields.origin } : {}),
     ...(fields.model !== undefined ? { model: fields.model } : {}),
     ...(fields.durationMs !== undefined ? { durationMs: fields.durationMs } : {}),
+    ...(fields.bytes !== undefined ? { bytes: fields.bytes } : {}),
   };
   sink(redact(JSON.stringify(safe), key));
 }

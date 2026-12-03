@@ -8,6 +8,7 @@ import { DEMO_GENOMES } from "../../demo/genomes";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
 import type { BirthAnswer, NotYetAnswer } from "../../pages/api/_birth/birth-answer";
+import { SHELL_COLLECTIONS } from "../profile/shell-collections";
 import type { ShellNotification } from "../notifications/notifications";
 import type { RequestEvent } from "../request-bar/RequestBar";
 import {
@@ -53,7 +54,8 @@ function harness() {
     },
   };
   for (const name of [APPS_COLLECTION, UNBORN_COLLECTION]) {
-    store.defineCollection(PROFILE, { name, fields: name === APPS_COLLECTION ? ["species", "gen", "born", "blocks"] : ["request", "needs", "closest", "savedAt"], systemSource: false });
+    const schema = SHELL_COLLECTIONS.find((c) => c.name === name)!;
+    store.defineCollection(PROFILE, { ...schema, fields: [...schema.fields] });
   }
   const pending: Array<{ input: Parameters<BirthClient["requestBirth"]>[0]; resolve: (a: Answer) => void }> = [];
   const client: BirthClient = {

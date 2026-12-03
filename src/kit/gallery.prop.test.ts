@@ -4,6 +4,8 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { KIT_TYPES, type KitType } from "../core/genome/kit-types";
 import { parseVisualGenome, toCssVariables, type VisualGenome } from "../core/visual";
+import en from "../i18n/en.json";
+import { createTranslator } from "../i18n/translate";
 import { GalleryCell, PIECE_STATES } from "./gallery";
 import type { PieceState } from "./types";
 
@@ -16,6 +18,8 @@ const genomes: VisualGenome[] = Object.entries(files).map(([path, raw]) => {
   if (!result.ok) throw new Error(`${path} is not a valid visual genome`);
   return result.value;
 });
+
+const t = createTranslator(en);
 
 interface Cell {
   readonly genome: VisualGenome;
@@ -30,7 +34,7 @@ const cells: Cell[] = genomes.flatMap((genome) =>
 function renderCell({ genome, type, state }: Cell): string {
   // The genome's variables are computed too: the gallery applies them to the section.
   toCssVariables(genome);
-  return renderToStaticMarkup(createElement(GalleryCell, { type, state }));
+  return renderToStaticMarkup(createElement(GalleryCell, { type, state, t }));
 }
 
 describe("kit gallery", () => {

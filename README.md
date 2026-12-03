@@ -66,6 +66,41 @@ npm run simulate-week -- --record
 npm run validate
 ```
 
+## Extras: how to try them in the demo
+
+### Hybrids
+Open the Evolution lab, pick an app and press **Cross with…**, then choose a second app. The child inherits from both parents and shows two parents in the family tree, with one sentence of reason. **Undo** removes the hybrid.
+
+### Español
+Open Settings and change the **Language** setting: Match my system, English or Español. The whole UI switches without a reload, and your open windows stay as they are. Only ClayOS's own strings are translated. What you or the model wrote stays as written, and the landing page stays in English.
+
+### Voice requests
+Press the microphone in the request bar and say what you need. It shows only where the browser supports speech recognition (Chrome and Edge, for example). Typing always works. ClayOS keeps no audio and sends none, but the browser's own speech service may process it.
+
+### Pieces written by the model
+When no kit piece fits, the model can write a new one. In the request bar, pick the chip "A sketch pad I can draw on with my finger". ClayOS says it can't grow that one yet and saves it as an unborn species. Open the Evolution lab and press **Try growing it**. The app is born with a piece the model wrote. **Remove this piece** deletes it in one click, with Undo.
+
+A piece is one HTML document of at most 64 KB. It is checked before it is shown, then runs in an iframe with `sandbox="allow-scripts"` (never `allow-same-origin`) and a Content-Security-Policy with no network. It has no cookies, no page storage and no store access, and it talks to ClayOS only through `postMessage`.
+
+Residual risk: a piece can still use CPU or draw something unwanted inside its own frame, until you remove it.
+
+### Live phone
+In Settings, under **Live phone**, press **Pair a phone** and scan the QR code with your phone. The phone then shows the same profile, and an app born on one device appears on the other. The pairing key and room travel only in the QR's URL fragment, which browsers never send to a server. Data is encrypted on the device with AES-GCM, and the relay stores only ciphertext it cannot read.
+
+Without a Blob token, phone sync says it isn't set up on this server and everything else works. To turn it on, by hand:
+1. In Vercel, open Storage and create a **private** Blob store, then connect it to the project.
+2. Set `BLOB_READ_WRITE_TOKEN` in Project Settings → Environment Variables.
+3. Redeploy.
+
+### Recording the piece cache
+The sketch pad chip is a cache-only path, so it appears only after both of its entries exist: the recorded answer for the request and the recorded piece. Record them by hand with a real key:
+
+```bash
+npm run record-cache -- --only=pieces
+```
+
+This calls the real model and writes only those two entries. If the model says the request is buildable, the script reports it and writes nothing. Run `npm run validate` afterwards.
+
 ## Install ClayOS
 ClayOS is an installable PWA. Once installed it opens full screen, with no browser bar or tabs. It is an AI-native OS shell running on the web, not a kernel or a full operating system. The shell and the cached demo responses work offline.
 

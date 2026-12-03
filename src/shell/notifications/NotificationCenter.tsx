@@ -1,6 +1,5 @@
 import { useState } from "react";
-import en from "../../i18n/en.json";
-import { createTranslator } from "../../i18n/translate";
+import { useI18n } from "../i18n/I18nProvider";
 import { visible, type ShellNotification } from "./notifications";
 
 /**
@@ -18,7 +17,6 @@ export interface NotificationCenterProps {
   readonly onUndo: (id: string) => void;
 }
 
-const t = createTranslator(en);
 
 const BUTTON =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] px-3 font-ui text-[13px] text-ink hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -32,6 +30,7 @@ function NotificationCard({
   readonly onDismiss: (id: string) => void;
   readonly onUndo: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const [explained, setExplained] = useState(false);
   const { id, title, reason, explanation, undo } = notification;
   const explanationId = `notification-${id}-explanation`;
@@ -93,6 +92,7 @@ function NotificationCard({
 }
 
 export function NotificationCenter({ notifications, onDismiss, onUndo }: NotificationCenterProps) {
+  const { t } = useI18n();
   const shown = visible(notifications);
 
   return (

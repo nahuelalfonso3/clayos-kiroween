@@ -88,6 +88,25 @@ describe("buildLabModel", () => {
   });
 });
 
+describe("buildLabModel: es-419 dates", () => {
+  it("formats the born date and the fossil death date in the given locale", () => {
+    const model = buildLabModel(state, {
+      species: "spending",
+      installedOrder: ["spending"],
+      t,
+      locale: "es-419",
+      now: new Date("2026-11-27T00:00:00Z"),
+      selectedId: "spending-v4",
+    });
+    const format = (iso: string, locale: string) =>
+      new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+    expect(model.card?.rows[0]?.value).toBe(format("2026-11-24T09:12:00.000Z", "es-419"));
+    expect(model.card?.rows[0]?.value).not.toBe(format("2026-11-24T09:12:00.000Z", "en"));
+    expect(model.fossils[0]?.diedAtLabel).toBe(format("2026-11-26T10:00:00.000Z", "es-419"));
+    expect(model.fossils[0]?.diedAtLabel).toMatch(/nov/i);
+  });
+});
+
 describe("buildLabModel: Why it survived", () => {
   const summary = (steps: number, seconds: number, abandon: number) => ({
     taskCount: 3,
@@ -177,5 +196,55 @@ describe("buildLabModel: Why it survived", () => {
       selectedId: "spending-v4",
     });
     expect(other.card?.survived).toBeNull();
+  });
+});
+
+describe("buildLabModel: a Hybrid's Family", () => {
+  const hybridGenome = (): AppGenome =>
+    ({ ...genome(1, 3, ["spending-v1", "dev-news-v1"]), id: "mix-v1", species: "mix" }) as AppGenome;
+  const hybrid: Specimen = {
+    ...specimen(1, 3, [], "alive"),
+    id: "mix-v1",
+    species: "mix",
+    nickname: "Chimera",
+    genome: hybridGenome(),
+  };
+  const parentA: Specimen = { ...specimen(1, 1, [], "alive"), id: "spending-v1", species: "spending" };
+  const parentB: Specimen = {
+    ...specimen(1, 2, [], "alive"),
+    id: "dev-news-v1",
+    species: "dev-news",
+    genome: { ...genome(1, 2, []), id: "dev-news-v1", species: "dev-news" } as AppGenome,
+  };
+  const hybridState: EvolutionState = { ...state, specimens: [parentA, parentB, hybrid] };
+  const model = buildLabModel(hybridState, {
+    species: "mix",
+    installedOrder: ["spending", "dev-news", "mix"],
+    t,
+    now: new Date("2026-11-27T00:00:00Z"),
+    hybrids: [
+      {
+        genomeId: "mix-v1",
+        reasonValues: { a: "Spending", b: "Dev News", aTypes: ["form", "text"], bTypes: ["cards"] },
+      },
+    ],
+  });
+
+  it("has two foreign parent nodes labeled with their own species, linked to the Hybrid", () => {
+    const foreign = model.tree.nodes.filter((n) => n.foreign);
+    expect(foreign.map((n) => n.foreign?.species).sort()).toEqual(["dev-news", "spending"]);
+    expect(foreign.every((n) => n.column === 0)).toBe(true);
+    expect(foreign.map((n) => n.foreign?.title).sort()).toEqual(["Dev News", "Spending"]);
+    expect(model.tree.edges.filter((e) => e.to === "mix-v1").map((e) => e.from).sort()).toEqual([
+      "dev-news-v1",
+      "spending-v1",
+    ]);
+  });
+
+  it("names both parents in the card and shows the reason", () => {
+    expect(model.card?.parents).toBe("Parents: Spending v1 and Dev News v1");
+    expect(model.card?.hybridReason).toBe(
+      "Why this hybrid: It took the form, text from Spending, and the cards from Dev News.",
+    );
   });
 });

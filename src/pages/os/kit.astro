@@ -13,7 +13,7 @@ import "@fontsource/geist-mono/index.css";
 import "../../styles/global.css";
 import en from "../../i18n/en.json";
 import FontPreload from "../_pwa/FontPreload.astro";
-import { GallerySection } from "../../kit/gallery";
+import { KitGallery } from "../../shell/gallery/KitGallery";
 import { DEFAULT_VISUAL_GENOME, cssVariablesToRootRule, toCssVariables, parseVisualGenome } from "../../core/visual";
 import type { VisualGenome } from "../../core/visual";
 
@@ -27,6 +27,8 @@ const genomes: VisualGenome[] = Object.entries(files)
     return result.value;
   });
 
+// The page is static. The island sets the language at runtime: `?lang=es|en` first, then the
+// Device_Record, and updates `<html lang>`; the markup below is the English default.
 const rootRule = cssVariablesToRootRule(toCssVariables(DEFAULT_VISUAL_GENOME));
 ---
 
@@ -40,7 +42,6 @@ const rootRule = cssVariablesToRootRule(toCssVariables(DEFAULT_VISUAL_GENOME));
     <style is:inline set:html={rootRule}></style>
   </head>
   <body class="bg-ground text-ink font-ui">
-    <h1 class="p-6 font-display text-4xl">{en["gallery.title"]}</h1>
-    {genomes.map((genome) => <GallerySection genome={genome} />)}
+    <KitGallery client:only="react" genomes={genomes} />
   </body>
 </html>

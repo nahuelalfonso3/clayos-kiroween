@@ -3,8 +3,7 @@ import type { Clock } from "../../core/time/clock";
 import type { Random } from "../../core/time/random";
 import type { FitnessMode } from "../../core/evolution/types";
 import type { DataStore } from "../../core/store/types";
-import en from "../../i18n/en.json";
-import { createTranslator } from "../../i18n/translate";
+import { useI18n } from "../i18n/I18nProvider";
 import type { EndCondition, KitEvent, WriteOutcome, WriteRequest } from "../../kit/types";
 import {
   ended as endedBinding,
@@ -17,6 +16,9 @@ import {
   type BlockBinding,
 } from "./block-binding";
 import { animateBlockIn, BLOCK_STAGGER_MS, currentMotionDurationMs } from "../motion/motion";
+import type { ShellNotification } from "../notifications/notifications";
+import { PieceBlock } from "../pieces/PieceBlock";
+import { usePieceStore } from "../pieces/use-piece-store";
 import { resolveBlocks, STILL_FORMING_KEY, type ResolvedBlock } from "./render-genome";
 
 /** One Kit_Event on its way to the sink, with where and when it happened (Requirement 20.11). */
@@ -33,9 +35,10 @@ export interface GenomeRendererProps {
   sink: (event: SinkEvent) => void;
   /** Focused (default): an app that can end ends. Free: blocks stay ready (Requirements 12.4, 12.5). */
   mode?: FitnessMode;
+  /** Where "A written piece was removed" and its Undo go. */
+  notify?: (notification: ShellNotification) => void;
 }
 
-const t = createTranslator(en);
 
 /** A scroll gesture ends after this long with no movement (Requirement 20.12). */
 const SCROLL_IDLE_MS = 300;
@@ -48,6 +51,7 @@ interface BlockHostProps {
   clock: Clock;
   random: Random;
   sink: (event: SinkEvent) => void;
+  notify?: (notification: ShellNotification) => void;
   ended: boolean;
   endMessage: string | undefined;
   onReportEnd: (condition: EndCondition) => void;
@@ -57,6 +61,7 @@ interface BlockHostProps {
 
 /** One block: owns its read, its subscription and its error state. Keyed by block id, so it stays mounted while a genome streams in. */
 function BlockHost(props: BlockHostProps): ReactElement {
+  const { t } = useI18n();
   const { resolved, genomeId, store, profileId, clock, random, ended, endMessage, onReportEnd, enterIndex } = props;
   const block = resolved.block;
   const reads = block.reads;
@@ -142,6 +147,15 @@ function BlockHost(props: BlockHostProps): ReactElement {
     <div ref={rootRef} data-block-id={block.id}>
       {resolved.kind === "custom" ? (
         <p style={{ color: "var(--clay-color-muted)" }}>{t(resolved.messageKey)}</p>
+      ) : resolved.kind === "piece-frame" ? (
+        <PieceBlock
+          block={resolved.block}
+          piece={resolved.piece}
+          store={store}
+          profileId={profileId}
+          emit={emit}
+          notify={props.notify}
+        />
       ) : (
         <resolved.Component
           block={block}
@@ -163,8 +177,15 @@ function BlockHost(props: BlockHostProps): ReactElement {
 
 /** Binds a genome to the store and draws it with the kit (Requirements 20, 21). */
 export function GenomeRenderer(props: GenomeRendererProps): ReactElement {
+  const { t } = useI18n();
   const { input, store, profileId, clock, random, sink, mode = "focused" } = props;
-  const resolved = useMemo(() => resolveBlocks(input), [input]);
+  // Only a genome with a `custom` block needs the Piece_Store.
+  const hasCustom = useMemo(() => {
+    const blocks = (input as { blocks?: unknown } | null)?.blocks;
+    return Array.isArray(blocks) && blocks.some((b) => (b as { type?: unknown } | null)?.type === "custom");
+  }, [input]);
+  const pieces = usePieceStore(store, profileId, hasCustom);
+  const resolved = useMemo(() => resolveBlocks(input, pieces), [input, pieces]);
   const genome = resolved.kind === "ready" ? resolved.genome : null;
   const genomeId = genome?.id ?? "";
   const endWhen = genome?.end?.when;
@@ -241,6 +262,7 @@ export function GenomeRenderer(props: GenomeRendererProps): ReactElement {
             clock={clock}
             random={random}
             sink={sink}
+            notify={props.notify}
             ended={isEnded}
             endMessage={genome.end?.message}
             onReportEnd={onReportEnd}

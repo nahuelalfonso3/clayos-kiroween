@@ -93,8 +93,15 @@ export async function handleBirth(request: Request, deps: BirthHandlerDeps): Pro
   // A cache hit answers for any profile, before anything that could reach the model.
   const hit = lookupCache(deps.cache, input.text);
   if (hit) {
-    const genome = stamp(hit.answer.genome, { request: input.text, now: deps.clock.now() });
-    const answer = BirthAnswerSchema.safeParse({ ...hit.answer, genome, origin: "cache" });
+    const candidate =
+      hit.answer.classification === "not yet"
+        ? { ...hit.answer, origin: "cache" }
+        : {
+            ...hit.answer,
+            genome: stamp(hit.answer.genome, { request: input.text, now: deps.clock.now() }),
+            origin: "cache",
+          };
+    const answer = BirthAnswerSchema.safeParse(candidate);
     if (answer.success) return finish(respond(answer.data, 200, key), "answered", { origin: "cache" });
   }
 

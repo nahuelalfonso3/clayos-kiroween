@@ -269,6 +269,32 @@ describe("EvolutionLab", () => {
     await waitFor(() => expect(screen.getByText("1 alive · 1 fossil · 1 unborn")).toBeTruthy());
   });
 
+  it("shows 'Try growing it' on every Unborn_Species and a failure line on its card (11.1, 11.4)", async () => {
+    const onGrow = vi.fn(async () => "piece.grow.failed.offline");
+    const { store } = setup({ onGrow });
+    store.defineCollection(PROFILE, { name: "unborn", fields: ["request", "closest", "needs"], systemSource: false });
+    await act(async () => {
+      await store.put(PROFILE, "unborn", { id: "u1", request: "A sketch pad", closest: "", needs: "a drawing piece" });
+      await store.put(PROFILE, "unborn", { id: "u2", request: "A mood board", closest: "", needs: "an image piece" });
+    });
+    const buttons = await screen.findAllByRole("button", { name: t("piece.grow") });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[0]!);
+    await screen.findByText(t("piece.grow.failed.offline"));
+    expect(onGrow).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByRole("button", { name: t("piece.grow") })).toHaveLength(2);
+  });
+
+  it("shows the piece-written line only on a card whose genome has a custom block (11.5)", () => {
+    const withPiece = specimen("sketch", 1, 1, [], "alive");
+    withPiece.genome = {
+      ...withPiece.genome,
+      blocks: [{ id: "piece", type: "custom", piece: "sketch-pad", props: {} }],
+    } as unknown as AppGenome;
+    setup({ state: stateOf([withPiece]), species: "sketch", installedOrder: ["sketch"] });
+    expect(screen.getByTestId("piece-written").textContent).toBe(t("lab.card.piece-written"));
+  });
+
   it("stacks the card under the tree below 1300px and uses two otherwise (16.7)", () => {
     const widths = { value: 500 };
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => widths.value);

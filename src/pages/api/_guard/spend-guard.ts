@@ -6,7 +6,27 @@ import type { ModelBoundKind, UsageStore } from "./usage-store";
 
 export const BIRTH_DAILY_CAP = 10;
 export const MUTATION_DAILY_CAP = 20;
+export const PIECE_DAILY_CAP = 5;
 export const DEMO_DAILY_CEILING = 150;
+
+const DAILY_CAPS: Record<ModelBoundKind, number> = {
+  birth: BIRTH_DAILY_CAP,
+  mutation: MUTATION_DAILY_CAP,
+  piece: PIECE_DAILY_CAP,
+};
+
+const PLURALS: Record<ModelBoundKind, string> = {
+  birth: "births",
+  mutation: "mutations",
+  piece: "pieces",
+};
+
+const CAP_MESSAGES: Record<ModelBoundKind, string> = {
+  birth: "That's today's births for this profile. The suggestions still give birth.",
+  mutation:
+    "That's today's mutations for this profile. The demo apps and the suggested apps can still mutate.",
+  piece: "That's today's new pieces for this profile. The pieces you already have keep working.",
+};
 
 export type GuardDecision =
   | { kind: "allow" }
@@ -52,17 +72,14 @@ export function checkModelBound(args: {
     if (usage.countProfileToday(profileId, now) >= DEMO_DAILY_CEILING) return CACHE_ONLY;
   } else if (
     usage.countProfileToday(profileId, now, kind) >=
-    (kind === "birth" ? BIRTH_DAILY_CAP : MUTATION_DAILY_CAP)
+    DAILY_CAPS[kind]
   ) {
     return {
       kind: "deny",
       status: 429,
       error: {
         code: "daily_cap_reached",
-        message:
-          kind === "birth"
-            ? "That's today's births for this profile. The suggestions still give birth."
-            : "That's today's mutations for this profile. The demo apps and the suggested apps can still mutate.",
+        message: CAP_MESSAGES[kind],
       },
     };
   }
@@ -75,10 +92,7 @@ export function checkModelBound(args: {
       retryAfterSeconds: limit.retryAfterSeconds,
       error: {
         code: "rate_limited",
-        message:
-          kind === "birth"
-            ? "Too many births from here for now. Try again in a little while."
-            : "Too many mutations from here for now. Try again in a little while.",
+        message: `Too many ${PLURALS[kind]} from here for now. Try again in a little while.`,
       },
     };
   }

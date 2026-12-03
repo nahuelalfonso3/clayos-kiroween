@@ -94,6 +94,15 @@ describe("TopBar", () => {
     expect(b.getByTestId("time-recovered").textContent).toBe("~23 min back (estimate)");
   });
 
+  it("formats the date in es-419 when given that locale (6.5)", () => {
+    const at = new Date("2025-11-26T07:42:10Z");
+    const { container } = render(
+      <TopBar clock={fixedClock(at)} t={t} startedAt={at} timeZone="UTC" locale="es-419" />,
+    );
+    expect(container.textContent).toMatch(/mié\.? 26 nov\.?/);
+    expect(container.textContent).toContain("7:42");
+  });
+
   describe("with fake timers", () => {
     beforeEach(() => vi.useFakeTimers());
 

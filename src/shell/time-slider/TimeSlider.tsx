@@ -5,8 +5,8 @@ import { sliderView } from "../../core/simulation/slider";
 import type { SimulatedWeek, WeekEvent } from "../../core/simulation/types";
 import { localDateKey, localTimeLabel } from "../../core/time/local-time";
 import type { VisualGenome } from "../../core/visual";
-import en from "../../i18n/en.json";
-import { createTranslator, type Translator } from "../../i18n/translate";
+import type { Translator } from "../../i18n/translate";
+import { useI18n } from "../i18n/I18nProvider";
 import { FamilyTree } from "../evolution-lab/FamilyTree";
 import type { LabNode } from "../evolution-lab/lab-model";
 import { animateExtinction } from "../motion/motion";
@@ -110,7 +110,8 @@ function statusWord(status: SpecimenStatus, t: Translator): string {
  * store record, emits no Kit_Event, opens no window and never changes the theme.
  */
 export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATIONS }: TimeSliderProps) {
-  const t = useMemo(() => tProp ?? createTranslator(en as Record<string, string>), [tProp]);
+  const i18n = useI18n();
+  const t = tProp ?? i18n.t;
   const reduced = useMemo(() => prefersReducedMotion(), []);
   const controller = useMemo(() => createSliderController(week, { reducedMotion: reduced, t }), [week, reduced, t]);
   const [instantMs, setInstantMs] = useState(() => controller.instant().getTime());

@@ -208,6 +208,24 @@ describe("findCustomCursors (Requirement 14.3)", () => {
 });
 
 // ---------------------------------------------------------------------------
+// srcdoc lives in one file (Requirement 9.2)
+// ---------------------------------------------------------------------------
+
+describe("srcdoc in src/ (Requirement 9.2)", () => {
+  it("appears only in src/shell/pieces/piece-frame.ts (tests aside)", () => {
+    const root = join(__dirname, "..");
+    const walk = (dir: string): string[] =>
+      readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`],
+      );
+    const hits = walk("src")
+      .filter((path) => /\.(ts|tsx|astro|js|mjs)$/.test(path) && !/\.test\.tsx?$/.test(path))
+      .filter((path) => readFileSync(join(root, path), "utf8").includes("srcdoc"));
+    expect(hits).toEqual(["src/shell/pieces/piece-frame.ts"]);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // findCoreBoundaryViolations (Requirements 2.3, 14.5)
 // ---------------------------------------------------------------------------
 
@@ -815,5 +833,107 @@ describe("the scans over src/core/simulation/", () => {
     expect(files.length).toBeGreaterThan(0);
     expect(findCoreBoundaryViolations(files)).toEqual([]);
     expect(findDeterminismViolations(files)).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// src/core/evolution/crossover.ts and hybrid-text.ts (Requirement 2.1)
+// ---------------------------------------------------------------------------
+
+describe("the scans over the Crossover modules", () => {
+  const root = join(__dirname, "..");
+  const paths = ["src/core/evolution/crossover.ts", "src/core/evolution/hybrid-text.ts"];
+  const files = paths.map((path) => file(path, readFileSync(join(root, path), "utf8")));
+
+  it("report no boundary violation", () => {
+    expect(findCoreBoundaryViolations(files)).toEqual([]);
+  });
+
+  it("report no raw time or randomness", () => {
+    expect(findDeterminismViolations(files)).toEqual([]);
+  });
+});
+
+describe("the scans over src/core/pieces/", () => {
+  const root = join(__dirname, "..");
+  const dir = join(root, "src/core/pieces");
+  const files = readdirSync(dir)
+    .filter((name) => name.endsWith(".ts") && !name.includes(".test."))
+    .map((name) => file(`src/core/pieces/${name}`, readFileSync(join(dir, name), "utf8")));
+
+  it("reads the piece modules", () => {
+    expect(files.length).toBeGreaterThan(5);
+  });
+
+  it("report no boundary violation", () => {
+    expect(findCoreBoundaryViolations(files)).toEqual([]);
+  });
+
+  it("report no raw time or randomness", () => {
+    expect(findDeterminismViolations(files)).toEqual([]);
+  });
+});
+
+describe("the scans over src/core/sync/", () => {
+  const root = join(__dirname, "..");
+  const dir = join(root, "src/core/sync");
+  const files = readdirSync(dir)
+    .filter((name) => name.endsWith(".ts") && !name.includes(".test."))
+    .map((name) => file(`src/core/sync/${name}`, readFileSync(join(dir, name), "utf8")));
+
+  it("reads the sync modules", () => {
+    expect(files.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("report no boundary violation", () => {
+    expect(findCoreBoundaryViolations(files)).toEqual([]);
+  });
+
+  it("report no raw time or randomness", () => {
+    expect(findDeterminismViolations(files)).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The extras surfaces (clayos-extras task 18.2, Requirements 17.4, 18.2)
+// ---------------------------------------------------------------------------
+
+describe("the scans over the extras surfaces", () => {
+  const root = join(__dirname, "..");
+  const scope = [
+    "src/shell/hybrids",
+    "src/shell/i18n",
+    "src/shell/pieces",
+    "src/shell/sync",
+    "src/shell/evolution-lab/CrossControl.tsx",
+    "src/shell/request-bar/VoiceButton.tsx",
+    "src/core/pieces",
+    "src/core/sync",
+    "src/pages/api",
+  ];
+  const walk = (rel: string): string[] => {
+    const entries = readdirSync(join(root, rel), { withFileTypes: true });
+    return entries.flatMap((e) => (e.isDirectory() ? walk(`${rel}/${e.name}`) : [`${rel}/${e.name}`]));
+  };
+  const paths = scope.flatMap((p) => (/\.\w+$/.test(p) ? [p] : walk(p)));
+  const files = paths.map((p) => file(p, readFileSync(join(root, p), "utf8")));
+  const sources = files.filter((f) => !/\.test\.tsx?$/.test(f.path));
+
+  it("reads files from every new folder", () => {
+    for (const prefix of scope) expect(paths.some((p) => p.startsWith(prefix)), prefix).toBe(true);
+  });
+
+  it("finds no custom cursor", () => {
+    expect(findCustomCursors(files)).toEqual([]);
+  });
+
+  it("finds no string shaped like an Anthropic key or a Blob token", () => {
+    // Built from parts so this file never holds either prefix whole.
+    const shapes = [
+      new RegExp(["sk", "ant", "[A-Za-z0-9_-]{8,}"].join("-")),
+      new RegExp(["vercel", "blob", "rw", "[A-Za-z0-9_]{8,}"].join("_")),
+    ];
+    const offenders = sources.filter((f) => shapes.some((re) => re.test(f.content))).map((f) => f.path);
+    expect(offenders).toEqual([]);
   });
 });

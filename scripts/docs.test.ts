@@ -148,3 +148,33 @@ describe("README.md landing, week and install sections", () => {
     }
   });
 });
+
+// Guard tests for the extras sections (clayos-extras task 18.2, Requirements 18.1, 18.2).
+describe("README.md extras sections", () => {
+  const readme = read("README.md");
+  const section = (title: string): string => {
+    const s = readme.indexOf(`### ${title}`);
+    if (s === -1) return "";
+    const e = readme.slice(s + 1).search(/\n##+ /);
+    return e === -1 ? readme.slice(s) : readme.slice(s, s + 1 + e);
+  };
+
+  it("has the five extras sections", () => {
+    expect(readme).toContain("## Extras: how to try them in the demo");
+    for (const title of ["Hybrids", "Español", "Voice requests", "Pieces written by the model", "Live phone"]) {
+      expect(section(title).length, title).toBeGreaterThan(`### ${title}`.length);
+    }
+  });
+
+  it("names BLOB_READ_WRITE_TOKEN and the Blob steps", () => {
+    const phone = section("Live phone");
+    expect(phone).toContain("`BLOB_READ_WRITE_TOKEN`");
+    expect(phone).toContain("**private** Blob store");
+    expect(phone).toContain("Redeploy");
+  });
+
+  it("gives the piece cache recording command", () => {
+    const rec = section("Recording the piece cache");
+    expect(rec).toContain("npm run record-cache -- --only=pieces");
+  });
+});

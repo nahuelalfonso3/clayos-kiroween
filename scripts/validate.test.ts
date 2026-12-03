@@ -765,6 +765,44 @@ describe("simulated week (Requirement 9.5)", () => {
   });
 });
 
+describe("piece cache (Requirement 8.7)", () => {
+  const PIECE_FILE = "src/demo/cache/pieces/timer.json";
+  const entryWith = (edit?: (piece: Record<string, unknown>) => void): unknown => {
+    const piece: Record<string, unknown> = {
+      format: 1,
+      id: "timer-piece",
+      name: "Timer",
+      html: "<div id=\"a\">0</div>",
+      recordedWith: "claude-test",
+      recordedAt: "2026-01-01T00:00:00.000Z",
+    };
+    edit?.(piece);
+    return { requests: ["a timer"], piece };
+  };
+  const treeWith = (entry: unknown): string => {
+    const root = makeCleanTree();
+    writeJson(root, PIECE_FILE, entry);
+    return root;
+  };
+  it("passes a root holding a passing Piece_Cache file", () => {
+    const report = runValidation(treeWith(entryWith()));
+    expect(report.schema).toEqual([]);
+    expect(report.validated).toContain(PIECE_FILE);
+    expect(report.ok).toBe(true);
+  });
+  it("fails a rejected piece, naming the file", () => {
+    const report = runValidation(treeWith(entryWith((p) => (p.html = "<iframe></iframe>"))));
+    expect(report.ok).toBe(false);
+    expect(schemaFailure(report, PIECE_FILE).schemaName).toBe("piece-cache-entry");
+    expect(formatReport(report)).toContain(PIECE_FILE);
+  });
+  it("fails a piece without recordedAt, naming the file", () => {
+    const report = runValidation(treeWith(entryWith((p) => delete p.recordedAt)));
+    expect(report.ok).toBe(false);
+    expect(fieldPaths(schemaFailure(report, PIECE_FILE)).join(",")).toContain("recordedAt");
+    expect(formatReport(report)).toContain(PIECE_FILE);
+  });
+});
 // ---------------------------------------------------------------------------
 // Several failures at once, and stable output
 // ---------------------------------------------------------------------------

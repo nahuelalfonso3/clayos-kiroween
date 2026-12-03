@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEMO_PROFILE_ID } from "../../core/store";
-import { createDeviceRecordStore, resolveActiveProfile } from "./device-record";
+import { createDeviceRecordStore, DeviceRecordSchema, resolveActiveProfile } from "./device-record";
 import type { DeviceRecord } from "./device-record";
 
 // Example tests for the Device_Record (Requirements 15.2, 15.3, 15.8).
@@ -32,6 +32,21 @@ describe("resolveActiveProfile", () => {
 
   it("gives the own id when it is a valid own id", () => {
     expect(resolveActiveProfile(record(OWN_ID, OWN_ID))).toBe(OWN_ID);
+  });
+});
+
+describe("DeviceRecordSchema language (Requirement 6.2)", () => {
+  it("still parses a record written before the language key existed", () => {
+    const old = { format: 1, activeProfileId: DEMO_PROFILE_ID, ownProfileId: null };
+    const parsed = DeviceRecordSchema.parse(old);
+    expect(parsed).toEqual(old);
+    expect("language" in parsed).toBe(false);
+  });
+
+  it("round-trips the language key and rejects an unknown language", () => {
+    const withLang = { ...record(OWN_ID, OWN_ID), language: "es" as const };
+    expect(DeviceRecordSchema.parse(JSON.parse(JSON.stringify(withLang)))).toEqual(withLang);
+    expect(DeviceRecordSchema.safeParse({ ...withLang, language: "fr" }).success).toBe(false);
   });
 });
 

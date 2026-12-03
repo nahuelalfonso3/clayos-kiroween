@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { EvolutionState } from "../../core/evolution/types";
-import type { DataStore, StoreRecord } from "../../core/store";
+import type { CollectionSchema, DataStore, StoreRecord } from "../../core/store";
+import type { HybridProposal } from "../../core/evolution/crossover";
+import type { HybridRecordLike } from "./lab-model";
 import type { ParsedSimulatedWeek } from "../../core/simulation/week-schema";
 import type { Translator } from "../../i18n/translate";
 import type { RequestEvent } from "../request-bar/RequestBar";
@@ -20,6 +22,8 @@ const UNBORN_COLLECTION = "unborn";
 
 export interface EvolutionLabProps {
   t: Translator;
+  /** BCP 47 locale for dates and numbers; English when absent. */
+  locale?: string;
   state: EvolutionState;
   /** The Family shown first; the picker changes it afterwards. */
   species: string;
@@ -38,6 +42,15 @@ export interface EvolutionLabProps {
   onOpenVisualDna?: () => void;
   /** The Simulated_Week the Time_Slider replays; defaults to the bundled week. */
   week?: ParsedSimulatedWeek;
+  /** The Profile's bindable Collection schemas, for the Cross_Control. */
+  schemas?: readonly CollectionSchema[];
+  /** Draws a seed at the shell edge; with `onBornHybrid` it turns the Cross_Control on. */
+  drawSeed?: () => number;
+  onBornHybrid?: (proposal: HybridProposal) => void;
+  /** Grows an Unborn_Species; resolves to a failure reason key or null. Absent: no "Try growing it". */
+  onGrow?: (record: StoreRecord) => Promise<string | null>;
+  /** The `hybrids` records, for the Hybrid_Reason line. */
+  hybrids?: readonly HybridRecordLike[];
 }
 
 function useUnborn(store: DataStore, profileId: string): readonly StoreRecord[] {
@@ -103,13 +116,15 @@ export function EvolutionLab(props: EvolutionLabProps) {
         species,
         installedOrder,
         t,
+        ...(props.locale ? { locale: props.locale } : {}),
         now: now(),
         unbornCount: unborn.length,
+        ...(props.hybrids ? { hybrids: props.hybrids } : {}),
         ...(selectedId ? { selectedId } : {}),
       }),
     // `now` is a stable clock reader; the state change is what redraws the lab.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state, species, installedOrder, t, selectedId, unborn.length],
+    [state, species, installedOrder, t, props.locale, selectedId, unborn.length, props.hybrids],
   );
 
   const versionOf = (id: string): number => state.specimens.find((s) => s.id === id)?.version ?? 0;
@@ -168,7 +183,12 @@ export function EvolutionLab(props: EvolutionLabProps) {
             tree={model.tree}
             hypothesis={model.hypothesis}
             selectedId={card?.specimenId ?? null}
-            onSelect={setSelectedId}
+            onSelect={(id) => {
+              // A parent of another species opens that species' Family.
+              const foreign = model.tree.nodes.find((n) => n.id === id)?.foreign;
+              if (foreign) setSpecies(foreign.species);
+              setSelectedId(id);
+            }}
           />
           {model.dividing ? (
             <DividingPanel
@@ -184,7 +204,7 @@ export function EvolutionLab(props: EvolutionLabProps) {
           {narrow ? null : (
             <>
               <FossilRecord ref={fossilsRef} t={t} fossils={model.fossils} onRevive={props.onRevive} />
-              <UnbornList t={t} records={unborn} onRequest={props.onRequest} now={now} />
+              <UnbornList t={t} records={unborn} onRequest={props.onRequest} now={now} {...(props.onGrow ? { onGrow: props.onGrow } : {})} />
             </>
           )}
         </div>
@@ -198,12 +218,23 @@ export function EvolutionLab(props: EvolutionLabProps) {
                 onRevive={props.onRevive}
                 onRevert={props.onRevert}
                 onLock={props.onLock}
+                {...(props.drawSeed && props.onBornHybrid
+                  ? {
+                      cross: {
+                        population: state.specimens,
+                        schemas: props.schemas ?? [],
+                        drawSeed: props.drawSeed,
+                        now,
+                        onBorn: props.onBornHybrid,
+                      },
+                    }
+                  : {})}
               />
             ) : null}
             {narrow ? (
               <>
                 <FossilRecord ref={fossilsRef} t={t} fossils={model.fossils} onRevive={props.onRevive} />
-                <UnbornList t={t} records={unborn} onRequest={props.onRequest} now={now} />
+                <UnbornList t={t} records={unborn} onRequest={props.onRequest} now={now} {...(props.onGrow ? { onGrow: props.onGrow } : {})} />
               </>
             ) : null}
           </div>

@@ -6,6 +6,7 @@ import { scriptedClock } from "../time/clock";
 import { createRandom } from "../time/random";
 import { createEvolutionState, evolve } from "./engine";
 import { FITNESS_CONFIG } from "./fitness-config";
+import { turnOf } from "./trials";
 import type { EngineContext, EvolutionInput, EvolutionState } from "./types";
 
 const parsed = parseAppGenome(spendingRaw);
@@ -77,5 +78,59 @@ describe("evolve", () => {
 
     const unlocked = evolve(locked, { kind: "unlockGene", genomeId: spending.id, path }, ctx()).state;
     expect(unlocked.specimens[0]?.genome.locked).not.toContain(path);
+  });
+});
+
+describe("evolve: a Hybrid is a species like any other (clayos-extras 4.8)", () => {
+  const hybrid = {
+    ...spending,
+    id: "spending-dev-news-v1",
+    species: "spending-dev-news",
+    gen: 2,
+    parents: ["spending-v1", "dev-news-v1"],
+  };
+  const newborn = () =>
+    evolve(createEvolutionState(), { kind: "addNewborn", genome: hybrid, nickname: "Chimera", at: T0 }, ctx()).state;
+
+  it("goes through one mutation and one Selection", () => {
+    let state = newborn();
+    const asked = evolve(state, { kind: "requestMutation", species: hybrid.species, mode: "live" }, ctx());
+    expect(asked.effects.find((e) => e.kind === "askMutation")).toMatchObject({ species: hybrid.species });
+    const answered = evolve(
+      asked.state,
+      {
+        kind: "mutationAnswered",
+        species: hybrid.species,
+        mode: "live",
+        proposal: { operator: { op: "removeBlock", blockId: "week" }, hypothesis: "Fewer blocks, faster", nickname: "Lean" },
+      },
+      ctx(),
+    );
+    expect(answered.effects.some((e) => e.kind === "trialStarted")).toBe(true);
+    state = answered.state;
+    const selected = [];
+    for (let i = 0; i < 12 && selected.length === 0; i++) {
+      const id = turnOf(state, hybrid.species);
+      if (!id) break;
+      const t0 = at(10 + i * 10);
+      state = evolve(state, { kind: "kit", type: "taskStarted", genomeId: id, at: t0 }, ctx()).state;
+      const done = evolve(state, { kind: "kit", type: "taskFinished", genomeId: id, at: at(10 + i * 10 + 1) }, ctx());
+      state = done.state;
+      selected.push(...done.effects.filter((e) => e.kind === "selected"));
+    }
+    expect(selected).toHaveLength(1);
+    expect(state.selections).toHaveLength(1);
+    expect(state.selections[0]?.species).toBe(hybrid.species);
+    expect(state.specimens.filter((s) => s.status === "fossil")).toHaveLength(1);
+  });
+
+  it("is extinguished like any species when unused", () => {
+    const result = evolve(newborn(), { kind: "tick", at: at(60 * 24 * 14) }, ctx());
+    expect(result.effects.find((e) => e.kind === "extinct")).toMatchObject({
+      species: hybrid.species,
+      formerIncumbentId: hybrid.id,
+      days: 14,
+    });
+    expect(result.state.specimens[0]).toMatchObject({ status: "extinct", cause: { kind: "extinct", days: 14 } });
   });
 });

@@ -6,6 +6,7 @@ import { RequestsFileSchema } from "../src/pages/api/_birth/requests-file";
 import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
 import { MutationCacheEntrySchema } from "../src/pages/api/_mutate/mutation-cache";
 import { NewsSnapshotSchema } from "../src/pages/api/_news/news-schema";
+import { PieceCacheEntrySchema } from "../src/core/pieces/schema";
 import { SimulatedWeekSchema } from "../src/core/simulation/week-schema";
 import { VisualCacheEntrySchema } from "../src/pages/api/_visual/visual-cache";
 import { VALIDATION_REGISTRY, routeFile, type RegistryEntry } from "./validation-registry";
@@ -20,7 +21,7 @@ function entry(pattern: string, schemaName: string): RegistryEntry {
 }
 
 describe("VALIDATION_REGISTRY", () => {
-  it("has the seven entries, the new ones appended after the four from the design (Requirements 14.8, 14.9, 20.1, 20.2, 20.3)", () => {
+  it("has the eleven entries, the new ones appended after the four from the design (Requirements 14.8, 14.9, 20.1, 20.2, 20.3)", () => {
     expect(
       VALIDATION_REGISTRY.map(({ pattern, schemaName, schema }) => ({ pattern, schemaName, schema })),
     ).toEqual([
@@ -34,6 +35,7 @@ describe("VALIDATION_REGISTRY", () => {
       { pattern: "src/demo/cache/mutate/**", schemaName: "mutation-cache-entry", schema: MutationCacheEntrySchema },
       { pattern: "src/demo/cache/visual/**", schemaName: "visual-cache-entry", schema: VisualCacheEntrySchema },
       { pattern: "src/demo/week/**", schemaName: "simulated-week", schema: SimulatedWeekSchema },
+      { pattern: "src/demo/cache/pieces/**", schemaName: "piece-cache-entry", schema: PieceCacheEntrySchema },
     ]);
   });
 
@@ -47,6 +49,11 @@ describe("VALIDATION_REGISTRY", () => {
     expect(VALIDATION_REGISTRY[6]?.schema).toBe(RequestsFileSchema);
   });
 
+  it("routes src/demo/cache/pieces/ files to piece-cache-entry (Requirement 8.7)", () => {
+    const routed = routeFile("src/demo/cache/pieces/timer.json");
+    expect(routed?.schemaName).toBe("piece-cache-entry");
+    expect(routed?.schema).toBe(PieceCacheEntrySchema);
+  });
   it("is frozen, entries included, so a check cannot reroute files by accident", () => {
     expect(Object.isFrozen(VALIDATION_REGISTRY)).toBe(true);
     for (const registryEntry of VALIDATION_REGISTRY) {
@@ -244,7 +251,7 @@ describe("routeFile with a custom registry", () => {
     expect(routeFile("src/demo/unrouted/x.json")).toBeNull();
     expect(routeFile("src/demo/unrouted/x.json", extended)).toBe(cache);
     // The built-in registry itself is untouched.
-    expect(VALIDATION_REGISTRY).toHaveLength(10);
+    expect(VALIDATION_REGISTRY).toHaveLength(11);
   });
 
   it("does not let an appended entry take over a path an earlier entry already matches", () => {

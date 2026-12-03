@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import en from "../../i18n/en.json";
+import es from "../../i18n/es.json";
 import { DEFAULT_VISUAL_GENOME, toCssVariables } from "../../core/visual";
 import {
   bodyOf,
@@ -342,6 +343,27 @@ describe("boot page production build (Requirements 10.2 to 10.5, 13.1, 14.7, 23.
       await readFile(join(root("cache"), "birth", "spending.json"), "utf8"),
     ) as { requests: string[] };
     expect(js).toContain(birth.requests[0] ?? "");
+  });
+
+  it("keeps lang en in the built page and ships the code that sets lang at runtime and the Spanish catalog (Requirement 6.2)", async () => {
+    expect(html).toMatch(/<html lang="en">/);
+    const seen = new Set<string>();
+    const queue = [...html.matchAll(/(?:component-url|renderer-url)="(\/_astro\/[^"]+)"/g)].map(
+      (m) => m[1] ?? "",
+    );
+    let js = "";
+    while (queue.length > 0) {
+      const url = queue.pop() as string;
+      if (seen.has(url)) continue;
+      seen.add(url);
+      const code = await readFile(join(STATIC_DIR, url), "utf8");
+      js += code;
+      for (const m of code.matchAll(/(?:from|import\()\s*["']\.\/([^"']+\.js)["']/g)) {
+        queue.push(`/_astro/${m[1]}`);
+      }
+    }
+    expect(js).toMatch(/documentElement\.lang\s*=/);
+    expect(js).toContain(es["settings.title"]);
   });
 
   it("logs exactly one PUBLIC_SITE_URL warning and the build succeeds", () => {

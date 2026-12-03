@@ -42,7 +42,14 @@ export async function startOwnProfile(deps: {
   for (const { collection, record } of ownProfileDefaults()) {
     await deps.store.put(id, collection, record);
   }
-  await deps.device.write({ format: 1, activeProfileId: id, ownProfileId: id });
+  // Keep the Language_Setting the user chose.
+  const language = (await deps.device.read().catch(() => null))?.language;
+  await deps.device.write({
+    format: 1,
+    activeProfileId: id,
+    ownProfileId: id,
+    ...(language ? { language } : {}),
+  });
   return id;
 }
 

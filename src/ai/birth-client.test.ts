@@ -1,3 +1,4 @@
+import type { BornAnswer } from "../pages/api/_birth/birth-answer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fixedClock } from "../core/time/clock";
 import type { CollectionSchema } from "../core/store";
@@ -85,7 +86,7 @@ describe("birth client", () => {
     if (!("genome" in result)) throw new Error("expected a genome");
     expect(result.genome.born).toBe(NOW.toISOString());
     expect(result.genome.request).toBe("Track what I spend.");
-    expect(result.genome.id).toBe(SPENDING.answer.genome.id);
+    expect(result.genome.id).toBe((SPENDING.answer as BornAnswer).genome.id);
   });
 
   it("stays failed for a non-demo request after a failed call", async () => {
@@ -117,5 +118,26 @@ describe("birth client", () => {
     const third = await client.requestBirth(input("Track what I spend", ["spending-v1", "spending-2-v1"]));
     if (!("genome" in third)) throw new Error("expected a genome");
     expect(third.genome.id).toBe("spending-3-v1");
+  });
+  it("returns a bundled Not_Yet_Answer as it is when the network fails", async () => {
+    const notYet = {
+      classification: "not yet" as const,
+      explanation: "I can't grow that one yet.",
+      needs: "a drawing piece",
+      closest: "a checklist",
+      origin: "model" as const,
+    };
+    const client = createBirthClient({
+      fetch: (async () => {
+        throw new Error("offline");
+      }) as unknown as typeof fetch,
+      clock: fixedClock(NOW),
+      bundled: {
+        responses: [
+          { requests: ["Let me sketch"], answer: notYet, recordedWith: "m", recordedAt: "2026-01-01T00:00:00.000Z" },
+        ],
+      },
+    });
+    expect(await client.requestBirth(input("Let me sketch"))).toEqual({ ...notYet, origin: "cache" });
   });
 });

@@ -8,7 +8,12 @@ import { APPS_COLLECTION, UNBORN_COLLECTION } from "../birth/birth-handler";
  */
 export const SHELL_COLLECTIONS: readonly CollectionSchema[] = Object.freeze([
   EXPENSES_COLLECTION,
-  { name: APPS_COLLECTION, fields: ["species", "gen", "born", "blocks"], systemSource: false },
+  {
+    name: APPS_COLLECTION,
+    // Every key of an App_Genome: the record is the genome, and sync rejects keys the schema lacks.
+    fields: ["format", "species", "gen", "parents", "born", "request", "purpose", "environments", "blocks", "end", "locked", "hypothesis"],
+    systemSource: false,
+  },
   { name: UNBORN_COLLECTION, fields: ["request", "needs", "closest", "savedAt"], systemSource: false },
   {
     name: "specimens",
@@ -50,6 +55,21 @@ export const SHELL_COLLECTIONS: readonly CollectionSchema[] = Object.freeze([
   {
     name: "demo-week",
     fields: ["kind", "weekId", "loadedAt", "shiftDays", "genomeIds"],
+    systemSource: false,
+  },
+  {
+    name: "hybrids",
+    fields: ["genomeId", "parents", "parentSpecies", "titleValues", "reasonValues", "cut", "bornAt"],
+    systemSource: false,
+  },
+  {
+    name: "pieces",
+    fields: ["format", "name", "html", "reads", "writes", "recordedWith", "recordedAt"],
+    systemSource: false,
+  },
+  {
+    name: "sync-journal",
+    fields: ["collection", "recordId", "changedAt", "deleted"],
     systemSource: false,
   },
 ]);

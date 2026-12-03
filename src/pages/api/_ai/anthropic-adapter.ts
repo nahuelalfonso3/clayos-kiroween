@@ -77,27 +77,29 @@ async function callModel(
   schema: Record<string, unknown>,
   key: string,
 ): Promise<ProviderResult> {
+  const callTimeoutMs = input.timeoutMs ?? CALL_TIMEOUT_MS;
+  const maxTokens = input.maxTokens ?? MAX_OUTPUT_TOKENS;
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<ProviderResult>((resolve) => {
     timer = setTimeout(() => {
       controller.abort();
-      resolve(failure("timeout", `The model did not answer within ${CALL_TIMEOUT_MS / 1000}s.`, key));
-    }, CALL_TIMEOUT_MS);
+      resolve(failure("timeout", `The model did not answer within ${callTimeoutMs / 1000}s.`, key));
+    }, callTimeoutMs);
   });
   const call = (async (): Promise<ProviderResult> => {
     try {
       const response = await client.messages.create(
         {
           model,
-          max_tokens: MAX_OUTPUT_TOKENS,
+          max_tokens: maxTokens,
           system: [
             { type: "text", text: input.fixedPrompt, cache_control: { type: "ephemeral" } },
           ],
           messages: [{ role: "user", content: input.requestContext }],
           output_config: { format: { type: "json_schema", schema } },
         },
-        { timeout: CALL_TIMEOUT_MS, signal: controller.signal },
+        { timeout: callTimeoutMs, signal: controller.signal },
       );
       if (response?.stop_reason === "refusal" || response?.stop_reason === "max_tokens") {
         return failure("empty_output", `The model stopped with ${response.stop_reason}.`, key);
@@ -111,7 +113,7 @@ async function callModel(
       return { kind: "answer", answer: { text, model } };
     } catch (error) {
       if (controller.signal.aborted) {
-        return failure("timeout", `The model did not answer within ${CALL_TIMEOUT_MS / 1000}s.`, key);
+        return failure("timeout", `The model did not answer within ${callTimeoutMs / 1000}s.`, key);
       }
       return failure(classifyError(error), errorText(error), key);
     }

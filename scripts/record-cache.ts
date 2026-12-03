@@ -36,6 +36,10 @@ import { DEFAULT_VISUAL_GENOME } from "../src/core/visual/default";
 import { VISUAL_FIXED_PROMPT } from "../src/pages/api/_visual/prompt";
 import { VISUAL_DEMO_REQUEST, VisualCacheEntrySchema } from "../src/pages/api/_visual/visual-cache";
 import { runVisual } from "../src/pages/api/_visual/visual-pipeline";
+import { PieceCacheEntrySchema } from "../src/core/pieces";
+import { PIECE_DEMO_REQUEST } from "../src/demo/piece-demo";
+import { runPiece } from "../src/pages/api/_piece/piece-pipeline";
+import { PIECE_FIXED_PROMPT } from "../src/pages/api/_piece/piece-prompt";
 import { parseRecordOnly, type RecordGroup } from "./record-only";
 
 export interface RecordCacheDeps {
@@ -52,11 +56,14 @@ export interface RecordCacheDeps {
   visualOutDir?: string;
   /** Command-line arguments after the script name; defaults to none (all groups). */
   argv?: readonly string[];
+  /** Defaults to `src/demo/cache/pieces/` of this repository. */
+  pieceOutDir?: string;
   print?: (line: string) => void;
 }
 
 const DEFAULT_VISUAL_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/visual/", import.meta.url));
 const DEFAULT_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/birth/", import.meta.url));
+const DEFAULT_PIECE_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/pieces/", import.meta.url));
 const DEFAULT_MUTATE_OUT_DIR = fileURLToPath(new URL("../src/demo/cache/mutate/", import.meta.url));
 
 /** A species name is already kebab-case, but never let it leave the output directory. */
@@ -104,6 +111,7 @@ export async function main(
     births: (c) => recordBirths({ ...c, requests, outDir }),
     mutations: (c) => recordMutations({ ...c, requests, birthDir: outDir, mutateOutDir }),
     visual: (c) => recordVisual({ ...c, visualOutDir }),
+    pieces: (c) => recordPieces({ ...c, outDir, pieceOutDir: deps.pieceOutDir ?? DEFAULT_PIECE_OUT_DIR }),
   };
 
   let problems = 0;
@@ -231,6 +239,79 @@ async function recordVisual(args: RecordContext & { visualOutDir: string }): Pro
   }
 }
 
+/** The species of the Piece_Demo_Request; names both cache files and the demo Piece_Collection. */
+const PIECE_DEMO_SPECIES = "sketch-pad";
+
+/**
+ * Records the Birth_Answer and the Piece for the Piece_Demo_Request. Writes both files or
+ * neither; the birth file is written last-checked so a failed Piece never leaves a lone entry.
+ */
+async function recordPieces(args: RecordContext & { outDir: string; pieceOutDir: string }): Promise<number> {
+  const { ai, clock, random, serverEnv, print, outDir, pieceOutDir } = args;
+  const label = `"${PIECE_DEMO_REQUEST}"`;
+
+  const { answer } = await runBirth(
+    { text: PIECE_DEMO_REQUEST, schema: DEMO_STORE_SCHEMA },
+    { ai, clock, random, cache: [], fixedPrompt: FIXED_PROMPT, primaryModel: serverEnv.primaryModel },
+  );
+  if (answer.classification !== "not yet" || (answer.origin !== "model" && answer.origin !== "fallback-model")) {
+    const why =
+      answer.classification !== "not yet"
+        ? `the birth answer is ${answer.classification}, not a not-yet answer`
+        : `origin ${answer.origin}, not written by a model`;
+    print(`${label} | - | not written: ${why}; no file written`);
+    return 1;
+  }
+  const birthModel = answer.origin === "fallback-model" ? serverEnv.fallbackModel : serverEnv.primaryModel;
+  const birthEntry = CacheEntrySchema.safeParse({
+    requests: [PIECE_DEMO_REQUEST],
+    answer,
+    recordedWith: birthModel,
+    recordedAt: clock.now().toISOString(),
+  });
+  if (!birthEntry.success) {
+    print(`${label} | ${birthModel} | not written: the birth entry failed CacheEntrySchema; no file written`);
+    return 1;
+  }
+
+  const collections: CollectionSchema[] = [
+    ...DEMO_STORE_SCHEMA,
+    { name: PIECE_DEMO_SPECIES, fields: ["value", "at"], systemSource: false },
+  ];
+  const result = await runPiece(
+    { text: PIECE_DEMO_REQUEST, needs: answer.needs, collections },
+    { ai, clock, fixedPrompt: PIECE_FIXED_PROMPT, primaryModel: serverEnv.primaryModel },
+  );
+  if (!result.ok || result.answer.origin === "cache") {
+    const why = result.ok ? "not written by a model" : `the piece was ${result.code}`;
+    print(`${label} | ${birthModel} | not written: ${why}; no file written`);
+    return 1;
+  }
+  const pieceModel = result.answer.origin === "fallback-model" ? serverEnv.fallbackModel : serverEnv.primaryModel;
+  const pieceEntry = PieceCacheEntrySchema.safeParse({
+    requests: [PIECE_DEMO_REQUEST],
+    piece: { ...result.answer.piece, recordedWith: pieceModel, recordedAt: clock.now().toISOString() },
+  });
+  if (!pieceEntry.success) {
+    print(`${label} | ${pieceModel} | not written: the piece entry failed PieceCacheEntrySchema; no file written`);
+    return 1;
+  }
+
+  try {
+    await mkdir(outDir, { recursive: true });
+    await mkdir(pieceOutDir, { recursive: true });
+    const name = `${safeFileName(PIECE_DEMO_SPECIES)}.json`;
+    await writeFile(`${outDir.replace(/\/$/, "")}/${name}`, `${JSON.stringify(birthEntry.data, null, 2)}\n`, "utf8");
+    await writeFile(`${pieceOutDir.replace(/\/$/, "")}/${name}`, `${JSON.stringify(pieceEntry.data, null, 2)}\n`, "utf8");
+    print(`${label} | ${birthModel} | ${pieceModel} | written: birth/${name}, pieces/${name}`);
+    return 0;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    print(`${label} | not written: ${redact(message, serverEnv.apiKey)}`);
+    return 1;
+  }
+}
+
 /** An empty summary: no Task was ever recorded for a freshly born genome. */
 const ZERO_FITNESS: FitnessSummary = {
   taskCount: 0,
@@ -297,6 +378,11 @@ async function recordMutations(args: {
     if (entry === null) {
       problems += 1;
       print(`"${request}" | no birth Cache_Entry | - | - | not written: record the births first`);
+      continue;
+    }
+    if (entry.answer.classification === "not yet") {
+      problems += 1;
+      print(`"${request}" | not yet | - | - | not used: only a buildable answer gives a demo genome`);
       continue;
     }
     const { genome, newCollection } = entry.answer;

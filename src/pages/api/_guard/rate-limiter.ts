@@ -8,8 +8,13 @@ export type RateLimitDecision =
   | { allowed: false; retryAfterSeconds: number };
 
 /** Reads the Usage_Store; recording happens in `recordModelBound`, only when the model is called. */
-export function checkRateLimit(ip: string, now: Date, usage: UsageStore): RateLimitDecision {
-  if (usage.countIpInLastHour(ip, now) < IP_HOURLY_LIMIT) return { allowed: true };
+export function checkRateLimit(
+  ip: string,
+  now: Date,
+  usage: UsageStore,
+  limit: number = IP_HOURLY_LIMIT,
+): RateLimitDecision {
+  if (usage.countIpInLastHour(ip, now) < limit) return { allowed: true };
   const oldest = usage.oldestIpInLastHour(ip, now);
   const freesAt = (oldest ? oldest.getTime() : now.getTime()) + HOUR_MS;
   const seconds = Math.ceil((freesAt - now.getTime()) / 1000);

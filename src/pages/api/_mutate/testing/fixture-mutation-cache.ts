@@ -30,7 +30,7 @@ function findChangeProp(genome: AppGenome): MutationProposal {
 
 const GENOMES: readonly AppGenome[] = [
   ...DEMO_GENOMES,
-  ...FIXTURE_CACHE.flatMap((entry) => (entry.answer.genome ? [entry.answer.genome] : [])),
+  ...FIXTURE_CACHE.flatMap((entry) => ("genome" in entry.answer ? [entry.answer.genome] : [])),
 ];
 
 function build(): MutationCache {

@@ -6,6 +6,7 @@ import {
   DEMO_DAILY_CEILING,
   isCacheOnly,
   MUTATION_DAILY_CAP,
+  PIECE_DAILY_CAP,
 } from "./spend-guard";
 import { checkModelBound } from "./spend-guard";
 import { checkRateLimit, IP_HOURLY_LIMIT } from "./rate-limiter";
@@ -143,5 +144,36 @@ describe("births and mutations are counted apart (Requirements 7.10, 7.12)", () 
         error: { code: "cache_only" },
       });
     }
+  });
+});
+
+describe("piece kind and custom rate limit", () => {
+  const env = { apiKey: "k", cacheOnly: false };
+
+  it("counts pieces apart and denies the sixth Own_Profile piece only", () => {
+    const usage = new InMemoryUsageStore();
+    expect(PIECE_DAILY_CAP).toBe(5);
+    for (let i = 0; i < PIECE_DAILY_CAP; i += 1) usage.recordProfile(OWN, NOW, "piece");
+    const args = { profileId: OWN, ip: "9.9.9.9", env, usage, now: NOW };
+    const d = checkModelBound({ ...args, kind: "piece" });
+    expect(d).toMatchObject({ kind: "deny", status: 429, error: { code: "daily_cap_reached" } });
+    expect(checkModelBound({ ...args, kind: "birth" })).toEqual({ kind: "allow" });
+    expect(usage.countProfileToday(OWN, NOW, "birth")).toBe(0);
+  });
+
+  it("checks the demo Profile against the ceiling, not the piece cap", () => {
+    const usage = new InMemoryUsageStore();
+    for (let i = 0; i < PIECE_DAILY_CAP + 1; i += 1) usage.recordProfile(DEMO_PROFILE_ID, NOW, "piece");
+    expect(
+      checkModelBound({ kind: "piece", profileId: DEMO_PROFILE_ID, ip: "9.9.9.9", env, usage, now: NOW }),
+    ).toEqual({ kind: "allow" });
+  });
+
+  it("uses a custom limit and keeps the default", () => {
+    const usage = new InMemoryUsageStore();
+    for (let i = 0; i < 3; i += 1) usage.recordIp("3.3.3.3", NOW);
+    expect(checkRateLimit("3.3.3.3", NOW, usage, 3)).toMatchObject({ allowed: false });
+    expect(checkRateLimit("3.3.3.3", NOW, usage, 4)).toEqual({ allowed: true });
+    expect(checkRateLimit("3.3.3.3", NOW, usage)).toEqual({ allowed: true });
   });
 });

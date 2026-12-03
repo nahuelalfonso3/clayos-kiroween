@@ -1,3 +1,4 @@
+import type { BornAnswer } from "./birth-answer";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DEMO_PROFILE_ID } from "../../../core/store";
@@ -104,7 +105,7 @@ describe("Property 3: Demo-path requests always answer from the cache", () => {
         const expected = JSON.parse(
           JSON.stringify({
             ...entry.answer,
-            genome: stamp(entry.answer.genome, { request: request.text.trim(), now: NOW }),
+            genome: stamp((entry.answer as BornAnswer).genome, { request: request.text.trim(), now: NOW }),
             origin: "cache",
           }),
         );

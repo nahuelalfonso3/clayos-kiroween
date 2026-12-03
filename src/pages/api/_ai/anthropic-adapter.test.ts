@@ -79,6 +79,26 @@ describe("anthropic adapter", () => {
     });
   });
 
+  it("sends the per-call max_tokens and timeout when given, the old defaults otherwise", async () => {
+    const create = vi.fn().mockResolvedValue(okResponse());
+    const adapter = createAnthropicAdapter({ env: ENV, client: mockClient(create) });
+    await adapter.complete(INPUT);
+    await adapter.complete({ ...INPUT, maxTokens: 16_000, timeoutMs: 75_000 });
+    expect(create.mock.calls[0]![0].max_tokens).toBe(4096);
+    expect(create.mock.calls[0]![1].timeout).toBe(CALL_TIMEOUT_MS);
+    expect(create.mock.calls[1]![0].max_tokens).toBe(16_000);
+    expect(create.mock.calls[1]![1].timeout).toBe(75_000);
+  });
+  it("times out at the per-call timeoutMs when given", async () => {
+    const create = vi.fn().mockImplementation(() => new Promise(() => {}));
+    const pending = createAnthropicAdapter({ env: ENV, client: mockClient(create) }).complete({
+      ...INPUT,
+      timeoutMs: 30_000,
+    });
+    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(await pending).toMatchObject({ kind: "failure", reason: "timeout" });
+  });
   it("gives timeout when a call exceeds 20 seconds on both models", async () => {
     const create = vi.fn().mockImplementation(() => new Promise(() => {}));
     const pending = createAnthropicAdapter({ env: ENV, client: mockClient(create) }).complete(

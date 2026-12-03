@@ -1,3 +1,4 @@
+import type { BornAnswer } from "../src/pages/api/_birth/birth-answer";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,6 +14,9 @@ import { stamp } from "../src/pages/api/_birth/stamping";
 import { MutationCacheEntrySchema } from "../src/pages/api/_mutate/mutation-cache";
 import { FakeAiProvider } from "../src/pages/api/_ai/testing/fake-ai-provider";
 import { CacheEntrySchema } from "../src/pages/api/_birth/response-cache";
+import { PIECE_DEMO_REQUEST } from "../src/demo/piece-demo";
+import { PieceCacheEntrySchema } from "../src/core/pieces";
+import { PASSING_PIECE, REJECTED_PIECES } from "../src/core/pieces/testing";
 import { VISUAL_DEMO_REQUEST, VisualCacheEntrySchema } from "../src/pages/api/_visual/visual-cache";
 import { main } from "./record-cache";
 
@@ -117,7 +121,7 @@ class BirthThenMutationProvider implements AiProvider {
     const demo = DEMO_GENOMES[m];
     if (demo) return answer(acceptedWire(demo));
     const entry = CacheEntrySchema.parse(JSON.parse(await readFile(join(dir, "spending.json"), "utf8")));
-    return answer(acceptedWire(stamp(entry.answer.genome, { request: REQUEST, now: NOW })));
+    return answer(acceptedWire(stamp((entry.answer as BornAnswer).genome, { request: REQUEST, now: NOW })));
   }
 }
 
@@ -176,7 +180,7 @@ describe("record-cache main", () => {
     const files = (await readdir(join(dir, "mutate"))).sort();
     const demoFiles = DEMO_GENOMES.map(fileFor);
     const birthGenome = stamp(
-      CacheEntrySchema.parse(JSON.parse(await readFile(join(dir, "spending.json"), "utf8"))).answer.genome,
+      (CacheEntrySchema.parse(JSON.parse(await readFile(join(dir, "spending.json"), "utf8"))).answer as BornAnswer).genome,
       { request: REQUEST, now: NOW },
     );
     // The birth genome shares its id with the demo `spending-v1` and gets its own file.
@@ -195,7 +199,7 @@ describe("record-cache main", () => {
       keys.add(entry.contentKey);
     }
     expect(keys.size).toBe(4);
-    expect(keys.has(genomeContentKey(birth.answer.genome))).toBe(true);
+    expect(keys.has(genomeContentKey((birth.answer as BornAnswer).genome))).toBe(true);
 
     const report = lines.join("\n");
     for (const g of DEMO_GENOMES) {
@@ -376,5 +380,77 @@ describe("record-cache visual recording and group dispatch", () => {
     const headers = lines.filter((l) => /^(births|mutations|visual):$/.test(l));
     expect(headers).toEqual(["births:", "mutations:", "visual:"]);
     expect(lines.at(-1)).toBe("Recorded births, mutations, visual: 0 problem(s).");
+  });
+});
+
+describe("record-cache pieces recording", () => {
+  const pieceDir = () => join(dir, "pieces");
+  const run2 = (ai: AiProvider, argv: readonly string[] = ["--only=pieces"]) => {
+    const lines: string[] = [];
+    const promise = main(ENV, {
+      ai,
+      clock: fixedClock(NOW),
+      outDir: dir,
+      mutateOutDir: join(dir, "mutate"),
+      visualOutDir: join(dir, "visual"),
+      pieceOutDir: pieceDir(),
+      argv,
+      requests: [REQUEST],
+      print: (line) => lines.push(line),
+    });
+    return { promise, lines };
+  };
+  const pieceOutput = (html: string) => answer({ name: "Sketch pad", html });
+
+  it("writes exactly the birth and piece files with recordedWith and recordedAt for a not-yet answer", async () => {
+    await writeFile(join(dir, "spending.json"), SENTINEL, "utf8");
+    const before = await snap(dir);
+    const ai = new FakeAiProvider([answer(notYetOutput), pieceOutput(PASSING_PIECE.html)]);
+    const { promise, lines } = run2(ai);
+    expect(await promise, lines.join("\n")).toBe(0);
+
+    expect(ai.calls).toHaveLength(2);
+    expect(ai.calls[0]?.requestContext).toContain(PIECE_DEMO_REQUEST);
+    expect(Object.keys(await snap(dir)).sort()).toEqual(["sketch-pad.json", "spending.json"]);
+    expect((await snap(dir))["spending.json"]).toBe(before["spending.json"]);
+    expect(await readdir(pieceDir())).toEqual(["sketch-pad.json"]);
+
+    const birth = CacheEntrySchema.parse(JSON.parse(await readFile(join(dir, "sketch-pad.json"), "utf8")));
+    expect(birth.answer.classification).toBe("not yet");
+    expect(birth.requests).toEqual([PIECE_DEMO_REQUEST]);
+    expect(birth.recordedWith).toBe("test-primary");
+    expect(birth.recordedAt).toBe(NOW.toISOString());
+    const piece = PieceCacheEntrySchema.parse(JSON.parse(await readFile(join(pieceDir(), "sketch-pad.json"), "utf8")));
+    expect(piece.requests).toEqual([PIECE_DEMO_REQUEST]);
+    expect(piece.piece.recordedWith).toBe("test-primary");
+    expect(piece.piece.recordedAt).toBe(NOW.toISOString());
+    expect(lines.join("\n")).not.toContain(TEST_KEY);
+  });
+
+  it("writes nothing and exits 1 when the birth answer is buildable", async () => {
+    const ai = new FakeAiProvider([answer(buildableOutput)]);
+    const { promise, lines } = run2(ai);
+    expect(await promise).toBe(1);
+    expect(ai.calls).toHaveLength(1);
+    expect(lines.join("\n")).toContain("not a not-yet answer");
+    expect(await snap(dir)).toEqual({});
+    expect(await snap(pieceDir())).toEqual({});
+  });
+
+  it("writes neither file when the piece is rejected after the repair", async () => {
+    const bad = pieceOutput(REJECTED_PIECES["external-load"].html);
+    const { promise, lines } = run2(new FakeAiProvider([answer(notYetOutput), bad, bad]));
+    expect(await promise).toBe(1);
+    expect(lines.join("\n")).toContain("piece_rejected");
+    expect(await snap(dir)).toEqual({});
+    expect(await snap(pieceDir())).toEqual({});
+  });
+
+  it("a default run makes no piece call and writes no piece file", async () => {
+    const ai = new BirthThenMutationProvider([answer(buildableOutput)]);
+    const { promise } = run2(ai, []);
+    expect(await promise).toBe(0);
+    expect(ai.calls.some((c) => c.requestContext.includes(PIECE_DEMO_REQUEST))).toBe(false);
+    expect(await snap(pieceDir())).toEqual({});
   });
 });

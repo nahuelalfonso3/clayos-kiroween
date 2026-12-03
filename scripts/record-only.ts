@@ -1,13 +1,15 @@
 // Pure parser for the record-cache `--only=<group>` flag. No imports.
 
-export const RECORD_GROUPS = ["births", "mutations", "visual"] as const; // also the recording order
-export type RecordGroup = (typeof RECORD_GROUPS)[number];
+export const RECORD_GROUPS = ["births", "mutations", "visual"] as const; // the default run, in recording order
+/** Groups only an explicit `--only=<group>` runs; never part of the default run. */
+export const OPT_IN_RECORD_GROUPS = ["pieces"] as const;
+export type RecordGroup = (typeof RECORD_GROUPS)[number] | (typeof OPT_IN_RECORD_GROUPS)[number];
 
 export type RecordOnlyResult =
   | { ok: true; groups: RecordGroup[] }
   | { ok: false; error: { code: "invalid_only"; message: string } };
 
-const ACCEPTED = "Accepted values: births, mutations, visual. Nothing was requested or written.";
+const ACCEPTED = "Accepted values: births, mutations, visual, pieces. Nothing was requested or written.";
 
 function invalid(problem: string): RecordOnlyResult {
   return { ok: false, error: { code: "invalid_only", message: `${problem} ${ACCEPTED}` } };
@@ -32,7 +34,7 @@ export function parseRecordOnly(argv: readonly string[]): RecordOnlyResult {
 
   const value = arg.slice("--only=".length);
   if (value === "") return invalid("The --only flag needs a value.");
-  const group = RECORD_GROUPS.find((g) => g === value);
+  const group = ([...RECORD_GROUPS, ...OPT_IN_RECORD_GROUPS] as RecordGroup[]).find((g) => g === value);
   if (group === undefined) return invalid(`Unknown --only value "${value}".`);
   return { ok: true, groups: [group] };
 }

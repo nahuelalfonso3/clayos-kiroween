@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PASSING_PIECE } from "../../core/pieces/testing/fixtures";
 import { fixedClock } from "../../core/time/clock";
 import { DEMO_GENOMES } from "../../demo/genomes";
 import en from "../../i18n/en.json";
@@ -35,6 +36,7 @@ beforeEach(() => {
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
       if (url === "/api/news") return json({}, 503);
+      if (url === "/api/piece") return json({ piece: PASSING_PIECE, origin: "model" });
       const text = (JSON.parse(String(init?.body)) as { text: string }).text;
       const body = birthBodies.shift();
       return new Promise<Response>((resolve) => {
@@ -103,5 +105,28 @@ describe("Desktop birth", () => {
     fireEvent.click(screen.getByRole("button", { name: t("birth.closest") }));
     await waitFor(() => expect(birthFetches).toHaveLength(2));
     expect(birthFetches[1]!.text).toBe(notYetBody.closest);
+  });
+
+  it("growing the unborn species opens an app with a Piece_Frame and posts the Notification; Undo returns the species (11.3, 11.4)", async () => {
+    birthBodies.push(notYetBody);
+    render(<Desktop week={null} clock={clock} />);
+    await ask("a sketch pad");
+    await waitFor(() => expect(birthFetches).toHaveLength(1));
+    birthFetches[0]!.release();
+    await screen.findByText(t("birth.unborn-saved"));
+
+    fireEvent.click(screen.getByRole("button", { name: t("dock.evolution-lab") }));
+    fireEvent.click(await screen.findByRole("button", { name: t("piece.grow") }));
+
+    await screen.findByText(t("piece.grown.title"), {}, { timeout: 3000 });
+    await waitFor(() => expect(document.querySelector("iframe")).not.toBeNull());
+    expect(document.querySelector("iframe")!.getAttribute("sandbox")).toBe("allow-scripts");
+    expect(screen.queryByRole("button", { name: t("piece.grow") })).toBeNull();
+
+    let scope: HTMLElement | null = screen.getByText(t("piece.grown.title"));
+    while (scope && !within(scope).queryByRole("button", { name: t("notification.undo") })) scope = scope.parentElement;
+    fireEvent.click(within(scope!).getByRole("button", { name: t("notification.undo") }));
+    await waitFor(() => expect(document.querySelector("iframe")).toBeNull());
+    await screen.findByRole("button", { name: t("piece.grow") });
   });
 });

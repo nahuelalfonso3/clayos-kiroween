@@ -78,6 +78,7 @@ export function createBirthClient(deps: BirthClientDeps): BirthClient {
 
       const hit = lookupCache(deps.bundled.responses, input.text);
       if (hit === null) return { kind: "failed" };
+      if (hit.answer.classification === "not yet") return { ...hit.answer, origin: "cache" };
       const genome = stamp(hit.answer.genome, { request: input.text, now: deps.clock.now() });
       return dedupe({ ...hit.answer, genome, origin: "cache" }, input.installedIds);
     },

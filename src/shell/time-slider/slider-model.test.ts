@@ -20,13 +20,17 @@ vi.mock("../motion/motion", () => ({
   },
 }));
 
+import en from "../../i18n/en.json";
+import { createTranslator } from "../../i18n/translate";
 import { createSliderController, PLAY_DURATION_SECONDS } from "./slider-model";
 
 const week = { start: "2025-03-03T00:00:00.000Z", end: "2025-03-10T00:00:00.000Z" } as SimulatedWeek;
 
+const t = createTranslator(en);
+
 describe("slider controller", () => {
   it("starts at the end, clamps, and has seven day ticks", () => {
-    const c = createSliderController(week, { reducedMotion: false });
+    const c = createSliderController(week, { reducedMotion: false, t });
     expect(c.instant().toISOString()).toBe(week.end);
     c.setInstant(new Date("2000-01-01"));
     expect(c.instant().toISOString()).toBe(week.start);
@@ -41,7 +45,7 @@ describe("slider controller", () => {
   });
 
   it("play advances to the end, also under reduced motion", () => {
-    const c = createSliderController(week, { reducedMotion: true });
+    const c = createSliderController(week, { reducedMotion: true, t });
     c.setInstant(new Date(week.start));
     const frames: number[] = [];
     c.play((at) => frames.push(at.getTime()));
@@ -52,7 +56,7 @@ describe("slider controller", () => {
   it("play sweeps from the instant to the end over 30 seconds, then is stopped (nothing left to pause)", () => {
     tweens.calls.length = 0;
     tweens.stops.count = 0;
-    const c = createSliderController(week, { reducedMotion: false });
+    const c = createSliderController(week, { reducedMotion: false, t });
     const mid = new Date("2025-03-06T12:00:00.000Z");
     c.setInstant(mid);
     c.play(() => {});
@@ -65,7 +69,7 @@ describe("slider controller", () => {
 
   it("playing from the end starts the week again", () => {
     tweens.calls.length = 0;
-    const c = createSliderController(week, { reducedMotion: false });
+    const c = createSliderController(week, { reducedMotion: false, t });
     c.play(() => {});
     expect(tweens.calls[0]?.from).toBe(new Date(week.start).getTime());
   });

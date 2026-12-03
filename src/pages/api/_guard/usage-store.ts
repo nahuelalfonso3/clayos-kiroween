@@ -1,6 +1,6 @@
 export const HOUR_MS = 3_600_000;
 
-export type ModelBoundKind = "birth" | "mutation";
+export type ModelBoundKind = "birth" | "mutation" | "piece";
 
 /**
  * Counts of Model_Bound_Requests. Every method takes `now`; nothing here reads the wall clock.
@@ -45,6 +45,7 @@ export class InMemoryUsageStore implements UsageStore {
   private readonly kindDays: Record<ModelBoundKind, Map<string, number>> = {
     birth: new Map(),
     mutation: new Map(),
+    piece: new Map(),
   };
   private readonly aiDays = new Map<string, number>();
   private cacheOnly: Date | null = null;

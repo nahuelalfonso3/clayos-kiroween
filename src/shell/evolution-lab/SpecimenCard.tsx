@@ -3,6 +3,7 @@ import type { Translator } from "../../i18n/translate";
 import { useDemoWeek } from "../week/demo-week-context";
 import { isSimulatedSpecimen } from "../week/simulated-label";
 import type { LabCard } from "./lab-model";
+import { CrossControl, type CrossControlProps } from "./CrossControl";
 
 export interface SpecimenCardProps {
   t: Translator;
@@ -11,13 +12,15 @@ export interface SpecimenCardProps {
   onRevert: (species: string) => void;
   onLock: (genomeId: string, path: string) => void;
   species: string;
+  /** What the Cross_Control needs; absent: no control. */
+  cross?: Omit<CrossControlProps, "t" | "current">;
 }
 
 const BUTTON =
   "flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** The Specimen_Card: rows, "Why it survived", the genome as plain text and the actions (Requirements 17.5 to 17.11). */
-export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species }: SpecimenCardProps) {
+export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species, cross }: SpecimenCardProps) {
   const [lockOpen, setLockOpen] = useState(false);
   const demoWeek = useDemoWeek();
   const simulated = demoWeek.active && isSimulatedSpecimen(demoWeek.seed, card.specimenId);
@@ -26,6 +29,7 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species }: S
       {t("simulated.label")}
     </span>
   ) : null;
+  const crossCurrent = cross?.population.find((s) => s.id === card.specimenId);
   const isFossil = card.status === "fossil" || card.status === "extinct";
   const badgeStyle = isFossil ? "bg-ground text-muted" : "bg-life-soft text-life";
 
@@ -59,6 +63,11 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species }: S
           </div>
         ) : null}
       </dl>
+      {card.pieceWritten ? (
+        <p data-testid="piece-written" className="font-ui text-[14px] text-muted">
+          {card.pieceWritten}
+        </p>
+      ) : null}
       {simulatedLabel}
       {card.survived ? (
         <section aria-label={card.survived.label} className="flex flex-col gap-2 border-t border-border pt-4">
@@ -111,6 +120,7 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species }: S
           </button>
         ) : null}
       </div>
+      {cross && crossCurrent && card.isIncumbent ? <CrossControl t={t} current={crossCurrent} {...cross} /> : null}
       {card.isIncumbent && lockOpen ? (
         <ul id="lab-lock-list" aria-label={t("lab.card.lock-list")} className="flex flex-col gap-1">
           {card.lockablePaths.map((path) => (

@@ -113,3 +113,57 @@ describe("boot page and token sources (Requirements 9.1, 10.2, 10.4)", () => {
     expect(PAGE_SOURCE).not.toMatch(/cursor/i);
   });
 });
+
+describe("pair fragment stripper (Requirements 13.3, 13.6)", () => {
+  let html = "";
+  beforeAll(async () => {
+    const renderers = await loadRenderers([getContainerRenderer()]);
+    const container = await AstroContainer.create({ renderers });
+    html = await container.renderToString(BootPage);
+  });
+
+  /** The first inline script of the page, which must run before any module script. */
+  const stripperSource = (): string => {
+    const match = /<script>([\s\S]*?)<\/script>/.exec(html);
+    expect(match).not.toBeNull();
+    return match![1]!;
+  };
+
+  /** Runs the stripper against a fake window, location and history. */
+  const run = (hash: string) => {
+    const fakeWindow: Record<string, unknown> = {};
+    const replaced: string[] = [];
+    const location = { hash, pathname: "/os", search: "?a=1" };
+    const history = {
+      replaceState: (_s: unknown, _t: string, url: string) => {
+        replaced.push(url);
+        location.hash = "";
+      },
+    };
+    new Function("window", "location", "history", stripperSource())(fakeWindow, location, history);
+    return { fakeWindow, replaced, location };
+  };
+
+  it("runs before every module script and the Service_Worker registration", () => {
+    const stripperAt = html.indexOf("__clayPair");
+    expect(stripperAt).toBeGreaterThan(-1);
+    for (const marker of ['type="module"', "serviceWorker", "<astro-island"]) {
+      const at = html.indexOf(marker);
+      if (at !== -1) expect(stripperAt).toBeLessThan(at);
+    }
+  });
+
+  it("moves #pair= into a non-enumerable window.__clayPair and clears the address bar", () => {
+    const { fakeWindow, replaced, location } = run("#pair=abc.def");
+    expect(fakeWindow["__clayPair"]).toBe("pair=abc.def");
+    expect(Object.keys(fakeWindow)).toEqual([]);
+    expect(replaced).toEqual(["/os?a=1"]);
+    expect(location.hash).toBe("");
+  });
+
+  it("leaves other fragments alone", () => {
+    const { fakeWindow, replaced } = run("#top");
+    expect("__clayPair" in fakeWindow).toBe(false);
+    expect(replaced).toEqual([]);
+  });
+});

@@ -269,3 +269,69 @@ describe("Desktop evolution: extinction", () => {
     await waitFor(() => expect(dockLabels()).toContain(tileLabel(WORKOUT.species)));
   });
 });
+describe("Desktop evolution: Cross_Control", () => {
+  const picker = () => screen.getByLabelText(t("lab.family-picker")) as HTMLSelectElement;
+  const windowIds = () => [...document.querySelectorAll<HTMLElement>("[data-window-id]")].map((w) => w.dataset.windowId as string);
+
+  it("crosses two apps, shows the tile, window and Notification, and Undo takes the Hybrid away", async () => {
+    render(<Desktop week={null} clock={clock} random={createRandom(5)} />);
+    await ready();
+    fireEvent.click(screen.getByRole("button", { name: t("dock.evolution-lab") }));
+    await screen.findByTestId("evolution-lab");
+    fireEvent.change(picker(), { target: { value: "spending" } });
+    const before = dockLabels();
+    const windowsBefore = windowIds();
+    const specimenRecords = async () =>
+      Promise.all(
+        DEMO_GENOMES.map((g) => holder.backend.get(recordKey(DEMO_PROFILE_ID, "specimens", g.id))),
+      );
+    const parentsBefore = await specimenRecords();
+    fireEvent.click(await screen.findByRole("button", { name: t("lab.cross.open") }));
+    // Try each partner until one has a proposal; the demo apps share no Collection names.
+    const partners = within(screen.getByTestId("cross-control")).getAllByRole("button", { pressed: false });
+    fireEvent.click(partners[0] as HTMLElement);
+    await screen.findByTestId("cross-proposal");
+    fireEvent.click(screen.getByRole("button", { name: t("lab.cross.accept") }));
+    await screen.findByText(t("hybrid.born.title"));
+    await waitFor(() => expect(dockLabels().filter((l) => !before.includes(l))).toHaveLength(1));
+    const hybridId = windowIds().find((id) => !windowsBefore.includes(id)) as string;
+    expect(hybridId).toBeTruthy();
+    expect(winEl(hybridId)).not.toBeNull();
+    const card = screen.getByText(t("hybrid.born.title")).closest("li") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: t("notification.undo") }));
+    await waitFor(() => expect(winEl(hybridId)).toBeNull());
+    await waitFor(() => expect(dockLabels()).toEqual(before));
+    await waitFor(async () => expect(await storedIds("hybrids")).toHaveLength(0));
+    await waitFor(async () => expect(await specimenRecords()).toEqual(parentsBefore));
+  });
+
+  it("opens a parent's Family from the Hybrid's Family", async () => {
+    render(<Desktop week={null} clock={clock} random={createRandom(5)} />);
+    await ready();
+    fireEvent.click(screen.getByRole("button", { name: t("dock.evolution-lab") }));
+    await screen.findByTestId("evolution-lab");
+    fireEvent.change(picker(), { target: { value: "spending" } });
+    fireEvent.click(await screen.findByRole("button", { name: t("lab.cross.open") }));
+    fireEvent.click(within(screen.getByTestId("cross-control")).getAllByRole("button", { pressed: false })[0] as HTMLElement);
+    await screen.findByTestId("cross-proposal");
+    fireEvent.click(screen.getByRole("button", { name: t("lab.cross.accept") }));
+    await screen.findByText(t("hybrid.born.title"));
+    const hybridSpecies = await waitFor(() => {
+      const option = [...picker().options].find((o) => DEMO_GENOMES.every((g) => g.species !== o.value));
+      expect(option).toBeTruthy();
+      return (option as HTMLOptionElement).value;
+    });
+    fireEvent.change(picker(), { target: { value: hybridSpecies } });
+    const parent = await waitFor(() => {
+      const node = screen
+        .getAllByTestId(/^tree-node-/)
+        .find((n) => DEMO_GENOMES.some((g) => n.getAttribute("data-testid") === `tree-node-${g.id}`));
+      expect(node).toBeTruthy();
+      return node as HTMLElement;
+    });
+    const parentId = (parent.getAttribute("data-testid") as string).replace("tree-node-", "");
+    fireEvent.click(parent);
+    await waitFor(() => expect(picker().value).toBe(DEMO_GENOMES.find((g) => g.id === parentId)?.species));
+    expect(picker().value).not.toBe(hybridSpecies);
+  });
+});

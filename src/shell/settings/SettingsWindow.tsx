@@ -4,6 +4,9 @@ import type { Translator } from "../../i18n/translate";
 import { importCalendarFile, removeCalendar, type CalendarImportDeps } from "../environments/calendar-import";
 import type { EnvironmentHost } from "../environments/environment-host";
 import { useEnvironmentHost } from "../environments/useEnvironmentHost";
+import { useI18n } from "../i18n/I18nProvider";
+import { PairPanel } from "../sync/PairPanel";
+import type { PairingHost } from "../sync/pairing-host";
 import type { SettingsHost } from "./settings-host";
 
 /** Work_Area width below which the window is one column (Requirement 20.5). */
@@ -27,6 +30,8 @@ export interface SettingsWindowProps {
   onOpenShare: () => void;
   /** Shows the Judge_Tour card again; the stored record stays dismissed. */
   onShowTour?: () => void;
+  /** The Live_Phone pairing; absent where syncing is not wired (the section is not drawn). */
+  pairingHost?: PairingHost;
 }
 
 const buttonClass =
@@ -38,6 +43,7 @@ const headingClass = "font-display text-[17px]";
 export function SettingsWindow(props: SettingsWindowProps) {
   const { t, locale, timeZone, settingsHost, environmentHost, calendar, profileId } = props;
   const settings = useSyncExternalStore(settingsHost.subscribe, settingsHost.get, settingsHost.get);
+  const { setting: languageSetting, setSetting } = useI18n();
   const env = useEnvironmentHost(environmentHost);
   const rootRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -93,6 +99,26 @@ export function SettingsWindow(props: SettingsWindowProps) {
         ))}
       </fieldset>
 
+      <fieldset className="flex flex-col gap-2">
+        <legend className={headingClass}>{t("settings.language.label")}</legend>
+        {(["system", "en", "es"] as const).map((choice) => (
+          <label
+            key={choice}
+            className="flex min-h-11 cursor-pointer items-center gap-3 font-ui text-[14px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+          >
+            <input
+              type="radio"
+              name="language-setting"
+              value={choice}
+              checked={languageSetting === choice}
+              onChange={() => void setSetting(choice)}
+              className="h-5 w-5 accent-accent"
+            />
+            <span lang={choice === "system" ? undefined : choice}>{t(`settings.language.${choice}`)}</span>
+          </label>
+        ))}
+      </fieldset>
+
       <section aria-label={t("calendar.import")} className={sectionClass}>
         <p className="font-ui text-[14px]">
           {env.lastImport && importedOn
@@ -144,6 +170,16 @@ export function SettingsWindow(props: SettingsWindowProps) {
           </button>
         ) : null}
       </section>
+
+      {props.pairingHost ? (
+        <PairPanel
+          t={t}
+          locale={locale}
+          host={props.pairingHost}
+          profileId={profileId}
+          onStartOwn={props.onStartOwn}
+        />
+      ) : null}
 
       <div className={`${sectionClass} ${narrow ? "flex-col" : "flex-row"}`}>
         <button type="button" className={buttonClass} onClick={props.onOpenMemory}>

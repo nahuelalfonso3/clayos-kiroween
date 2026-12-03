@@ -29,6 +29,21 @@ const rootRule = cssVariablesToRootRule(toCssVariables(DEFAULT_VISUAL_GENOME));
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Live phone pairing (Requirement 13.3): the key travels in the URL fragment. Move it out of the address
+         bar and the history before any module or the Service_Worker registration runs. -->
+    <script is:inline>
+      (function () {
+        var hash = location.hash;
+        if (hash.indexOf("#pair=") !== 0) return;
+        Object.defineProperty(window, "__clayPair", {
+          value: hash.slice(1),
+          enumerable: false,
+          configurable: true,
+          writable: true,
+        });
+        history.replaceState(null, "", location.pathname + location.search);
+      })();
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{en["os.title"]}</title>

@@ -203,3 +203,27 @@ describe("handleBirth guards", () => {
     expect(nextDayAi.calls).toHaveLength(1);
   });
 });
+
+describe("handleBirth cached Not_Yet_Answer", () => {
+  it("serves a recorded Not_Yet_Answer as it is, with origin cache and no model call", async () => {
+    const notYet = {
+      classification: "not yet" as const,
+      explanation: "I can't grow that one yet.",
+      needs: "a drawing piece",
+      closest: "a checklist",
+    };
+    const cache: ResponseCache = [
+      {
+        requests: ["Let me sketch"],
+        answer: { ...notYet, origin: "model" },
+        recordedWith: "fixture-model",
+        recordedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ];
+    const { deps, ai } = setup({ cache });
+    const response = await handleBirth(valid("Let me sketch"), deps);
+    expect(response.status).toBe(200);
+    expect(BirthAnswerSchema.parse(await response.json())).toEqual({ ...notYet, origin: "cache" });
+    expect(ai.calls.length).toBe(0);
+  });
+});

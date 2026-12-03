@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import type { CollectionSchema, DataStore, SystemSourceFeed } from "../../core/store";
+import type { CollectionSchema, DataStore, StoreRecord, SystemSourceFeed } from "../../core/store";
 import { INTERNAL_COLLECTIONS, parseAppGenome } from "../../core/genome";
 import { loadUses } from "../../core/environments";
 import { DEFAULT_SETTINGS, effectiveMode, type Settings } from "../../core/evolution/mode";
@@ -12,6 +12,8 @@ import { incumbentOf, runningTrial, turnOf } from "../../core/evolution/trials";
 import type { EngineContext, EvolutionState } from "../../core/evolution/types";
 import { createMutationClient } from "../../ai/mutation-client";
 import { createBirthClient } from "../../ai/birth-client";
+import { createPieceClient } from "../../ai/piece-client";
+import { growUnborn } from "../pieces/grow-piece";
 import { BUNDLED_CACHE, BUNDLED_NEWS } from "../../ai/bundled-cache";
 import { fetchNews } from "../../ai/news-client";
 import { startNewsFeeder } from "../news/news-feeder";
@@ -26,8 +28,8 @@ import { revealedGenome } from "../birth/birth-windows";
 import { BirthPanel } from "../birth/BirthPanel";
 import type { Clock } from "../../core/time/clock";
 import type { Random } from "../../core/time/random";
-import en from "../../i18n/en.json";
-import { createTranslator } from "../../i18n/translate";
+import type { Translator } from "../../i18n/translate";
+import { useI18n } from "../i18n/I18nProvider";
 import type { KitEvent } from "../../kit/types";
 import { Dock, type DockApp, type PlaceholderFeature } from "../dock/Dock";
 import { EarlyResultCard } from "../evolution/EarlyResultCard";
@@ -59,6 +61,9 @@ import { TopBar } from "../topbar/TopBar";
 import { formatTimeRecovered, weekStart } from "../topbar/time-recovered";
 import { timeRecovered } from "../../core/evolution/time-recovered";
 import { EvolutionLab } from "../evolution-lab/EvolutionLab";
+import type { HybridRecordLike } from "../evolution-lab/lab-model";
+import { bornHybrid, HYBRIDS_COLLECTION, type HybridHandle } from "../hybrids/hybrid-birth";
+import type { HybridProposal } from "../../core/evolution/crossover";
 import { createEnvironmentHost, type EnvironmentHost, type EnvironmentView } from "../environments/environment-host";
 import { FirstUpRow } from "../environments/FirstUpRow";
 import { MemoryWindow } from "../memory/MemoryWindow";
@@ -72,7 +77,12 @@ import { BUNDLED_MUTATIONS } from "../../ai/bundled-cache";
 import { SettingsWindow } from "../settings/SettingsWindow";
 import { createSettingsHost, type SettingsHost } from "../settings/settings-host";
 import { ShareWindow } from "../share/ShareWindow";
-import { DEMO_PROFILE_ID } from "../../core/store";
+import { DEMO_PROFILE_ID, isOwnProfileId } from "../../core/store";
+import type { DeviceRecordStore } from "../profile/device-record";
+import { createJournaledStore } from "../sync/journaled-store";
+import { createPairingHost } from "../sync/pairing-host";
+import { JoinConfirmation } from "../sync/PairPanel";
+import type { MergeChange } from "../../core/sync/snapshot";
 import type { ParsedSimulatedWeek } from "../../core/simulation/week-schema";
 import { BUNDLED_WEEK } from "../week/bundled-week";
 import { DemoWeekContext, seedFrom, type DemoWeekValue } from "../week/demo-week-context";
@@ -127,12 +137,36 @@ export interface ProfileDesktopProps {
   readonly week?: ParsedSimulatedWeek | null;
   /** The Judge_Tour: whether the card shows, and where its actions go. Absent: no tour. */
   readonly tour?: { readonly visible: boolean; readonly dispatch: (action: TourAction) => void };
+  /** The Device_Record store; with it the Live_Phone pairing is wired. Absent: no sync. */
+  readonly device?: DeviceRecordStore;
+  /** A valid `#pair=` value waiting for the user's answer (Requirement 13.3). */
+  readonly pairRequest?: { readonly roomId: string; readonly key: string } | null;
+  readonly onPairRequestDone?: () => void;
+  /** The joined Profile's first snapshot is in; the root switches to it. */
+  readonly onAdopted?: (profileId: string) => void;
+  /** The Pairing was removed; the root switches to the restored Own_Profile, if any. */
+  readonly onUnpaired?: (restoredProfileId: string | null) => void;
+  /** A merge changed an Internal_Collection: the root remounts this desktop (Spec 6 remount). */
+  readonly onRemount?: (carry: RemountCarry) => void;
+  /** What the previous mount carried over: windows to reopen and notifications to keep. */
+  readonly carry?: RemountCarry | null;
 }
 
-const t = createTranslator(en);
+/** The windows that were open and the notifications on screen when a sync merge remounted the desktop. */
+export interface RemountCarry {
+  readonly windows: readonly {
+    readonly id: string;
+    readonly kind: "app" | "placeholder";
+    readonly width: number;
+    readonly fullHeight: boolean;
+  }[];
+  readonly notifications: readonly list.ShellNotification[];
+}
+
 /** How long the Early_Result_Card stays before it dismisses itself. */
 const EARLY_RESULT_SECONDS = 10;
 const noop = (): void => {};
+const ARRIVED_PREFIX = "sync-arrived-";
 const timerScheduler: Scheduler = {
   every(fn, ms) {
     const handle = globalThis.setInterval(fn, ms);
@@ -140,6 +174,12 @@ const timerScheduler: Scheduler = {
   },
 };
 const NO_SPECIES: readonly string[] = [];
+/** Draws a seed at the shell edge, the one place entropy enters. */
+function drawEdgeSeed(): number {
+  const buffer = new Uint32Array(1);
+  globalThis.crypto.getRandomValues(buffer);
+  return buffer[0] ?? 0;
+}
 const noUnsubscribe = (): void => {};
 /** The Environment_Host's view, or null while the host is still being built. */
 function useEnvironmentView(host: EnvironmentHost | null): EnvironmentView | null {
@@ -186,14 +226,41 @@ export function ProfileDesktop({
   installedApps: initialAppsProp,
   week = BUNDLED_WEEK,
   tour,
+  device,
+  pairRequest = null,
+  onPairRequestDone,
+  onAdopted,
+  onUnpaired,
+  onRemount,
+  carry = null,
 }: ProfileDesktopProps): ReactNode {
+  const { t, locale } = useI18n();
+  // Long-lived hosts read the current language through this stable function, so a
+  // switch reaches the next thing they post while posted text keeps its language.
+  const tRef = useRef(t);
+  tRef.current = t;
+  const tLive = useCallback<Translator>((key, values) => tRef.current(key, values), []);
   const { state, dispatch, workAreaRef, startMove, startResize } = useWindowManager();
-  const [notifications, setNotifications] = useState<readonly list.ShellNotification[]>([]);
+  // Undo for an app that arrived from the phone; a remount rebinds carried Undos to this mount.
+  const undoArrivedRef = useRef<(appId: string) => void>(noop);
+  const [notifications, setNotifications] = useState<readonly list.ShellNotification[]>(() =>
+    (carry?.notifications ?? []).map((n) =>
+      n.id.startsWith(ARRIVED_PREFIX) && n.undo ? { ...n, undo: () => undoArrivedRef.current(n.id.slice(ARRIVED_PREFIX.length)) } : n,
+    ),
+  );
   // The week loads before any host reads its records; an Own_Profile skips it.
   const needsWeek = week !== null && profileId === DEMO_PROFILE_ID;
   const [weekReady, setWeekReady] = useState(!needsWeek);
   const [weekRecords, setWeekRecords] = useState<readonly unknown[]>([]);
-  const boot = weekReady ? rawBoot : null;
+  // Every Own_Profile's writes go through the journal, so a later pairing has the change history.
+  const journaled = useMemo(
+    () => (rawBoot && isOwnProfileId(profileId) ? createJournaledStore(rawBoot.store, clock, profileId) : null),
+    [rawBoot, profileId, clock],
+  );
+  const boot = useMemo(
+    () => (weekReady && rawBoot ? (journaled ? { ...rawBoot, store: journaled } : rawBoot) : null),
+    [weekReady, rawBoot, journaled],
+  );
   const store = boot?.store ?? null;
   const timeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const [installedApps, setInstalledApps] = useState<readonly InstalledApp[]>(() =>
@@ -341,7 +408,7 @@ export function ProfileDesktop({
         profileId,
         clock,
         random,
-        t,
+        t: tLive,
         root: document.documentElement,
         reducedMotion,
         timeZone,
@@ -397,7 +464,7 @@ export function ProfileDesktop({
         clock,
         random,
         timeZone,
-        t,
+        t: tLive,
         scheduler: timerScheduler,
         lookHost,
         initial: { environment, studyBlocks },
@@ -540,7 +607,7 @@ export function ProfileDesktop({
         get schema() {
           return schema();
         },
-        t,
+        t: tLive,
       };
       const source = createDesktopMutationSource(
         createMutationClient({ fetch: (...args) => globalThis.fetch(...args), clock, bundled: BUNDLED_CACHE }),
@@ -631,7 +698,7 @@ export function ProfileDesktop({
 
   const evolutionHost = useMemo<EvolutionEffectsHost>(
     () => ({
-      t,
+      t: tLive,
       now: () => clock.now(),
       dispatchWindow: dispatch,
       dispatchEvolution: (input) => recorderRef.current?.dispatch(input),
@@ -674,6 +741,89 @@ export function ProfileDesktop({
     });
   }, [boot]);
 
+  // Live_Phone: a merge that brings new apps adds their Dock tiles; one that changes an
+  // Internal_Collection remounts the desktop with the same windows (Requirements 16.1 to 16.3).
+  const windowsRef = useRef(state.windows);
+  windowsRef.current = state.windows;
+  const notificationsRef = useRef(notifications);
+  notificationsRef.current = notifications;
+  const remountingRef = useRef(false);
+  undoArrivedRef.current = (appId) => {
+    setInstalledApps((current) => current.filter((a) => a.id !== appId));
+    void store?.remove(profileId, APPS_COLLECTION, appId).catch(() => {});
+  };
+  const handleMerged = useCallback(
+    (changes: readonly MergeChange[]): void => {
+      if (remountingRef.current) return;
+      const arrived: list.ShellNotification[] = [];
+      for (const change of changes) {
+        if (change.collection !== APPS_COLLECTION || change.op !== "put" || !change.record) continue;
+        if (installedRef.current.some((a) => a.id === change.id)) continue;
+        const parsed = parseAppGenome(change.record);
+        if (!parsed.ok) continue;
+        const g = parsed.value;
+        const app: InstalledApp = { id: g.id, species: g.species, gen: g.gen, born: new Date(g.born), genome: g };
+        setInstalledApps((current) => (current.some((c) => c.id === app.id) ? current : [...current, app]));
+        arrived.push({
+          id: `${ARRIVED_PREFIX}${g.id}`,
+          title: t("sync.app-arrived.title", { title: appTitle(g.species) }),
+          reason: t("sync.app-arrived.reason"),
+          undo: () => undoArrivedRef.current(g.id),
+        });
+      }
+      const nextNotifications = arrived.reduce((acc, n) => list.add(acc, n), notificationsRef.current);
+      if (arrived.length > 0) setNotifications(nextNotifications);
+      if (onRemount && changes.some((c) => INTERNAL_COLLECTIONS.includes(c.collection))) {
+        remountingRef.current = true;
+        onRemount({
+          windows: windowsRef.current.map((w) => ({
+            id: w.id,
+            kind: w.kind,
+            width: w.width,
+            fullHeight: w.id === "settings" || w.id === "visual-dna",
+          })),
+          notifications: nextNotifications,
+        });
+      }
+    },
+    [t, store, profileId, onRemount],
+  );
+  const mergedRef = useRef(handleMerged);
+  mergedRef.current = handleMerged;
+  const adoptedRef = useRef(onAdopted);
+  adoptedRef.current = onAdopted;
+  const unpairedRef = useRef(onUnpaired);
+  unpairedRef.current = onUnpaired;
+  const pairingHost = useMemo(
+    () =>
+      device && rawBoot
+        ? createPairingHost({
+            device,
+            store: rawBoot.store,
+            journaled,
+            profileId,
+            clock,
+            onMerged: (changes) => mergedRef.current(changes),
+            onAdopted: (id) => adoptedRef.current?.(id),
+            onUnpaired: (id) => unpairedRef.current?.(id),
+          })
+        : null,
+    [device, rawBoot, journaled, profileId, clock],
+  );
+  useEffect(() => {
+    if (!pairingHost || !weekReady) return;
+    void pairingHost.resume();
+    return () => pairingHost.stop();
+  }, [pairingHost, weekReady]);
+  // The windows of the previous mount come back once, after the hosts exist.
+  useEffect(() => {
+    if (!carry) return;
+    for (const w of carry.windows) {
+      dispatch({ type: "open", id: w.id, kind: w.kind, width: w.width, fullHeight: w.fullHeight });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const birthHandler = useMemo(() => {
     if (!store) return null;
     const notify = (n: list.ShellNotification): void => setNotifications((c) => list.add(c, n));
@@ -687,7 +837,7 @@ export function ProfileDesktop({
       profileId,
       clock,
       scheduler: timerScheduler,
-      t,
+      t: tLive,
       installedIds: () => [
         ...new Set([
           ...weekSpecimenIdsRef.current,
@@ -765,6 +915,88 @@ export function ProfileDesktop({
     },
     [],
   );
+  const [hybridRecords, setHybridRecords] = useState<readonly HybridRecordLike[]>([]);
+  useEffect(() => {
+    if (!store) return;
+    let live = true;
+    const load = (): void => {
+      store
+        .read(profileId, HYBRIDS_COLLECTION)
+        .then((records) => {
+          if (live) setHybridRecords(records as unknown as readonly HybridRecordLike[]);
+        })
+        .catch(() => {});
+    };
+    load();
+    const off = store.subscribe(profileId, HYBRIDS_COLLECTION, load);
+    return () => {
+      live = false;
+      off();
+    };
+  }, [store, profileId]);
+  const hybridHandles = useRef<{ notificationId: string; handle: HybridHandle }[]>([]);
+  const onBornHybrid = useCallback(
+    (proposal: HybridProposal): void => {
+      if (!store) return;
+      const notificationId = `hybrid-${proposal.hybrid.id}`;
+      void bornHybrid(proposal, {
+        store,
+        profileId,
+        clock,
+        evolve: (input) => recorderRef.current?.dispatch(input),
+        // `bornHybrid` feeds the engine itself, so these only touch the Dock.
+        addApp: (app) => setInstalledApps((current) => (current.some((c) => c.id === app.id) ? current : [...current, app])),
+        removeApp: (id) => setInstalledApps((current) => current.filter((a) => a.id !== id)),
+        openWindow: (id) => dispatch({ type: "open", id, kind: "app" }),
+        closeWindow: (id) => dispatch({ type: "close", id }),
+        notify: (n) => setNotifications((c) => list.add(c, n)),
+        t: tLive,
+        specimenCount: (species) => currentEvo().specimens.filter((s) => s.species === species).length,
+      }).then((handle) => {
+        hybridHandles.current.push({ notificationId, handle });
+      });
+    },
+    [store, profileId, clock, dispatch, currentEvo],
+  );
+  const pieceClient = useMemo(
+    () => createPieceClient({ fetch: (...args) => globalThis.fetch(...args), bundled: BUNDLED_CACHE }),
+    [],
+  );
+  const onGrow = useCallback(
+    async (record: StoreRecord): Promise<string | null> => {
+      if (!store) return "piece.grow.failed.offline";
+      const result = await growUnborn(record, {
+        store,
+        profileId,
+        clock,
+        client: pieceClient,
+        specimens: () => currentEvo().specimens,
+        evolve: (input) => recorderRef.current?.dispatch(input),
+        addApp: (app) => setInstalledApps((current) => (current.some((c) => c.id === app.id) ? current : [...current, app])),
+        removeApp: (id) => setInstalledApps((current) => current.filter((a) => a.id !== id)),
+        openWindow: (id) => dispatch({ type: "open", id, kind: "app" }),
+        closeWindow: (id) => dispatch({ type: "close", id }),
+        notify: (n) => setNotifications((c) => list.add(c, n)),
+        t: tLive,
+      });
+      return result.ok ? null : result.reasonKey;
+    },
+    [store, profileId, clock, pieceClient, currentEvo, dispatch],
+  );
+  // The Undo of a Hybrid is withdrawn once it can no longer be taken back whole.
+  useEffect(() => {
+    const spent = hybridHandles.current.filter((h) => !h.handle.canUndo());
+    if (spent.length === 0) return;
+    hybridHandles.current = hybridHandles.current.filter((h) => h.handle.canUndo());
+    const ids = new Set(spent.map((h) => h.notificationId));
+    setNotifications((c) =>
+      c.map((n) => {
+        if (!ids.has(n.id) || !n.undo) return n;
+        const { undo: _undo, ...rest } = n;
+        return rest;
+      }),
+    );
+  }, [evo]);
   const onLock = useCallback(
     (genomeId: string, path: string): void => {
       // The recorder persists the changed Incumbent through its diff.
@@ -882,7 +1114,7 @@ export function ProfileDesktop({
   );
   /** The options the core memory planners read, fresh for each load. */
   const memoryOptions = useCallback(
-    (): MemoryOptions => ({ now: clock.now(), timeZone, shipped: SHIPPED_GENERATIONS, t }),
+    (): MemoryOptions => ({ now: clock.now(), timeZone, shipped: SHIPPED_GENERATIONS, t: tLive }),
     [clock, timeZone],
   );
   const memoryActions = useMemo(
@@ -895,7 +1127,7 @@ export function ProfileDesktop({
             lookHost,
             envHost,
             options: memoryOptions,
-            t,
+            t: tLive,
             notify: (n) => setNotifications((c) => list.add(c, n)),
           })
         : null,
@@ -935,6 +1167,7 @@ export function ProfileDesktop({
         t={t}
         startedAt={startedAt}
         timeZone={timeZone}
+        locale={locale("clock")}
         timeRecovered={weekRecovered}
         {...(environmentView ? { environment: environmentView } : {})}
         onPin={(env) => envHost?.pin(env)}
@@ -996,6 +1229,7 @@ export function ProfileDesktop({
                   born: app.born,
                   now,
                   t,
+                  locale: locale(),
                   simulated: demoWeek.active && isSimulatedSpecimen(demoWeek.seed, win.id),
                 })
               : undefined;
@@ -1040,7 +1274,7 @@ export function ProfileDesktop({
               trialLine={
                 liveTrial ? (
                   <>
-                    <TrialMeter t={t} state={evo} trial={liveTrial} genomeId={win.id} />
+                    <TrialMeter t={t} locale={locale()} state={evo} trial={liveTrial} genomeId={win.id} />
                     {isTurn ? null : <p className="font-ui text-[13px] text-muted">{t("evolution.live.next-turn")}</p>}
                   </>
                 ) : undefined
@@ -1057,6 +1291,7 @@ export function ProfileDesktop({
                 <EvolutionLab
                   key={labScroll?.nonce ?? 0}
                   t={t}
+                  locale={locale()}
                   state={evo}
                   species={labSpecies}
                   installedOrder={installedOrder}
@@ -1070,13 +1305,18 @@ export function ProfileDesktop({
                   onStop={(species) => labDispatch({ kind: "stopTrial", species, at: clock.now() })}
                   onRequest={handleRequest}
                   onOpenVisualDna={() => openPlaceholder("visual-dna")}
+                  hybrids={hybridRecords}
+                  schemas={store ? store.listCollections(profileId).filter((c) => !INTERNAL_COLLECTIONS.includes(c.name)) : []}
+                  drawSeed={drawEdgeSeed}
+                  onBornHybrid={onBornHybrid}
+                  onGrow={onGrow}
                 />
               ) : !isApp && win.id === "visual-dna" && lookHost ? (
-                <VisualDnaWindow host={lookHost} t={t} locale="en" narrow={workWidth < 640} />
+                <VisualDnaWindow host={lookHost} t={t} locale={locale()} narrow={workWidth < 640} />
               ) : !isApp && win.id === "settings" && settingsHost && envHost ? (
                 <SettingsWindow
                   t={t}
-                  locale="en"
+                  locale={locale()}
                   timeZone={timeZone}
                   settingsHost={settingsHost}
                   environmentHost={envHost}
@@ -1094,11 +1334,12 @@ export function ProfileDesktop({
                   onOpenMemory={() => openSystemWindow("memory")}
                   onOpenShare={() => openSystemWindow("share")}
                   {...(tour ? { onShowTour: () => tour.dispatch("reopened") } : {})}
+                  {...(pairingHost ? { pairingHost } : {})}
                 />
               ) : !isApp && win.id === "memory" && store && memoryActions && lookHost ? (
                 <MemoryWindow
                   t={t}
-                  locale="en"
+                  locale={locale()}
                   store={store}
                   profileId={profileId}
                   actions={memoryActions}
@@ -1110,7 +1351,7 @@ export function ProfileDesktop({
               ) : !isApp && win.id === "share" && store ? (
                 <ShareWindow
                   t={t}
-                  locale="en"
+                  locale={locale()}
                   state={evo}
                   store={store}
                   profileId={profileId}
@@ -1130,6 +1371,7 @@ export function ProfileDesktop({
                   random={random}
                   mode={effectiveMode(settings, species ?? win.id)}
                   sink={recordingSink}
+                  notify={(n) => setNotifications((c) => list.add(c, n))}
                 />
               ) : null}
             </WindowFrame>
@@ -1157,6 +1399,7 @@ export function ProfileDesktop({
               <div className="pointer-events-auto w-full max-w-md">
                 <EarlyResultCard
                   t={t}
+                  locale={locale()}
                   selection={earlyResult.selection}
                   versions={earlyResult.versions}
                   onUndo={earlyResult.onUndo}
@@ -1165,6 +1408,15 @@ export function ProfileDesktop({
               </div>
             ) : null}
           </div>
+        ) : null}
+        {pairRequest && pairingHost ? (
+          <JoinConfirmation
+            t={t}
+            onConfirm={() => {
+              void pairingHost.join(pairRequest).finally(() => onPairRequestDone?.());
+            }}
+            onDismiss={() => onPairRequestDone?.()}
+          />
         ) : null}
         {tour?.visible ? (
           <JudgeTourCard

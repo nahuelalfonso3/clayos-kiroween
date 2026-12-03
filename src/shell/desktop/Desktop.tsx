@@ -9,7 +9,9 @@ import {
   resolveActiveProfile,
   type DeviceRecord,
 } from "../profile/device-record";
+import { I18nProvider } from "../i18n/I18nProvider";
 import { startOwnProfile } from "../profile/profile-switch";
+import { decodePairFragment } from "../../core/sync";
 import { createTourRecordStore, type TourRecordStore } from "../judge-tour/tour-record";
 import { initialTourState, tourReducer, type TourAction, type TourRecord } from "../judge-tour/tour-state";
 import { createIdbKeyvalBackend } from "../store/idb-keyval-backend";
@@ -17,6 +19,7 @@ import {
   ProfileDesktop,
   type InstalledApp,
   type KitEventSink,
+  type RemountCarry,
   type RequestHandler,
 } from "./ProfileDesktop";
 
@@ -74,10 +77,22 @@ export function Desktop({
   const [profileId, setProfileId] = useState<string>(DEMO_PROFILE_ID);
   const [unsaved, setUnsaved] = useState(false);
   const [welcomeId, setWelcomeId] = useState<string | null>(null);
+  const [pairRequest, setPairRequest] = useState<{ roomId: string; key: string } | null>(null);
+  const [remount, setRemount] = useState<{ nonce: number; carry: RemountCarry | null }>({ nonce: 0, carry: null });
   const tourStore = useMemo(() => tourRecordStore ?? createTourRecordStore(), [tourRecordStore]);
   const tourRecord = useRef<TourRecord>({ dismissed: false });
   // Null until the record is read, so a dismissed card never flashes.
   const [tourVisible, setTourVisible] = useState<boolean | null>(null);
+
+  // The inline script in the page head moved a `#pair=` value here; read it once, then delete it.
+  useEffect(() => {
+    const holder = window as unknown as { __clayPair?: string };
+    const raw = holder.__clayPair;
+    if (raw === undefined) return;
+    delete holder.__clayPair;
+    const decoded = decodePairFragment(raw);
+    if (decoded) setPairRequest(decoded);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -145,10 +160,17 @@ export function Desktop({
   /** Writes the Device_Record, then sets the id. A failed write keeps the Profile for this session. */
   const switchProfile = useCallback(
     async (id: string): Promise<void> => {
+      // Read fresh so a Language_Setting changed since boot is kept.
+      const fresh = await device.read().catch(() => null);
+      const language = fresh?.language ?? record?.language;
       const next: DeviceRecord = {
         format: 1,
         activeProfileId: id,
-        ownProfileId: record?.ownProfileId ?? (isOwnProfileId(id) ? id : null),
+        ownProfileId: fresh?.ownProfileId ?? record?.ownProfileId ?? (isOwnProfileId(id) ? id : null),
+        ...(language ? { language } : {}),
+        // A Pairing and its progress survive a Profile switch.
+        ...(fresh?.pairing ? { pairing: fresh.pairing } : {}),
+        ...(fresh?.syncState ? { syncState: fresh.syncState } : {}),
       };
       let saved = true;
       try {
@@ -176,12 +198,33 @@ export function Desktop({
     }
   }, [boot, device, random]);
 
+  // A carried set of windows belongs to the Profile that produced it.
+  useEffect(() => {
+    setRemount((current) => (current.carry ? { ...current, carry: null } : current));
+  }, [profileId]);
+
+  /** The Device_Record changed under us (a joined or unpaired Pairing): follow it. */
+  const followDevice = useCallback(async (): Promise<void> => {
+    const saved = await device.read().catch(() => null);
+    setRecord(saved);
+    setProfileId(resolveActiveProfile(saved));
+    setUnsaved(false);
+  }, [device]);
+
+  const onRemount = useCallback((carry: RemountCarry): void => {
+    setRemount((current) => ({ nonce: current.nonce + 1, carry }));
+  }, []);
+
   const ownId = record?.ownProfileId ?? null;
   const onWelcomed = useCallback(() => setWelcomeId(null), []);
 
   return (
+    <I18nProvider
+      device={device}
+      navigatorLanguage={typeof navigator === "undefined" ? undefined : navigator.language}
+    >
     <ProfileDesktop
-      key={profileId}
+      key={`${profileId}:${remount.nonce}`}
       profileId={profileId}
       boot={boot}
       memoryOnly={memoryOnly}
@@ -197,10 +240,18 @@ export function Desktop({
       clock={clock}
       random={random}
       tour={{ visible: tourVisible === true, dispatch: tourDispatch }}
+      device={device}
+      pairRequest={pairRequest}
+      onPairRequestDone={() => setPairRequest(null)}
+      onAdopted={() => void followDevice()}
+      onUnpaired={() => void followDevice()}
+      onRemount={onRemount}
+      carry={remount.carry}
       {...(onRequest ? { onRequest } : {})}
       {...(sink ? { sink } : {})}
       {...(installedApps ? { installedApps } : {})}
       {...(week !== undefined ? { week } : {})}
     />
+    </I18nProvider>
   );
 }

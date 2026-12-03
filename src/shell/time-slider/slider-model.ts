@@ -1,6 +1,5 @@
 import type { SimulatedWeek } from "../../core/simulation/types";
-import en from "../../i18n/en.json";
-import { createTranslator, type Translator } from "../../i18n/translate";
+import type { Translator } from "../../i18n/translate";
 import { animateNumber } from "../motion/motion";
 
 /** Length of the play sweep (Requirement 13.4). */
@@ -19,8 +18,8 @@ export interface SliderController {
 
 export interface SliderOptions {
   reducedMotion: boolean;
-  /** Defaults to the English catalog. */
-  t?: Translator;
+  /** The caller's translator (from `useI18n()`). */
+  t: Translator;
 }
 
 /**
@@ -28,7 +27,7 @@ export interface SliderOptions {
  * It changes nothing live; callers render a view from `instant()`.
  */
 export function createSliderController(week: SimulatedWeek, opts: SliderOptions): SliderController {
-  const t = opts.t ?? createTranslator(en);
+  const { t } = opts;
   const startMs = new Date(week.start).getTime();
   const endMs = new Date(week.end).getTime();
   let current = endMs;

@@ -25,11 +25,13 @@ export interface TopBarProps {
   readonly startedAt?: Date;
   /** IANA zone; the device's zone when omitted. */
   readonly timeZone?: string;
+  /** BCP 47 locale for the date and time; en-GB when omitted. */
+  readonly locale?: string;
   /** Time_Recovered_Counter label (an estimate); hidden when absent. */
   readonly timeRecovered?: string | null;
 }
 
-export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZone, timeRecovered }: TopBarProps) {
+export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZone, locale, timeRecovered }: TopBarProps) {
   const demoWeek = useDemoWeek();
   const [open, setOpen] = useState(false);
   const chipRef = useRef<HTMLButtonElement>(null);
@@ -38,7 +40,7 @@ export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZ
   const sinceDate = environment ? new Date(environment.state.since) : (startedAt ?? clock.now());
   const pin = environment?.state.pin ?? null;
   const name = t(`environment.name.${current}`);
-  const sinceTime = formatTime(sinceDate, timeZone);
+  const sinceTime = formatTime(sinceDate, timeZone, locale);
 
   useEffect(() => {
     if (!open) return;
@@ -98,8 +100,8 @@ export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZ
             {demoWeek.active ? `${t("simulated.label")} · ${timeRecovered}` : timeRecovered}
           </span>
         ) : null}
-        <span>{formatDate(now, timeZone)}</span>
-        <span className="font-mono">{formatTime(now, timeZone)}</span>
+        <span>{formatDate(now, timeZone, locale)}</span>
+        <span className="font-mono">{formatTime(now, timeZone, locale)}</span>
       </div>
     </header>
   );

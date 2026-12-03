@@ -166,6 +166,10 @@ function fromCache(
   const entry = lookupCache(deps.cache, input.text);
   if (!entry) return null;
   const now = deps.clock.now();
+  if (entry.answer.classification === "not yet") {
+    const notYet = BirthAnswerSchema.safeParse({ ...entry.answer, origin: "cache" });
+    return notYet.success ? notYet.data : null;
+  }
   const genome: AppGenome = stamp(entry.answer.genome, { request: input.text, now });
   const parsed = BirthAnswerSchema.safeParse({ ...entry.answer, genome, origin: "cache" });
   return parsed.success ? parsed.data : null;

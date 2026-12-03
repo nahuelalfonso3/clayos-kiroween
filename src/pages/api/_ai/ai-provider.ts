@@ -27,6 +27,10 @@ export interface ProviderInput {
   fixedPrompt: string;
   requestContext: string;
   jsonSchema: Record<string, unknown>;
+  /** Output token cap for each model call. Defaults to the adapter's own cap. */
+  maxTokens?: number;
+  /** Time limit for each model call, in ms. Defaults to the adapter's own limit. */
+  timeoutMs?: number;
 }
 
 export interface AiProvider {

@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Settings } from "../../core/evolution/mode";
 import { fixedClock } from "../../core/time/clock";
 import en from "../../i18n/en.json";
+import es from "../../i18n/es.json";
 import { createTranslator } from "../../i18n/translate";
+import { I18nProvider, useI18n } from "../i18n/I18nProvider";
+import type { DeviceRecord, DeviceRecordStore } from "../profile/device-record";
 import type { EnvironmentHost, EnvironmentView } from "../environments/environment-host";
 import { SettingsWindow, type SettingsWindowProps } from "./SettingsWindow";
 import type { SettingsHost } from "./settings-host";
@@ -157,5 +160,78 @@ describe("SettingsWindow", () => {
       const labelled = el.getAttribute("aria-label") || (el as HTMLInputElement).labels?.[0]?.textContent || el.textContent;
       expect(labelled?.trim(), el.outerHTML).toBeTruthy();
     }
+  });
+});
+
+describe("SettingsWindow language setting", () => {
+  function renderLang(initial: "system" | "en" | "es", navigatorLanguage?: string) {
+    let record: DeviceRecord | null = null;
+    const device: DeviceRecordStore = {
+      read: async () => record,
+      write: async (r: DeviceRecord) => {
+        record = r;
+      },
+    } as DeviceRecordStore;
+    const fixed: Settings = { systemMode: "focused", appModes: {} };
+    const settingsHost: SettingsHost = {
+      get: () => fixed,
+      subscribe: () => () => undefined,
+      setSystemMode: vi.fn(),
+      setAppMode: vi.fn(),
+    };
+    function Inner() {
+      const i18n = useI18n();
+      return (
+        <SettingsWindow
+          t={i18n.t}
+          locale={i18n.locale()}
+          timeZone="UTC"
+          settingsHost={settingsHost}
+          environmentHost={envHost()}
+          calendar={{ clock: fixedClock(new Date("2025-11-26T07:00:00Z")), timeZone: "UTC", t: i18n.t, notify: vi.fn() }}
+          profileId="demo"
+          hasOwnProfile={false}
+          onStartOwn={vi.fn()}
+          onBackToDemo={vi.fn()}
+          onOpenOwn={vi.fn()}
+          onOpenMemory={vi.fn()}
+          onOpenShare={vi.fn()}
+        />
+      );
+    }
+    render(
+      <I18nProvider device={device} navigatorLanguage={navigatorLanguage} initial={initial} forced={undefined}>
+        <Inner />
+      </I18nProvider>,
+    );
+    return { getRecord: () => record };
+  }
+
+  it("offers System, English and Español in a named radio group", () => {
+    renderLang("en");
+    screen.getByRole("group", { name: en["settings.language.label"] });
+    for (const k of ["system", "en", "es"] as const) {
+      expect(screen.getByRole("radio", { name: en[`settings.language.${k}`] })).toBeTruthy();
+    }
+    expect((screen.getByRole("radio", { name: "English" }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("names the choices in Spanish when the UI is Spanish, languages in their own words", () => {
+    renderLang("es");
+    screen.getByRole("group", { name: es["settings.language.label"] });
+    expect(screen.getByRole("radio", { name: es["settings.language.system"] })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "English" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Español" })).toBeTruthy();
+  });
+
+  it("selecting a language switches the UI and stores it; keyboard selection works", async () => {
+    const { getRecord } = renderLang("en");
+    const radio = screen.getByRole("radio", { name: "Español" });
+    radio.focus();
+    expect(document.activeElement).toBe(radio);
+    fireEvent.click(radio);
+    await screen.findByRole("group", { name: es["settings.language.label"] });
+    await vi.waitFor(() => expect(getRecord()?.language).toBe("es"));
+    expect((screen.getByRole("radio", { name: "Español" }) as HTMLInputElement).checked).toBe(true);
   });
 });

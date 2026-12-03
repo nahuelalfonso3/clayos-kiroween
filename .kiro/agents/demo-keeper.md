@@ -32,6 +32,11 @@ Check, in this order, and report each as PASS or FAIL with the evidence:
    - Its Gene_Changes applied to `DEFAULT_VISUAL_GENOME` must be accepted by Visual_Acceptance: AA for every Required_Text_Pair and no Locked_Gene touched. This is what makes the third wow moment work from cache alone.
    - `npm run validate` checks only files that exist, so a missing entry passes it. This check is what catches a missing entry before the video is recorded.
    - Report FAIL naming the missing or rejected entry. The fix is `npm run record-cache -- --only=visual`.
+   The piece cache is complete. `src/demo/cache/pieces/` must hold one Piece_Cache entry that answers the Piece_Demo_Request ("A sketch pad I can draw on with my finger"), and `src/demo/cache/birth/` must hold its Not_Yet birth entry.
+   - Match it by Cache_Key (same rule as the birth cache).
+   - The entry must pass the Piece_Check and `npm run validate`, carry a non-empty `recordedWith`, and carry a `recordedAt` that is an ISO 8601 UTC instant.
+   - Until both entries exist the piece chip stays hidden (`PIECE_DEMO_READY` is false). That is not a failure of the chip, but this check must report FAIL.
+   - Report FAIL naming the missing or rejected entry. The fix is `npm run record-cache -- --only=pieces`.
 6. The demo path works from cache alone (no `ANTHROPIC_API_KEY`, no network):
    - the landing loads, and "Open ClayOS" opens the demo profile in one click, without login;
    - the judge tour appears once and can be dismissed;

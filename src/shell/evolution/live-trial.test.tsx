@@ -7,7 +7,9 @@ import { createTranslator } from "../../i18n/translate";
 import { EarlyResultCard } from "./EarlyResultCard";
 import { LiveTrialBanner } from "./LiveTrialBanner";
 import { MutateNowButton } from "./MutateNowButton";
-import { regretCount } from "./TrialMeter";
+import { TrialMeter, regretCount } from "./TrialMeter";
+import type { EvolutionState, Trial } from "../../core/evolution/types";
+import es from "../../i18n/es.json";
 
 const t = createTranslator(en);
 afterEach(cleanup);
@@ -92,5 +94,17 @@ describe("regretCount", () => {
         { ...base, undos: 0, reopened: false, searched: true },
       ]),
     ).toBe(3);
+  });
+});
+
+describe("TrialMeter in es-419", () => {
+  it("uses the Spanish catalog and Spanish number formats", () => {
+    const state = { tasks: [] } as unknown as EvolutionState;
+    const trial = { id: "t1" } as unknown as Trial;
+    render(<TrialMeter t={createTranslator(es)} locale="es-419" state={state} trial={trial} genomeId="a" />);
+    const text = screen.getByTestId("trial-meter").textContent ?? "";
+    expect(text).toContain("Tarea 1 de 3");
+    expect(text).toContain("arrepentimientos");
+    expect(text).not.toContain("regrets");
   });
 });

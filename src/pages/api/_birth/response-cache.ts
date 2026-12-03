@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { BornAnswerSchema } from "./birth-answer";
+import { BirthAnswerSchema } from "./birth-answer";
 import { cacheKey } from "./cache-key";
 
 /** One Response_Cache file. Only real model output is cached: origin is `model` or `fallback-model`. */
 export const CacheEntrySchema = z.strictObject({
   requests: z.array(z.string().min(1)).min(1),
-  answer: BornAnswerSchema.refine(
+  answer: BirthAnswerSchema.refine(
     (answer) => answer.origin === "model" || answer.origin === "fallback-model",
     { message: "a cached answer must come from a model" },
   ),

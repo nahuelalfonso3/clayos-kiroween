@@ -1,6 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import en from "../../i18n/en.json";
-import { createTranslator } from "../../i18n/translate";
+import { useI18n } from "../i18n/I18nProvider";
 import { animateBlockIn, currentMotionDurationMs } from "../motion/motion";
 
 /**
@@ -21,7 +20,6 @@ export interface JudgeTourCardProps {
   readonly needsApp?: boolean;
 }
 
-const t = createTranslator(en);
 
 const STEP =
   "flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left font-ui text-[14px] text-ink hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -46,6 +44,7 @@ function Icon({ children }: { readonly children: ReactNode }) {
 }
 
 export function JudgeTourCard({ onAsk, onMutate, onVisual, onDismiss, needsApp = false }: JudgeTourCardProps) {
+  const { t } = useI18n();
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {

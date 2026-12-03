@@ -17,6 +17,9 @@ export const INTERNAL_COLLECTIONS: readonly string[] = [
   "study-blocks",
   "settings",
   "demo-week",
+  "hybrids",
+  "pieces",
+  "sync-journal",
 ];
 
 /**

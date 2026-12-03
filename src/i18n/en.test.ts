@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import en from "./en.json";
+import { catalogDrift } from "./index";
 
 // Unit tests for the English string catalog (Requirements 13.1, 13.2).
 // The catalog is imported as JSON, the same way the boot page imports it, and
@@ -103,9 +104,43 @@ describe("en.json raw file", () => {
   });
 });
 
-describe("Spanish catalog (Requirement 13.2)", () => {
-  it("does not exist: `src/i18n/es.json` is deferred to Spec 8", () => {
-    expect(existsSync(ES_PATH)).toBe(false);
+describe("Spanish catalog (clayos-extras 5.1-5.4, 6.1)", () => {
+  const raw = readFileSync(ES_PATH, "utf8");
+  const esCatalog: Record<string, unknown> = JSON.parse(raw);
+
+  it("exists and ends with a newline", () => {
+    expect(existsSync(ES_PATH)).toBe(true);
+    expect(raw.endsWith("\n")).toBe(true);
+  });
+
+  it("has exactly the keys of en.json, all matching the key pattern", () => {
+    expect(Object.keys(esCatalog).sort()).toEqual(Object.keys(catalog).sort());
+    for (const key of Object.keys(esCatalog)) expect(key).toMatch(KEY_PATTERN);
+  });
+
+  it("has a non-empty string without edge whitespace for every key", () => {
+    for (const [key, value] of Object.entries(esCatalog)) {
+      expect(typeof value, key).toBe("string");
+      expect((value as string).trim().length, key).toBeGreaterThan(0);
+      expect(value, key).toBe((value as string).trim());
+    }
+  });
+
+  it("has no duplicate keys in the raw file", () => {
+    expect(rawKeys(raw).length).toBe(Object.keys(esCatalog).length);
+  });
+
+  it("keeps the same Placeholders as English for every key", () => {
+    expect(catalogDrift(en, esCatalog as Record<string, string>)).toEqual({
+      missing: [],
+      extra: [],
+      placeholderMismatch: [],
+    });
+  });
+
+  it("names the languages in their own words", () => {
+    expect(esCatalog["settings.language.en"]).toBe("English");
+    expect(esCatalog["settings.language.es"]).toBe("Español");
   });
 });
 

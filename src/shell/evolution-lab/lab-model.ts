@@ -19,6 +19,8 @@ export interface LabNode {
   column: number;
   row: number;
   parents: readonly string[];
+  /** A parent of another species, drawn in column 0 and linked to its Hybrid child. */
+  foreign?: { species: string; title: string };
 }
 
 export interface LabEdge {
@@ -53,6 +55,8 @@ export interface LabCard {
   /** Fossils only. */
   cause: CardRow | null;
   genomeLabel: string;
+  /** The "one of its pieces was written by the model" line; present when the genome has a `custom` block. */
+  pieceWritten?: string;
   /** Indented JSON, shown as plain text. */
   genomeJson: string;
   isIncumbent: boolean;
@@ -60,6 +64,16 @@ export interface LabCard {
   /** Incumbent whose parent is a Fossil: the parent to revert to. */
   revertTo: { version: number } | null;
   canRevive: boolean;
+  /** "Parents: Spending v2 and Dev News v1"; Specimens with two parents only. */
+  parents: string | null;
+  /** "Why this hybrid: …", rendered from the `hybrids` record; Hybrids only. */
+  hybridReason: string | null;
+}
+
+/** The fields of a `hybrids` record the lab reads. */
+export interface HybridRecordLike {
+  genomeId: string;
+  reasonValues: { a?: unknown; b?: unknown; aTypes?: unknown; bTypes?: unknown };
 }
 
 export interface LabDividing {
@@ -108,12 +122,16 @@ export interface LabModelOptions {
   /** Installed_Apps species, in dock order; gives the plate its Roman numeral. */
   installedOrder: readonly string[];
   t: Translate;
+  /** BCP 47 locale for dates and numbers; English when absent. */
+  locale?: string;
   now: Date;
   /** The node shown in the card; defaults to the Incumbent, then the newest specimen. */
   selectedId?: string;
   /** Records in the `unborn` collection, for the counts line. */
   unbornCount?: number;
   config?: FitnessConfig;
+  /** Records in the `hybrids` collection, for the Hybrid_Reason line. */
+  hybrids?: readonly HybridRecordLike[];
 }
 
 function statusWord(status: Specimen["status"], t: Translate): string {
@@ -126,10 +144,30 @@ function nodeTitle(s: Specimen, t: Translate): string {
   return t("lab.node.title", { n: s.version, nickname: s.nickname });
 }
 
-function formatInstant(iso: string): string {
+function versionTitle(s: Specimen): string {
+  return `${appTitle(s.species)} v${s.version}`;
+}
+
+function hybridReasonLine(record: HybridRecordLike | undefined, t: Translate): string | null {
+  if (!record) return null;
+  const v = record.reasonValues;
+  const words = (types: unknown): string =>
+    Array.isArray(types)
+      ? types.map((type) => t(`hybrid.type.${String(type)}`)).join(`${t("hybrid.list-separator")} `)
+      : String(types ?? "");
+  const reason = t("hybrid.reason", {
+    a: String(v.a ?? ""),
+    b: String(v.b ?? ""),
+    aTypes: words(v.aTypes),
+    bTypes: words(v.bTypes),
+  });
+  return t("lab.card.hybrid-reason", { reason });
+}
+
+function formatInstant(iso: string, locale = "en"): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
 /** Day D of T for a day-limited Trial (more than one day), else null. */
@@ -160,7 +198,7 @@ function buildCard(
   const isIncumbent = s.status === "alive";
   const isFossil = s.status === "fossil" || s.status === "extinct";
   const byId = new Map(family.map((x) => [x.id, x]));
-  const rows: CardRow[] = [{ label: t("lab.card.born"), value: formatInstant(s.genome.born) }];
+  const rows: CardRow[] = [{ label: t("lab.card.born"), value: formatInstant(s.genome.born, options.locale) }];
   const parents = s.genome.parents.map((id) => byId.get(id)).filter((x): x is Specimen => x !== undefined);
   rows.push({
     label: t("lab.card.parent"),
@@ -181,9 +219,9 @@ function buildCard(
     const mine = sel.incumbentId === s.id ? sel.incumbentSummary : sel.candidateSummary;
     const theirs = sel.incumbentId === s.id ? sel.candidateSummary : sel.incumbentSummary;
     // before = the version it replaced (or beat), after = the survivor.
-    const num = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
-    const secs = new Intl.NumberFormat("en", { style: "unit", unit: "second", maximumFractionDigits: 1 });
-    const pct = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 });
+    const num = new Intl.NumberFormat(options.locale ?? "en", { maximumFractionDigits: 1 });
+    const secs = new Intl.NumberFormat(options.locale ?? "en", { style: "unit", unit: "second", maximumFractionDigits: 1 });
+    const pct = new Intl.NumberFormat(options.locale ?? "en", { style: "percent", maximumFractionDigits: 0 });
     survived = {
       label: t("lab.card.why-survived"),
       sentence: sel.sentence,
@@ -202,6 +240,10 @@ function buildCard(
       ? { version: parentSpecimen.version }
       : null;
 
+  const found = s.genome.parents.map((id) => state.specimens.find((x) => x.id === id));
+  const twoParents =
+    found.length === 2 && found[0] && found[1] ? ([found[0], found[1]] as [Specimen, Specimen]) : null;
+
   const title = appTitle(s.species);
   return {
     specimenId: s.id,
@@ -214,11 +256,16 @@ function buildCard(
     survived,
     cause: isFossil && s.cause ? { label: t("lab.card.cause"), value: s.cause.sentence } : null,
     genomeLabel: t("lab.card.genome"),
+    ...(s.genome.blocks.some((b) => b.type === "custom") ? { pieceWritten: t("lab.card.piece-written") } : {}),
     genomeJson: JSON.stringify(s.genome, null, 2),
     isIncumbent,
     lockablePaths: isIncumbent ? lockablePaths(s.genome) : [],
     revertTo,
     canRevive: isFossil,
+    parents: twoParents
+      ? t("lab.card.parents", { a: versionTitle(twoParents[0]), b: versionTitle(twoParents[1]) })
+      : null,
+    hybridReason: twoParents ? hybridReasonLine(options.hybrids?.find((h) => h.genomeId === s.id), t) : null,
   };
 }
 
@@ -252,8 +299,20 @@ export function buildLabModel(state: EvolutionState, options: LabModelOptions): 
   const minGen = family.reduce((m, s) => Math.min(m, s.genome.gen), Number.POSITIVE_INFINITY);
   const byNumber = [...family].sort((a, b) => a.number - b.number);
   const rowInColumn = new Map<number, number>();
+  // Parents of another species (Hybrids): one node each, in column 0; the Family shifts right.
+  const familyIds = new Set(family.map((s) => s.id));
+  const foreignSpecimens: Specimen[] = [];
+  for (const s of byNumber) {
+    for (const id of s.genome.parents) {
+      const other = state.specimens.find((x) => x.id === id);
+      if (other && other.species !== species && !familyIds.has(id) && !foreignSpecimens.includes(other)) {
+        foreignSpecimens.push(other);
+      }
+    }
+  }
+  const shift = foreignSpecimens.length > 0 ? 1 : 0;
   const nodes: LabNode[] = byNumber.map((s) => {
-    const column = s.genome.gen - minGen;
+    const column = s.genome.gen - minGen + shift;
     const row = rowInColumn.get(column) ?? 0;
     rowInColumn.set(column, row + 1);
     const steps = summarize(state.tasks.filter((task) => task.genomeId === s.id)).medianSteps;
@@ -268,6 +327,22 @@ export function buildLabModel(state: EvolutionState, options: LabModelOptions): 
       row,
       parents: [...new Set(s.genome.parents)],
     };
+  });
+  foreignSpecimens.forEach((o, row) => {
+    nodes.push({
+      id: o.id,
+      title: versionTitle(o),
+      line: t("lab.node.line", {
+        gen: o.genome.gen,
+        status: statusWord(o.status, t),
+        steps: summarize(state.tasks.filter((task) => task.genomeId === o.id)).medianSteps,
+      }),
+      status: o.status,
+      column: 0,
+      row,
+      parents: [],
+      foreign: { species: o.species, title: appTitle(o.species) },
+    });
   });
   const ids = new Set(nodes.map((n) => n.id));
   const edges: LabEdge[] = nodes.flatMap((n) => n.parents.filter((p) => ids.has(p)).map((p) => ({ from: p, to: n.id })));
@@ -316,7 +391,7 @@ export function buildLabModel(state: EvolutionState, options: LabModelOptions): 
       appTitle: appTitle(s.species),
       cause: s.cause?.sentence ?? "",
       diedAt: deathOf(s),
-      diedAtLabel: formatInstant(deathOf(s)),
+      diedAtLabel: formatInstant(deathOf(s), options.locale),
     }));
 
   return {

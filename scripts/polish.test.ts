@@ -127,3 +127,52 @@ describe("polish guards: shipped generations", () => {
     expect(relative(ROOT, join(ROOT, "src/pages/index.astro"))).toBe("src/pages/index.astro");
   });
 });
+
+// Guard tests for the extras surfaces (clayos-extras task 18.2, Requirements 17.2, 17.3).
+describe("polish guards: extras surfaces", () => {
+  const extrasScope = [
+    "src/shell/hybrids",
+    "src/shell/i18n",
+    "src/shell/pieces",
+    "src/shell/sync",
+    "src/shell/evolution-lab/CrossControl.tsx",
+    "src/shell/request-bar/VoiceButton.tsx",
+  ];
+  const extras = extrasScope.flatMap(collect);
+
+  it("covers the new folders and files", () => {
+    for (const prefix of extrasScope) expect(extras.some((f) => f.startsWith(prefix)), prefix).toBe(true);
+  });
+
+  it("has no hex, rgb( or hsl( color literal", () => {
+    const literal = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
+    const offenders: string[] = [];
+    for (const file of extras) {
+      read(file).split("\n").forEach((line, i) => {
+        const cleaned = line.replace(/&#\w+;/g, "").replace(/href="#[^"]*"/g, "");
+        if (literal.test(cleaned)) offenders.push(`${file}:${i + 1}: ${line.trim()}`);
+      });
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("uses only font sizes from the type scale", () => {
+    const offenders: string[] = [];
+    for (const file of extras) {
+      const text = read(file);
+      for (const m of text.matchAll(/font-size\s*:\s*([^;}\n]+)/g)) {
+        const value = (m[1] as string).trim();
+        const px = /^(\d+(?:\.\d+)?)px$/.exec(value);
+        if (px && !TYPE_SCALE.has(Number(px[1]))) offenders.push(`${file}: font-size ${value}`);
+        if (!px && /\d(rem|em)\b/.test(value)) offenders.push(`${file}: font-size ${value}`);
+      }
+      for (const m of text.matchAll(/\btext-\[(\d+(?:\.\d+)?)px\]/g)) {
+        if (!TYPE_SCALE.has(Number(m[1]))) offenders.push(`${file}: ${m[0]}`);
+      }
+      for (const m of text.matchAll(/\bfontSize\s*:\s*(\d+(?:\.\d+)?)\b/g)) {
+        if (!TYPE_SCALE.has(Number(m[1]))) offenders.push(`${file}: ${m[0]}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

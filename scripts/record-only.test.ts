@@ -10,6 +10,12 @@ describe("parseRecordOnly", () => {
     expect(parseRecordOnly([`--only=${group}`])).toEqual({ ok: true, groups: [group] });
   });
 
+  it("parses --only=pieces and keeps pieces out of the default run", () => {
+    expect(parseRecordOnly(["--only=pieces"])).toEqual({ ok: true, groups: ["pieces"] });
+    const all = parseRecordOnly([]);
+    expect(all.ok && all.groups.includes("pieces" as never)).toBe(false);
+  });
+
   it.each([
     ["unknown value", ["--only=fonts"]],
     ["wrong case", ["--only=Visual"]],
