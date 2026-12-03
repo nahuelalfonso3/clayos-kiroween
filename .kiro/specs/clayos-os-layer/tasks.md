@@ -287,7 +287,7 @@ A few points fixed here because the existing code and the build order need them:
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 1.1, 1.2, 1.3_
 
-- [ ] 14. Add the `clock` block to the genome (Clock_Piece core)
+- [x] 14. Add the `clock` block to the genome (Clock_Piece core)
   - [x] 14.1 Add `clock` to the kit types, the time zones and the genome schema
     - `src/core/genome/kit-types.ts`: `KIT_TYPES` gains `"clock"` (nine kit pieces, ten block types with `custom`), so the schema union, `FALLBACK_TEMPLATES`, the `BlockSchema` options, `isBindableGenome` and the model's `ModelBlock` enum all include it
     - `src/core/genome/time-zones.ts` (new): `isTimeZoneName(name)` (the design's pattern, then `new Intl.DateTimeFormat("en-US", { timeZone })` must not throw) and `zoneLabel(name)` (last segment, `_` as spaces)
@@ -299,7 +299,7 @@ A few points fixed here because the existing code and the build order need them:
     - `nextTickDelay(instant, showSeconds)`: milliseconds to the next second or minute boundary
     - _Requirements: 6.2, 6.5_
 
-  - [-] 14.3 Write property test for the clock face
+  - [x] 14.3 Write property test for the clock face
     - **Property 4: The clock shows the zone's real time**
     - `src/kit/clock/clock-face.prop.test.ts`, `{ numRuns: 200 }`: `fc.date` between 1970 and 2100, `fc.constantFrom(...Intl.supportedValuesOf("timeZone"), "UTC")`, both values of `hour12` and `showSeconds`, locales `en-GB` and `es-UY`
     - `isTimeZoneName` accepts the zone; `hour` (0 to 23) and `minute` equal the UTC time shifted by the offset read from `Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" })`, computed in the test's own arithmetic; `text` equals the matching `Intl.DateTimeFormat` output
@@ -312,8 +312,8 @@ A few points fixed here because the existing code and the build order need them:
     - `npm run validate` still passes every existing genome in `genomes/` and `src/demo/`
     - _Requirements: 6.1, 6.3, 6.6_
 
-- [ ] 15. Render the Clock_Piece and teach the birth prompt (Clock_Piece kit)
-  - [~] 15.1 Implement `src/kit/clock/Clock.tsx` and register it
+- [x] 15. Render the Clock_Piece and teach the birth prompt (Clock_Piece kit)
+  - [x] 15.1 Implement `src/kit/clock/Clock.tsx` and register it
     - One row per zone: the label (`labels[i]`, else `zoneLabel`) in 13px `muted` and the time in the display face at 32px with tabular numbers; each row named `t("clock.zone", { label, time })`, the container `role="group"`
     - Reads `clock.now()` and schedules with `setTimeout(nextTickDelay)`; stops while `visible === false` or `document.visibilityState === "hidden"` and catches up at once when shown; emits `taskStarted` and `taskFinished` once on mount; `loading`, `error`, `ended` and `empty` (`t("clock.empty")`) states; no `zones` shows the device's own zone
     - `src/kit/types.ts`: `KitPieceProps` gains optional `visible` (default `true`) and `locale` (default `"en-GB"`)
@@ -321,12 +321,12 @@ A few points fixed here because the existing code and the build order need them:
     - Add `clock.zone` and `clock.empty` to both catalogs
     - _Requirements: 6.1, 6.2, 6.5, 7.1_
 
-  - [~] 15.2 Pass visibility and locale through the renderer
+  - [x] 15.2 Pass visibility and locale through the renderer
     - `src/shell/renderer/GenomeRenderer.tsx`: new optional `visible` prop, passed to every piece together with `locale("clock")`
     - `src/shell/desktop/ProfileDesktop.tsx`: pass `visible={win.state !== "minimized"}`
     - _Requirements: 6.2, 6.5_
 
-  - [~] 15.3 Add the clock to the birth, mutation and piece prompts
+  - [x] 15.3 Add the clock to the birth, mutation and piece prompts
     - `src/pages/api/_birth/kit-pieces.ts`: "The kit has nine pieces" and the design's `clock` line (shared by both Fixed_Prompts)
     - `src/pages/api/_birth/prompt.ts`: "one of the eight kit pieces" becomes "one of the kit pieces" (twice), the composition-guide line for clocks, and clocks in "Requests that work well"
     - `src/pages/api/_birth/model-output-schema.ts`: `APP_TYPES` gains `"clock"`; `src/pages/api/_birth/birth-templates.ts` gains the `clock` template (one `clock` block, Montevideo and New York, title "World clock")
@@ -334,47 +334,47 @@ A few points fixed here because the existing code and the build order need them:
     - Recorded birth and mutation caches stay valid
     - _Requirements: 6.4, 6.6_
 
-  - [~] 15.4 Document the clock in the open genome standard
+  - [x] 15.4 Document the clock in the open genome standard
     - `.kiro/steering/genome-format.md`: `clock` joins the list of kit pieces with its props
     - `powers/clayos-genome/skills/write-app-genome/SKILL.md` and its `references/`: the clock piece and its props
     - _Requirements: 6.4_
 
-  - [~] 15.5 Write example tests for the Clock_Piece
+  - [x] 15.5 Write example tests for the Clock_Piece
     - `src/kit/clock/Clock.test.tsx` (new): with fake timers, updates on the minute, or on the second with `showSeconds`; no updates while `visible` is false; catches up when shown; labels and accessible names; `taskStarted` and `taskFinished` once
     - `src/shell/renderer/GenomeRenderer.test.tsx` (extended): renders a clock block and passes `visible`
     - `src/pages/api/_birth/helpers.test.ts` (extended): both Fixed_Prompts contain the clock line through `KIT_PIECES`, and the `clock` template validates
     - `src/kit/gallery.prop.test.ts` or `src/kit/index.test.ts` (extended): the kit gallery includes `clock` in every state
     - _Requirements: 6.1, 6.2, 6.4, 6.5_
 
-- [~] 16. Checkpoint - Clock_Piece
+- [x] 16. Checkpoint - Clock_Piece
   - `npm test`, `npm run validate` and `npm run build` all exit 0; Property 4 runs 200 cases; the genome round-trip and block-type properties pass with `clock` included; every recorded cache validates.
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 1.1, 1.2, 1.3_
 
-- [ ] 17. Strings, accessibility and visual rules
-  - [~] 17.1 Audit the new strings and controls
+- [x] 17. Strings, accessibility and visual rules
+  - [x] 17.1 Audit the new strings and controls
     - Every key of the design's Requirement 7 table is in `src/i18n/en.json` and `src/i18n/es.json` with the same placeholders, in the voice of `.kiro/steering/voice.md`
     - Every new control (Desktop_Icon, minimize button, WindowMenu item, Top_Bar search, Launcher results, Wallpaper editors) is a native `<button>`, `<select>` or `role="option"` with an accessible name, the global `:focus-visible` outline and a 44px target; new UI uses only theme tokens; no rule touches `cursor`
     - Fix anything found in the files of tasks 2 to 15
     - _Requirements: 7.1, 7.2, 7.3_
 
-  - [~] 17.2 Write example tests for the strings and accessibility rules
+  - [x] 17.2 Write example tests for the strings and accessibility rules
     - `src/i18n/catalogs.prop.test.ts` passes over the new keys unchanged
     - `src/i18n/index.test.ts` (extended): `catalogDrift` reports nothing for the real catalogs
     - `npm run validate` reports no custom cursor in `src/`
     - _Requirements: 7.1, 7.3_
 
-- [~] 18. Write the README section "The desktop"
+- [x] 18. Write the README section "The desktop"
   - `README.md`: Desktop_Icons (drag to arrange, double-click or tap to open, arrows and Enter), window controls (minimize, double-press the title or "…" to maximize, drag from maximized), the Launcher ("+" tile, Cmd+K / Ctrl+K, the Top_Bar search; look requests go to Visual DNA), wallpapers (the Visual DNA tile, or ask "a forest at night wallpaper") and the clock ("a clock for Montevideo and New York")
   - `scripts/docs.test.ts` (extended): the README names the desktop icons, the window controls, the Launcher with Cmd+K / Ctrl+K, wallpapers and the clock
   - _Requirements: 4.6, 8.1_
 
-- [~] 19. Extend the Demo_Keeper checks
+- [x] 19. Extend the Demo_Keeper checks
   - `.kiro/agents/demo-keeper.md`: three checks after the existing ones: `npm test -- src/shell/desktop/Desktop.icons.test.tsx` passes (one Desktop_Icon per Dock user app, none for system apps); `npm test -- src/shell/desktop/Desktop.tour.test.tsx` passes, including "Ask for an app opens the Launcher with the field focused"; `wallpaperLegibility(DEFAULT_VISUAL_GENOME)` is `bare` (covered by `src/core/visual/wallpaper.test.ts`) and `npm run validate` reports no `ink/wallpaper` failure
   - The existing visual-cache check reads "accepted by Visual_Acceptance, including the wallpaper check"
   - _Requirements: 8.2_
 
-- [~] 20. Final checkpoint - Demo_Keeper and clean build
+- [-] 20. Final checkpoint - Demo_Keeper and clean build
   - Run the Demo_Keeper and fix every FAIL until all its checks pass; then `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set (no `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` or `ANTHROPIC_FALLBACK_MODEL`).
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 1.2, 1.3, 8.2, 8.3_

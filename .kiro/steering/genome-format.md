@@ -29,7 +29,7 @@ These formats are public: other people should be able to write apps and kit piec
 }
 ```
 Rules:
-- `type` must be one of the kit pieces: `list`, `cards`, `table`, `chart`, `calendar`, `timer`, `form`, `text`, or `custom` for an AI-written piece (see below).
+- `type` must be one of the kit pieces: `list`, `cards`, `table`, `chart`, `calendar`, `timer`, `form`, `text`, `clock`, or `custom` for an AI-written piece (see below). The kit has nine pieces; `custom` makes ten block types.
 - 1 to 12 blocks. Unknown fields are rejected, not ignored.
 - `id` is `<species>-v<n>`, where `n` is the Version_Number: one more than the highest version of that species in the profile. It is not `gen` (the generation, parent's `gen` + 1); after a revert or a lost trial the two differ, and using `gen` would give two versions the same id.
 - `reads`/`writes` name collections in the shared store. The store schema is sent to the AI so it can only bind to collections that exist (or propose one new collection at birth).
@@ -41,7 +41,8 @@ Rules:
   - `list`: `style` (`"checklist"` | `"compact"` | `"timeline"`; no `style` is the plain list);
   - `cards`: `layout` (`"grid"` | `"stack"` default) and `accentField` (a record field shown as a tag on each card);
   - `text`: `style` (`"plain"` default | `"stat"`). `stat` shows the rendered text as a big number; when the text contains `": "`, the part before the last one becomes the label ("This week: 1,240" gives label "This week", value "1,240");
-  - `form`: `submitLabel` (string, 1 to 80 characters) replaces the default "Save".
+  - `form`: `submitLabel` (string, 1 to 80 characters) replaces the default "Save";
+  - `clock`: the ninth kit piece. It needs no collection (`reads` and `writes` are allowed and ignored). Props, all optional: `zones` (1 to 4 IANA time zone names such as `"America/Montevideo"`; left out, it shows the device's own zone), `labels` (1 to 4 short labels, 1 to 40 characters, one per zone; when both are present their lengths must match; without labels the zone's last segment is used, "New York"), `hour12` (boolean, default `false`) and `showSeconds` (boolean, default `false`; the clock ticks each minute, or each second with it). Zone names must be spelled canonically (`America/New_York`, or `UTC`); a bad zone is rejected at `blocks.<i>.props.zones`. Example: `{ "id": "clock", "type": "clock", "props": { "title": "World clock", "zones": ["America/Montevideo", "America/New_York"], "labels": ["Montevideo", "New York"] } }`.
 - **App accent**: an optional top-level `"accent"`, one of the Visual DNA palette tokens `"accent"`, `"life"` or `"muted"`, never a raw color. It colors the window header strip and the dock tile and follows the visual genome when it changes.
 - Every genome must render. If validation fails: one AI repair attempt, then a fallback template for the closest kit piece.
 

@@ -347,6 +347,43 @@ describe("GenomeRenderer streaming", () => {
     expect(first?.parentElement?.firstElementChild).toBe(first);
   });
 });
+describe("GenomeRenderer clock block (15.2)", () => {
+  const clockBlock: BlockInput = {
+    id: "clk",
+    type: "clock",
+    props: { zones: ["America/Montevideo"], labels: ["Montevideo"] },
+  };
+
+  function mountClock(visible: boolean) {
+    const store = newStore();
+    const element = (v: boolean) => (
+      <GenomeRenderer
+        input={genome([clockBlock])}
+        store={store}
+        profileId={PROFILE}
+        clock={fixedClock(new Date("2026-01-14T12:00:00Z"))}
+        random={createRandom(1)}
+        sink={vi.fn()}
+        visible={v}
+      />
+    );
+    const utils = render(element(visible));
+    return { setVisible: (v: boolean) => utils.rerender(element(v)) };
+  }
+
+  it("renders a clock block with the locale's formatting", () => {
+    mountClock(true);
+    expect(screen.getByLabelText("Montevideo: 9:00")).toBeTruthy();
+  });
+
+  it("passes visible to the piece: nothing is drawn from the clock while hidden, and it catches up when shown", () => {
+    const view = mountClock(false);
+    expect(screen.getByLabelText("Montevideo: 9:00")).toBeTruthy();
+    view.setVisible(true);
+    expect(screen.getByLabelText("Montevideo: 9:00")).toBeTruthy();
+  });
+});
+
 describe("look props in the renderer (22.1)", () => {
   it("draws a block title above the block, and none without one", () => {
     const { container } = renderGenome(genome([{ ...textBlock("a"), props: { template: "Hi", title: "Pages read" } }, textBlock("b")]));

@@ -6,8 +6,8 @@ import { parseAppGenome } from "./validate";
 // Unit tests for the fallback templates (Requirements 5.1, 5.2).
 
 describe("FALLBACK_TEMPLATES", () => {
-  it("has exactly the eight kit keys and nothing else", () => {
-    expect(KIT_TYPES).toHaveLength(8);
+  it("has exactly the nine kit keys and nothing else", () => {
+    expect(KIT_TYPES).toHaveLength(9);
     expect(Object.keys(FALLBACK_TEMPLATES).sort()).toEqual([...KIT_TYPES].sort());
   });
 
@@ -100,5 +100,14 @@ describe("fallbackTemplate", () => {
 
     expect(FALLBACK_TEMPLATES.table).toEqual(before);
     expect(fallbackTemplate("table")).toEqual(before);
+  });
+});
+
+describe("the clock fallback template", () => {
+  it("is valid with empty props", () => {
+    const template = fallbackTemplate("clock");
+    expect(template.blocks[0]?.type).toBe("clock");
+    expect(template.blocks[0]?.props).toEqual({});
+    expect(parseAppGenome(template).ok).toBe(true);
   });
 });

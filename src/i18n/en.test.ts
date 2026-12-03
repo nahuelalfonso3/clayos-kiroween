@@ -340,7 +340,6 @@ describe("adapt catalog (clayos-adapt Requirements 4.4, 20.2)", () => {
     "environment.look.kept.locked",
     "environment.look.kept.gone",
     "environment.look.kept.other",
-    "environment.first-up",
     ...REASON_KEYS,
     "calendar.import",
     "calendar.remove",

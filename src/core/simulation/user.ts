@@ -22,6 +22,7 @@ const BASE_COST: Readonly<Record<Block["type"], { durationMs: number; steps: num
   calendar: { durationMs: 3000, steps: 1 },
   timer: { durationMs: 3500, steps: 2 },
   text: { durationMs: 1200, steps: 0 },
+  clock: { durationMs: 1000, steps: 0 },
   custom: { durationMs: 3000, steps: 1 },
 };
 

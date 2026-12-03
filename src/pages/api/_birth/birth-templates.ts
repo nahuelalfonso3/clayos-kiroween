@@ -4,7 +4,7 @@ import { APP_TYPES, type AppType } from "./model-output-schema";
 /**
  * One Birth_Template per App_Type: a valid genome the model adapts instead of
  * inventing a layout. Pure data, built with `AppGenomeSchema.parse` at module
- * load so an invalid template fails at import time. Only the eight kit pieces.
+ * load so an invalid template fails at import time. Only the kit pieces.
  * This module imports nothing from src/shell, src/kit or src/ai.
  */
 
@@ -58,6 +58,19 @@ export const BIRTH_TEMPLATES: Record<AppType, AppGenome> = {
       id: "timer",
       type: "timer",
       props: { steps: [{ label: "Focus", seconds: 1500 }, { label: "Rest", seconds: 300 }], autoAdvance: true },
+    },
+  ]),
+  clock: template("clock", "See the time in the places that matter to you", [
+    {
+      id: "clock",
+      type: "clock",
+      props: {
+        title: "World clock",
+        zones: ["America/Montevideo", "America/New_York"],
+        labels: ["Montevideo", "New York"],
+        hour12: false,
+        showSeconds: false,
+      },
     },
   ]),
   checklist: template("checklist", "Tick things off until the list is done", [

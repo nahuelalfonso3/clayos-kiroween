@@ -112,7 +112,7 @@ function check(
     return {
       ok: false,
       errors: [
-        "The genome is not bindable: use only the eight kit pieces, bind only to Store_Schema collections or the one newCollection, and never write a systemSource collection.",
+        "The genome is not bindable: use only the kit pieces, bind only to Store_Schema collections or the one newCollection, and never write a systemSource collection.",
       ],
     };
   }

@@ -2,6 +2,7 @@ import type { KitType } from "../core/genome/kit-types";
 import { Calendar } from "./calendar/Calendar";
 import { Cards } from "./cards/Cards";
 import { Chart } from "./chart/Chart";
+import { Clock } from "./clock/Clock";
 import { Form } from "./form/Form";
 import { List } from "./list/List";
 import { Table } from "./table/Table";
@@ -22,6 +23,7 @@ export const KIT_PIECES: Record<KitType, KitPieceComponent> = {
   timer: Timer,
   form: Form,
   text: Text,
+  clock: Clock,
 };
 
 export type {

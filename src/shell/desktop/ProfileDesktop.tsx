@@ -1490,6 +1490,7 @@ export function ProfileDesktop({
                   clock={clock}
                   random={random}
                   mode={effectiveMode(settings, species ?? win.id)}
+                  visible={win.state !== "minimized"}
                   sink={recordingSink}
                   notify={(n) => setNotifications((c) => list.add(c, n))}
                 />

@@ -367,7 +367,6 @@
   "environment.look.kept.locked": "I kept your look because you locked {genes}.",
   "environment.look.kept.gone": "I kept your look because the one this environment wears is gone.",
   "environment.look.kept.other": "I kept your look because the other one wouldn't be readable here.",
-  "environment.first-up": "First up",
   "calendar.import": "Import calendar (.ics)",
   "calendar.remove": "Remove calendar",
   "calendar.status": "{count} study {count:block|blocks} · imported {date}",
@@ -581,5 +580,7 @@
   "launcher.grow": "Grow “{text}” as a new app",
   "launcher.look": "Change the look: “{text}”",
   "launcher.looking": "Looking for a new look…",
-  "launcher.unborn": "Unborn species: {request}"
+  "launcher.unborn": "Unborn species: {request}",
+  "clock.zone": "{label}: {time}",
+  "clock.empty": "No clock to show yet."
 }

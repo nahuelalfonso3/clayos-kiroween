@@ -37,6 +37,8 @@ export interface GenomeRendererProps {
   mode?: FitnessMode;
   /** Where "A written piece was removed" and its Undo go. */
   notify?: (notification: ShellNotification) => void;
+  /** False while the window is minimized or hidden; pieces that tick pause (Requirement 6.5). Default true. */
+  visible?: boolean;
 }
 
 
@@ -52,6 +54,7 @@ interface BlockHostProps {
   random: Random;
   sink: (event: SinkEvent) => void;
   notify?: (notification: ShellNotification) => void;
+  visible: boolean;
   ended: boolean;
   endMessage: string | undefined;
   onReportEnd: (condition: EndCondition) => void;
@@ -61,7 +64,8 @@ interface BlockHostProps {
 
 /** One block: owns its read, its subscription and its error state. Keyed by block id, so it stays mounted while a genome streams in. */
 function BlockHost(props: BlockHostProps): ReactElement {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const clockLocale = locale("clock");
   const { resolved, genomeId, store, profileId, clock, random, ended, endMessage, onReportEnd, enterIndex } = props;
   const block = resolved.block;
   const reads = block.reads;
@@ -172,6 +176,8 @@ function BlockHost(props: BlockHostProps): ReactElement {
           clock={clock}
           random={random}
           t={t}
+          visible={props.visible}
+          locale={clockLocale}
           emit={emit}
           write={write}
           reportEnd={reportEnd}
@@ -185,7 +191,7 @@ function BlockHost(props: BlockHostProps): ReactElement {
 /** Binds a genome to the store and draws it with the kit (Requirements 20, 21). */
 export function GenomeRenderer(props: GenomeRendererProps): ReactElement {
   const { t } = useI18n();
-  const { input, store, profileId, clock, random, sink, mode = "focused" } = props;
+  const { input, store, profileId, clock, random, sink, mode = "focused", visible = true } = props;
   // Only a genome with a `custom` block needs the Piece_Store.
   const hasCustom = useMemo(() => {
     const blocks = (input as { blocks?: unknown } | null)?.blocks;
@@ -270,6 +276,7 @@ export function GenomeRenderer(props: GenomeRendererProps): ReactElement {
             random={random}
             sink={sink}
             notify={props.notify}
+            visible={visible}
             ended={isEnded}
             endMessage={genome.end?.message}
             onReportEnd={onReportEnd}

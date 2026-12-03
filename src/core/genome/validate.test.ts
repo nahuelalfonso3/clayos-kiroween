@@ -348,3 +348,35 @@ describe("parseAppGenome never throws", () => {
     expect(result.errors[0]?.message).toContain("boom");
   });
 });
+
+// Clock block rules (Requirements 6.1, 6.3, 6.6).
+describe("parseAppGenome clock block", () => {
+  const clockGenome = (props: Json): Json => {
+    const genome = validGenome();
+    genome.blocks = [{ id: "all", type: "clock", props }];
+    return genome;
+  };
+  it("accepts a clock with zones and matching labels", () => {
+    const result = parseAppGenome(clockGenome({ zones: ["UTC", "Asia/Tokyo"], labels: ["Home", "Tokyo"] }));
+    expect(result.ok).toBe(true);
+  });
+  it("accepts a clock with no zones", () => {
+    expect(parseAppGenome(clockGenome({})).ok).toBe(true);
+  });
+  it("rejects a lower case zone, an unknown zone, an empty list, five zones and mismatched labels", () => {
+    const bad: Json[] = [
+      { zones: ["america/new_york"] },
+      { zones: ["Mars/Olympus"] },
+      { zones: [] },
+      { zones: ["UTC", "Asia/Tokyo", "Europe/Paris", "America/New_York", "Asia/Dubai"] },
+      { zones: ["UTC", "Asia/Tokyo"], labels: ["Only one"] },
+    ];
+    for (const props of bad) expect(parseAppGenome(clockGenome(props)).ok).toBe(false);
+  });
+  it("reports the labels path when the label count differs", () => {
+    const result = parseAppGenome(clockGenome({ zones: ["UTC"], labels: ["a", "b"] }));
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.some((e) => e.path.includes("labels"))).toBe(true);
+  });
+});

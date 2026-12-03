@@ -52,6 +52,10 @@ export interface KitPieceProps {
   /** Tells the renderer an End_Condition was met. */
   readonly reportEnd: (condition: EndCondition) => void;
   readonly retry: () => void;
+  /** False while the piece's window is minimized; pieces that tick pause. Default true. */
+  readonly visible?: boolean;
+  /** BCP 47 locale for formatting. Default "en-GB". */
+  readonly locale?: string;
 }
 
 export type KitPieceComponent = (props: KitPieceProps) => ReactElement;

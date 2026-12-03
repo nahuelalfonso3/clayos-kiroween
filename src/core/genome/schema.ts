@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { KIT_TYPES, type KitType } from "./kit-types";
+import { isTimeZoneName } from "./time-zones";
 
 /**
  * Zod schema for the app genome, format 1. The authoritative description of the
@@ -40,6 +41,13 @@ const LOOK_PROPS: Partial<Record<KitType, Record<string, z.ZodType>>> = {
   timer: { title: Label },
   form: { title: Label, submitLabel: Label },
   text: { title: Label, style: z.enum(["plain", "stat"]) },
+  clock: {
+    title: Label,
+    zones: z.array(z.string().refine(isTimeZoneName, "Not an IANA time zone")).min(1).max(4),
+    labels: z.array(z.string().trim().min(1).max(40)).min(1).max(4),
+    hour12: z.boolean(),
+    showSeconds: z.boolean(),
+  },
 };
 /** Adds an issue at `props.<key>` for each look prop that has the wrong value. */
 function checkLookProps(type: KitType, props: Record<string, unknown>, ctx: z.RefinementCtx): void {
@@ -50,6 +58,10 @@ function checkLookProps(type: KitType, props: Record<string, unknown>, ctx: z.Re
     if (!result.success) {
       ctx.addIssue({ code: "custom", path: ["props", key], message: `Invalid value for ${type} prop "${key}"` });
     }
+  }
+  const { zones, labels } = props;
+  if (type === "clock" && Array.isArray(zones) && Array.isArray(labels) && zones.length !== labels.length) {
+    ctx.addIssue({ code: "custom", path: ["props", "labels"], message: "clock labels must match zones one to one" });
   }
 }
 /** One option of the block union for a single kit piece. It has no `piece` key (Requirement 3.11). */
@@ -80,7 +92,7 @@ const CustomBlock = z.strictObject({
 
 /**
  * A block: one strict option per kit type plus `custom`, discriminated on `type`.
- * A `type` outside the nine allowed values fails the discriminator
+ * A `type` outside the ten allowed values fails the discriminator
  * (Requirements 3.2, 3.3). `CustomBlock` comes first only so the options form a
  * non-empty tuple for the type checker; the order does not matter at runtime.
  */

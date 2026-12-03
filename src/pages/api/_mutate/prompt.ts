@@ -24,7 +24,7 @@ How to answer:
 
 Rules for the change:
 - One operator only, and a real change: the blocks must end up different from the Incumbent's.
-- Use only the eight kit pieces. Never use or add a "custom" block, and never remove, change or move a "custom" block the genome already has.
+- Use only the kit pieces. Never use or add a "custom" block, and never remove, change or move a "custom" block the genome already has.
 - Never touch a locked path: the Incumbent's "locked" list names paths such as "blocks.log.props.fields" or "blocks.list". Do not change the value at a locked path, and do not change the relative order of locked blocks.
 - Never drop a "reads" or "writes" binding of the Incumbent. A merged block carries the union of the pair's bindings.
 - "reads" and "writes" name only collections of the Store_Schema. Never write to a collection with systemSource true. Never invent a new collection.

@@ -367,7 +367,6 @@
   "environment.look.kept.locked": "Conservé tu apariencia porque bloqueaste {genes}.",
   "environment.look.kept.gone": "Conservé tu apariencia porque la que usa este entorno ya no está.",
   "environment.look.kept.other": "Conservé tu apariencia porque la otra no se leería bien aquí.",
-  "environment.first-up": "Primero",
   "calendar.import": "Importar calendario (.ics)",
   "calendar.remove": "Quitar el calendario",
   "calendar.status": "{count} {count:bloque|bloques} de estudio · importado el {date}",
@@ -581,5 +580,7 @@
   "launcher.grow": "Hacer crecer “{text}” como app nueva",
   "launcher.look": "Cambiar el aspecto: “{text}”",
   "launcher.looking": "Buscando un aspecto nuevo…",
-  "launcher.unborn": "Especie no nacida: {request}"
+  "launcher.unborn": "Especie no nacida: {request}",
+  "clock.zone": "{label}: {time}",
+  "clock.empty": "Aún no hay un reloj que mostrar."
 }

@@ -56,6 +56,24 @@ describe("buildFixedPrompt", () => {
     }
   });
 
+  it("teaches the clock: nine pieces, the clock line, the clock template and the composition guide", async () => {
+    const { MUTATION_FIXED_PROMPT } = await import("../_mutate/prompt");
+    expect(KIT_PIECES).toContain("The kit has nine pieces");
+    expect(KIT_PIECES).toContain("- clock: needs no collection.");
+    const birth = buildFixedPrompt();
+    expect(birth).toContain(KIT_PIECES);
+    expect(MUTATION_FIXED_PROMPT).toContain(KIT_PIECES);
+    expect(birth).toContain("uses the clock piece");
+    expect(birth).not.toContain("eight kit pieces");
+    expect(MUTATION_FIXED_PROMPT).not.toContain("eight");
+    expect(APP_TYPES).toContain("clock");
+    const clock = BIRTH_TEMPLATES.clock;
+    expect(parseAppGenome(clock).ok).toBe(true);
+    expect(clock.blocks).toHaveLength(1);
+    expect(clock.blocks[0]?.type).toBe("clock");
+    expect(JSON.stringify(clock.blocks[0]?.props)).toContain("America/Montevideo");
+  });
+
   it("shares the look props with the mutation prompt through KIT_PIECES", async () => {
     const { MUTATION_FIXED_PROMPT } = await import("../_mutate/prompt");
     expect(MUTATION_FIXED_PROMPT).toContain(KIT_PIECES);

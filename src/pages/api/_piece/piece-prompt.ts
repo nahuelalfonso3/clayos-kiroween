@@ -5,7 +5,7 @@ import { PIECE_MAX_BYTES } from "../../../core/pieces";
  * The piece prompt, in two parts. The Fixed_Prompt is identical for every request of a build
  * (so it can be cached); the Request_Context holds only what changes, and never a record.
  */
-export const PIECE_FIXED_PROMPT = `You write one Piece for ClayOS, an AI-native OS shell. A Piece is a small, self-contained interactive widget (HTML, CSS and JavaScript in one string) for a request the eight kit pieces can't serve. It runs in a sandboxed iframe with no network and no access to the store; it talks to ClayOS only through the clay API.
+export const PIECE_FIXED_PROMPT = `You write one Piece for ClayOS, an AI-native OS shell. A Piece is a small, self-contained interactive widget (HTML, CSS and JavaScript in one string) for a request the kit pieces can't serve. It runs in a sandboxed iframe with no network and no access to the store; it talks to ClayOS only through the clay API.
 
 Answer with: "name" (a short title, at most 60 characters), "html" (the whole piece), and optionally "reads" and "writes" (one offered collection name each). Use only collection names from the Offered_Collections in the request. Never invent a name.
 

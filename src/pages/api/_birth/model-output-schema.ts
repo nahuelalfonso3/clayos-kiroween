@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CollectionSchemaSchema } from "../../../core/store";
 import { ACCENT_TOKENS, KIT_TYPES } from "../../../core/genome";
 
-export const APP_TYPES = ["tracker", "log", "timer", "checklist", "planner", "digest"] as const;
+export const APP_TYPES = ["tracker", "log", "timer", "clock", "checklist", "planner", "digest"] as const;
 export type AppType = (typeof APP_TYPES)[number];
 
 /**

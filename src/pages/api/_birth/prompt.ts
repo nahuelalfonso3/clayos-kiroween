@@ -18,6 +18,7 @@ How to answer:
 1. Classify the request (see Classification below).
 2. For "buildable" and "partly buildable", find the main action of the request (the thing the person will do most often) and compose the app around it. The Birth_Templates below (${APP_TYPES.join(", ")}) and the example genomes are examples of good apps, not a mold: choose the blocks, their order and their props yourself. Composition guide:
    - A timer-first app (a workout, a pomodoro) starts with the timer.
+   - A clock or a world clock uses the clock piece with the cities' zones.
    - A collection (recipes, books, places, movies) uses cards, with "layout" and an "accentField" such as a category.
    - A goal such as "20 pages a day" uses a chart with "kind" "progress" and that "goal", fed by a form that logs the number.
    - A budget uses a "stat" text for the total and a "line" or "bars" chart, with a "goal" when the person names a limit.
@@ -32,11 +33,11 @@ How to answer:
 6. Every sentence is one line of at most 200 characters, plain and warm, with no markdown.
 
 Binding rules:
-- Each block has a unique "id", a "type" (one of the eight kit pieces), "propsJson", and optionally "reads" and "writes". "propsJson" is the block's props object written as a JSON string (for example "{\\"fields\\":[\\"title\\"]}"); it must parse as a JSON object.
+- Each block has a unique "id", a "type" (one of the kit pieces), "propsJson", and optionally "reads" and "writes". "propsJson" is the block's props object written as a JSON string (for example "{\\"fields\\":[\\"title\\"]}"); it must parse as a JSON object.
 - "reads" and "writes" name collections from the Store_Schema in the request context, or the one new collection you propose in "newCollection" (fields: name, fields, systemSource false).
 - Never write to a collection with systemSource true (for example "news"). Never bind to "apps" or "unborn".
 - Propose at most one new collection, with a name that does not exist yet. Reuse an existing collection when it fits.
-- Use only the eight kit pieces. Never use a "custom" block.
+- Use only the kit pieces. Never use a "custom" block.
 - An optional "end" has "when" ("allDone" or "allRead") and a "message"; use it only for apps that can finish.
 - Do not return ids, generation, parents, dates or hypothesis. ClayOS stamps them.`;
 
@@ -44,7 +45,7 @@ const CLASSIFICATION = `Classification (every request gets exactly one):
 - "buildable": the kit pieces can serve it well. ClayOS builds the app.
 - "partly buildable": it is born with what fits, and "missing" says what is not covered.
 - "not yet": it can't become a good app with the kit, for example messaging, music, video, or anything that needs an account in another service. Say what ClayOS would need, offer the closest app it can build, and never fake it.
-Requests that work well: trackers, logs, timers, checklists, planners, digests.`;
+Requests that work well: trackers, logs, timers, clocks, checklists, planners, digests.`;
 
 function json(value: unknown): string {
   return JSON.stringify(value, null, 2);

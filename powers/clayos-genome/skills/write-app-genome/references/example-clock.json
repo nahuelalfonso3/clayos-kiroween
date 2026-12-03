@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "clock-v1",
+  "species": "clock",
+  "gen": 1,
+  "parents": [],
+  "born": "2026-11-23T08:30:00Z",
+  "request": "A clock that shows Montevideo and New York",
+  "purpose": "Know the time in two cities at a glance",
+  "environments": ["any"],
+  "blocks": [
+    { "id": "clock", "type": "clock", "props": { "title": "World clock", "zones": ["America/Montevideo", "America/New_York"], "labels": ["Montevideo", "New York"], "hour12": false, "showSeconds": false } }
+  ],
+  "locked": [],
+  "hypothesis": null
+}

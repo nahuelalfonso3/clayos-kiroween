@@ -38,6 +38,11 @@ export const GALLERY_BLOCKS: Readonly<Record<KitType, Block>> = {
   }),
   form: block("form", { fields: [{ name: "entry", kind: "free-text", placeholder: "Coffee 180" }] }, undefined, "expenses"),
   text: block("text", { template: "This week: {{sum expenses.amount week}}" }, "expenses"),
+  clock: block("clock", {
+    zones: ["America/Montevideo", "America/New_York", "Asia/Tokyo"],
+    hour12: false,
+    showSeconds: false,
+  }),
 };
 
 const EXPENSES: readonly KitRecord[] = [
@@ -70,6 +75,7 @@ export const GALLERY_RECORDS: Readonly<Record<KitType, readonly KitRecord[]>> = 
   timer: [],
   form: [],
   text: EXPENSES,
+  clock: [],
 };
 
 /** The end message shown by the ended state. */
