@@ -18,6 +18,8 @@ export interface DockApp {
 export interface DockProps {
   apps: readonly DockApp[];
   openAppIds: ReadonlySet<string>;
+  /** Apps whose window is minimized (a subset of `openAppIds`). */
+  minimizedAppIds?: ReadonlySet<string>;
   t: Translator;
   onOpenApp: (appId: string) => void;
   onNewApp: () => void;
@@ -73,6 +75,7 @@ const TILE =
 export function Dock({
   apps,
   openAppIds,
+  minimizedAppIds,
   t,
   onOpenApp,
   onNewApp,
@@ -88,12 +91,15 @@ export function Dock({
       >
         {apps.map((app) => {
           const title = appTitle(app.species);
+          const minimized = minimizedAppIds?.has(app.id) ?? false;
           return (
             <AppTile
               key={app.id}
-              label={t("dock.open-app", { title })}
+              appId={app.id}
+              label={t(minimized ? "dock.open-app.minimized" : "dock.open-app", { title })}
               monogram={appMonogram(title)}
               open={openAppIds.has(app.id)}
+              minimized={minimized}
               accent={app.accent}
               onPress={() => onOpenApp(app.id)}
             />

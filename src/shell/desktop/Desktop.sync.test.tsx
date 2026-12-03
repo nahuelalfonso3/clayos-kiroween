@@ -12,6 +12,7 @@ import { handleSync } from "../../pages/api/_sync/handle-sync";
 import { createMemoryRoomStore } from "../../pages/api/_sync/room-store";
 import { createDeviceRecordStore } from "../profile/device-record";
 import { openEnvelope } from "../sync/sync-crypto";
+import { openLauncher } from "./testing/launcher";
 import { appTitle } from "./app-identity";
 import { Desktop } from "./Desktop";
 
@@ -104,7 +105,7 @@ describe("two synced Desktops", () => {
     expect((window as unknown as { __clayPair?: string }).__clayPair).toBeUndefined();
 
     // An app is born on A.
-    fireEvent.change(inA.getByLabelText(t("request-bar.label")), { target: { value: "a reading log" } });
+    fireEvent.change(await openLauncher({ scope: inA }), { target: { value: "a reading log" } });
     fireEvent.click(await inA.findByRole("button", { name: t("request-bar.submit") }));
     const tile = t("dock.open-app", { title: appTitle(genome.species) });
     await waitFor(() => expect(inA.getByRole("button", { name: tile })).not.toBeNull());

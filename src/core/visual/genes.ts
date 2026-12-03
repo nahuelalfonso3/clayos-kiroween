@@ -1,7 +1,8 @@
 import type { VisualGenome } from "./schema";
+import { DEFAULT_WALLPAPER } from "./wallpaper";
 
 /**
- * The 20 genes of a visual genome, as dotted paths, in one fixed order. There is
+ * The 25 genes of a visual genome, as dotted paths, in one fixed order. There is
  * deliberately no cursor gene.
  */
 export const GENE_PATHS = [
@@ -25,6 +26,11 @@ export const GENE_PATHS = [
   "shape.density",
   "motion.style",
   "motion.durationMs",
+  "wallpaper.kind",
+  "wallpaper.from",
+  "wallpaper.to",
+  "wallpaper.angle",
+  "wallpaper.pattern",
 ] as const;
 
 export type GenePath = (typeof GENE_PATHS)[number];

@@ -9,6 +9,7 @@ import { createTranslator } from "../../i18n/translate";
 import { FIXTURE_MUTATION_CACHE } from "../../pages/api/_mutate/testing/fixture-mutation-cache";
 import { createTourRecordStore, type TourRecordStore } from "../judge-tour/tour-record";
 import { appTitle } from "./app-identity";
+import { openLauncher } from "./testing/launcher";
 import { Desktop } from "./Desktop";
 
 // Example tests for the Judge_Tour on the Desktop (clayos-judges Requirements 6.1, 6.3 to 6.7, 7.1, 7.2, 7.4, 7.5).
@@ -47,7 +48,6 @@ const dock = () => screen.getByRole("navigation", { name: t("dock.label") });
 const card = () => screen.queryByRole("region", { name: t("tour.title") });
 const showsCard = () => waitFor(() => expect(card()).not.toBeNull());
 const step = (key: string) => within(card()!).getByRole("button", { name: t(key) });
-const field = () => screen.getByLabelText(t("request-bar.label"));
 const winEl = (id: string) => document.querySelector<HTMLElement>(`[data-window-id="${id}"]`);
 const openSettings = () => fireEvent.click(within(dock()).getByRole("button", { name: t("dock.settings") }));
 const dockTile = (species: string) =>
@@ -67,12 +67,14 @@ describe("the Judge_Tour on the Desktop", () => {
     expect(within(card()!).getAllByRole("button")).toHaveLength(4);
   });
 
-  it("moves focus to the Request_Bar from the Ask_Step", async () => {
+  it("Ask for an app opens the Launcher with the field focused", async () => {
     mount();
     await ready();
     await showsCard();
     fireEvent.click(step("tour.ask"));
-    await waitFor(() => expect(document.activeElement).toBe(field()));
+    const dialog = await screen.findByRole("dialog", { name: t("launcher.label") });
+    const field = within(dialog).getByLabelText(t("request-bar.label"));
+    await waitFor(() => expect(document.activeElement).toBe(field));
     expect(card()).not.toBeNull();
   });
 
@@ -100,7 +102,8 @@ describe("the Judge_Tour on the Desktop", () => {
     await ready();
     await showsCard();
     fireEvent.click(step("tour.mutate"));
-    await waitFor(() => expect(document.activeElement).toBe(field()));
+    const field = await openLauncher();
+    await waitFor(() => expect(document.activeElement).toBe(field));
     expect(await screen.findByText(t("tour.needs-app"))).not.toBeNull();
     expect(document.querySelector("[data-window-id]")).toBeNull();
   });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import type { StoreRecord } from "../../core/store";
 import type { Translator } from "../../i18n/translate";
 import type { RequestEvent } from "../request-bar/RequestBar";
@@ -18,7 +18,7 @@ const BUTTON =
   "flex min-h-11 cursor-pointer items-center self-start rounded-[4px] border border-border bg-surface px-4 font-ui text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:text-muted";
 
 /** The Unborn_Species_List: each saved idea with a Closest_Request button that sends a `suggestion` (Requirements 18.2, 18.3) and "Try growing it" (Requirement 11.1). */
-export function UnbornList({ t, records, onRequest, now, onGrow }: UnbornListProps) {
+export const UnbornList = forwardRef<HTMLElement, UnbornListProps>(function UnbornList({ t, records, onRequest, now, onGrow }, ref) {
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [failed, setFailed] = useState<ReadonlyMap<string, string>>(new Map());
 
@@ -45,7 +45,7 @@ export function UnbornList({ t, records, onRequest, now, onGrow }: UnbornListPro
   };
 
   return (
-    <section aria-labelledby="lab-unborn-title" className="flex flex-col gap-3">
+    <section ref={ref} aria-labelledby="lab-unborn-title" className="flex flex-col gap-3">
       <h2 id="lab-unborn-title" className="font-mono text-[12px] tracking-widest text-muted uppercase">
         {t("lab.unborn.title")}
       </h2>
@@ -97,4 +97,4 @@ export function UnbornList({ t, records, onRequest, now, onGrow }: UnbornListPro
       )}
     </section>
   );
-}
+});

@@ -20,6 +20,7 @@ export const INTERNAL_COLLECTIONS: readonly string[] = [
   "hybrids",
   "pieces",
   "sync-journal",
+  "desktop-icons",
 ];
 
 /**

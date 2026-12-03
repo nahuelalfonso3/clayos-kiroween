@@ -44,6 +44,12 @@ describe("landing page", () => {
     expect(html).toContain(en["landing.repo"]);
   });
 
+  it("names the + tile and the shortcut in the birth moment (4.1)", () => {
+    expect(en["landing.moment.birth"]).toContain("+");
+    expect(en["landing.moment.birth"]).toContain("⌘K / Ctrl+K");
+    expect(html).toContain(en["landing.moment.birth"].replace(/'/g, "&#39;"));
+  });
+
   it("has the document head and the manifest and icon links", () => {
     expect(html).toContain('<html lang="en">');
     expect(metaContent(html, "description")).toBe(en["landing.description"]);

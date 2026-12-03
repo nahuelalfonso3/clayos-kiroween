@@ -29,9 +29,11 @@ export interface TopBarProps {
   readonly locale?: string;
   /** Time_Recovered_Counter label (an estimate); hidden when absent. */
   readonly timeRecovered?: string | null;
+  /** Opens the Launcher; the search button shows only when given. */
+  readonly onSearch?: () => void;
 }
 
-export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZone, locale, timeRecovered }: TopBarProps) {
+export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZone, locale, timeRecovered, onSearch }: TopBarProps) {
   const demoWeek = useDemoWeek();
   const [open, setOpen] = useState(false);
   const chipRef = useRef<HTMLButtonElement>(null);
@@ -99,6 +101,19 @@ export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZ
           <span data-testid="time-recovered" className="font-mono text-[12px] text-muted">
             {demoWeek.active ? `${t("simulated.label")} · ${timeRecovered}` : timeRecovered}
           </span>
+        ) : null}
+        {onSearch ? (
+          <button
+            type="button"
+            aria-label={t("topbar.search")}
+            onClick={onSearch}
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-ink hover:bg-accent-soft"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m20 20-4.2-4.2" />
+            </svg>
+          </button>
         ) : null}
         <span>{formatDate(now, timeZone, locale)}</span>
         <span className="font-mono">{formatTime(now, timeZone, locale)}</span>

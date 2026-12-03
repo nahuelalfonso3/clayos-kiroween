@@ -56,6 +56,7 @@
   --clay-dot-clay: color-mix(in oklab, var(--clay-color-accent) 55%, var(--clay-color-surface));
   --clay-dot-honey: color-mix(in oklab, var(--clay-color-accent-soft) 72%, var(--clay-color-accent));
   --clay-dot-sage: color-mix(in oklab, var(--clay-color-life) 52%, var(--clay-color-surface));
+  --clay-dock-reserve: 84px;
   --clay-shadow-window: 0 24px 48px -24px color-mix(in srgb, var(--clay-color-ink) 28%, transparent);
   --clay-surface-translucent: color-mix(in srgb, var(--clay-color-surface) 82%, transparent);
 }

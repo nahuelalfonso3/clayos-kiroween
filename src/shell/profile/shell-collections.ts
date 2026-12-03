@@ -67,6 +67,7 @@ export const SHELL_COLLECTIONS: readonly CollectionSchema[] = Object.freeze([
     fields: ["format", "name", "html", "reads", "writes", "recordedWith", "recordedAt"],
     systemSource: false,
   },
+  { name: "desktop-icons", fields: ["cells"], systemSource: false },
   {
     name: "sync-journal",
     fields: ["collection", "recordId", "changedAt", "deleted"],

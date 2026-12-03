@@ -21,4 +21,21 @@ describe("TitleBar", () => {
     fireEvent.click(screen.getByRole("button"));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("draws a named 44px minimize button before close that calls onMinimize (3.2)", () => {
+    const onMinimize = vi.fn();
+    render(
+      <TitleBar title="Spending" t={t} onClose={() => {}} onMinimize={onMinimize} onDragStart={() => {}} />,
+    );
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Minimize Spending", "Close Spending"]);
+    expect(buttons[0]?.className).toContain("size-11");
+    fireEvent.click(buttons[0]!);
+    expect(onMinimize).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws no minimize button without onMinimize", () => {
+    render(<TitleBar title="Spending" t={t} onClose={() => {}} onDragStart={() => {}} />);
+    expect(screen.queryByRole("button", { name: "Minimize Spending" })).toBeNull();
+  });
 });

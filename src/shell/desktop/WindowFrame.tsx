@@ -5,7 +5,7 @@ import { accentVars } from "../../core/genome";
 import type { Translator } from "../../i18n/translate";
 import { ResizeHandle } from "./ResizeHandle";
 import { TitleBar } from "./TitleBar";
-import type { ManagedWindow } from "./window-manager";
+import type { ManagedWindow, WindowState } from "./window-manager";
 
 export interface WindowFrameProps {
   window: ManagedWindow;
@@ -27,6 +27,10 @@ export interface WindowFrameProps {
   inertContent?: boolean;
   onFocus: () => void;
   onClose: () => void;
+  /** Window_State of this window; defaults to normal. */
+  windowState?: WindowState;
+  onMinimize?: () => void;
+  onToggleMaximize?: () => void;
   onMoveStart: (event: ReactPointerEvent<HTMLElement>) => void;
   onResizeStart: (event: ReactPointerEvent<HTMLElement>) => void;
   children?: ReactNode;
@@ -50,16 +54,30 @@ export function WindowFrame({
   inertContent,
   onFocus,
   onClose,
+  windowState,
+  onMinimize,
+  onToggleMaximize,
   onMoveStart,
   onResizeStart,
   children,
 }: WindowFrameProps) {
+  const state = windowState ?? win.state ?? "normal";
+  const minimized = state === "minimized";
+  const maximized = state === "maximized";
   const ref = useRef<HTMLElement>(null);
   const closing = useRef(false);
   // Only appearance is animated: position, size, z-index and focus stay as the reducer sets them.
   useLayoutEffect(() => {
     if (ref.current) animateWindowOpen(ref.current, currentMotionDurationMs());
   }, []);
+  // Restoring from minimized plays the open animation again.
+  const wasMinimized = useRef(minimized);
+  useLayoutEffect(() => {
+    if (wasMinimized.current && !minimized && ref.current) {
+      animateWindowOpen(ref.current, currentMotionDurationMs());
+    }
+    wasMinimized.current = minimized;
+  }, [minimized]);
   const close = useCallback((): void => {
     if (closing.current) return;
     closing.current = true;
@@ -76,11 +94,14 @@ export function WindowFrame({
       aria-label={title}
       data-window-id={win.id}
       data-focused={focused ? "true" : "false"}
+      data-window-state={state}
+      hidden={minimized}
+      inert={minimized ? true : undefined}
       onPointerDownCapture={() => {
         if (!focused) onFocus();
       }}
       style={{ left: win.x, top: win.y, width: win.width, height: win.height, zIndex: win.z }}
-      className="absolute flex flex-col overflow-hidden rounded-window border border-border bg-surface text-ink shadow-(--clay-shadow-window)"
+      className={`absolute ${minimized ? "hidden" : "flex"} flex-col overflow-hidden ${maximized ? "rounded-none" : "rounded-window"} border border-border bg-surface text-ink shadow-(--clay-shadow-window)`}
     >
       {accent ? (
         <div
@@ -96,6 +117,8 @@ export function WindowFrame({
         t={t}
         actions={titleActions}
         onClose={close}
+        onMinimize={onMinimize}
+        onToggleMaximize={onToggleMaximize}
         onDragStart={onMoveStart}
       />
       {trialLine ? <div className="shrink-0 border-b border-border px-4 py-2">{trialLine}</div> : null}
@@ -119,7 +142,7 @@ export function WindowFrame({
           ) : null}
         </div>
       ) : null}
-      <ResizeHandle title={title} t={t} onResizeStart={onResizeStart} />
+      {maximized ? null : <ResizeHandle title={title} t={t} onResizeStart={onResizeStart} />}
     </section>
   );
 }

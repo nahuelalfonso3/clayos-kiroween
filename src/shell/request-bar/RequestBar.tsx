@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import type { Clock } from "../../core/time/clock";
 import en from "../../i18n/en.json";
 import { PIECE_DEMO_READY } from "../../ai/bundled-cache";
@@ -32,6 +32,12 @@ export interface RequestBarProps {
   readonly onRequest: (event: RequestEvent) => void;
   /** Injectable for tests. Omitted: built from the browser's Speech_API; `null`: no voice. */
   readonly speech?: SpeechAdapter | null;
+  /** Focus the field on mount. */
+  readonly autoFocus?: boolean;
+  /** Called with the field text on every change (typing, voice). */
+  readonly onQueryChange?: (text: string) => void;
+  /** Called for ArrowUp, ArrowDown and Enter in the field; the handler may preventDefault to claim the key. */
+  readonly onKeyNav?: (event: KeyboardEvent<HTMLInputElement>) => void;
 }
 
 /** Lets the New_App_Tile move focus into the field. */
@@ -47,7 +53,7 @@ const SUGGESTION_KEYS = [
 ] as const;
 
 export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function RequestBar(
-  { clock, onRequest, speech },
+  { clock, onRequest, speech, autoFocus, onQueryChange, onKeyNav },
   ref,
 ) {
   const { t, lang } = useI18n();
@@ -78,6 +84,16 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
 
   useEffect(() => () => adapter?.stop(), [adapter]);
 
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
+
+  const queryRef = useRef(onQueryChange);
+  queryRef.current = onQueryChange;
+  useEffect(() => {
+    queryRef.current?.(value);
+  }, [value]);
+
   useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }), []);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -102,6 +118,9 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
           value={value}
           maxLength={MAX_LENGTH}
           onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (onKeyNav && (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Enter")) onKeyNav(e);
+          }}
           placeholder={t("request-bar.placeholder")}
           aria-label={t("request-bar.label")}
           className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted "

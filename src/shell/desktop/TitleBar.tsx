@@ -9,11 +9,14 @@ export interface TitleBarProps {
   /** Extra controls before the close button, such as "Mutate now". */
   actions?: ReactNode;
   onClose: () => void;
+  onMinimize?: () => void;
+  /** Reserved for the double press on the bar, wired by the window manager. */
+  onToggleMaximize?: () => void;
   onDragStart: (event: ReactPointerEvent<HTMLElement>) => void;
 }
 
 /** 48px strip: App_Title, optional Generation_Label, close control. */
-export function TitleBar({ title, generationLabel, t, actions, onClose, onDragStart }: TitleBarProps) {
+export function TitleBar({ title, generationLabel, t, actions, onClose, onMinimize, onDragStart }: TitleBarProps) {
   return (
     <div
       role="group"
@@ -29,6 +32,26 @@ export function TitleBar({ title, generationLabel, t, actions, onClose, onDragSt
         <span className="shrink-0 font-mono text-[12px] text-muted">{generationLabel}</span>
       ) : null}
       {actions}
+      {onMinimize ? (
+        <button
+          type="button"
+          aria-label={t("window.minimize", { title })}
+          onClick={onMinimize}
+          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          >
+            <path d="M3.5 8h9" />
+          </svg>
+        </button>
+      ) : null}
       <button
         type="button"
         aria-label={t("window.close", { title })}

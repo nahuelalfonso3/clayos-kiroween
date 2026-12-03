@@ -218,3 +218,88 @@ describe("snap and side by side", () => {
     expect(windowReducer(s, { type: "sideBySide", a: "a", b: "a" })).toBe(s);
   });
 });
+
+describe("minimize, maximize and restore (3.3, 3.5, 3.7, 3.8)", () => {
+  it("minimize moves focus to the highest visible window", () => {
+    const s = run(
+      wide(),
+      open("a"),
+      open("b"),
+      open("c"),
+      { type: "focus", id: "a" },
+      { type: "minimize", id: "a" },
+    );
+    expect(win(s, "a").state).toBe("minimized");
+    expect(s.focusedId).toBe("c");
+  });
+
+  it("minimize skips other minimized windows and ends with no focus when none is visible", () => {
+    const s = run(
+      wide(),
+      open("a"),
+      open("b"),
+      open("c"),
+      { type: "minimize", id: "b" },
+      { type: "minimize", id: "c" },
+    );
+    expect(s.focusedId).toBe("a");
+    expect(run(s, { type: "minimize", id: "a" }).focusedId).toBeNull();
+  });
+
+  it("minimizing an unfocused window keeps the focus", () => {
+    const s = run(wide(), open("a"), open("b"), { type: "minimize", id: "a" });
+    expect(s.focusedId).toBe("b");
+  });
+
+  it("maximize fills the Work_Area and remembers the Restore_Rect; toggling again restores it", () => {
+    const before = run(wide(), open("a"), { type: "moveTo", id: "a", x: 100, y: 60 });
+    const rect = { x: 100, y: 60, width: 560, height: 480 };
+    const max = run(before, { type: "toggleMaximize", id: "a" });
+    expect(win(max, "a")).toMatchObject({ x: 0, y: 0, width: 1280, height: 800, state: "maximized", restoreRect: rect });
+    const back = run(max, { type: "toggleMaximize", id: "a" });
+    expect(win(back, "a")).toMatchObject({ ...rect, state: "normal", restoreRect: null });
+  });
+
+  it("restoreUnder puts the TitleBar under the pointer", () => {
+    const s = run(
+      wide(),
+      open("a"),
+      { type: "toggleMaximize", id: "a" },
+      { type: "restoreUnder", id: "a", px: 600, py: 300, ratio: 0.5 },
+    );
+    const a = win(s, "a");
+    expect(a).toMatchObject({ state: "normal", restoreRect: null, width: 560, height: 480 });
+    expect(a.x + 0.5 * a.width).toBe(600);
+    expect(a.y + 24).toBe(300);
+  });
+
+  it("snap from maximized drops the Restore_Rect", () => {
+    const s = run(wide(), open("a"), { type: "toggleMaximize", id: "a" }, { type: "snap", id: "a", side: "left" });
+    expect(win(s, "a")).toMatchObject({ x: 0, y: 0, width: 640, height: 800, state: "normal", restoreRect: null });
+  });
+
+  it("rename keeps state and restoreRect", () => {
+    const max = run(wide(), open("a"), { type: "toggleMaximize", id: "a" });
+    const s = run(max, { type: "rename", from: "a", to: "b" });
+    expect(win(s, "b").state).toBe("maximized");
+    expect(win(s, "b").restoreRect).toEqual(win(max, "a").restoreRect);
+    const min = run(max, { type: "minimize", id: "a" }, { type: "rename", from: "a", to: "c" });
+    expect(win(min, "c")).toMatchObject({ state: "minimized", restoreRect: win(max, "a").restoreRect });
+  });
+
+  it("a narrow width stays full width and minimize still works", () => {
+    const s = run(
+      initDesktop({ width: 390, height: 700 }),
+      open("a"),
+      open("b"),
+      { type: "minimize", id: "b" },
+    );
+    expect(s.focusedId).toBe("a");
+    expect(win(s, "b").state).toBe("minimized");
+    const back = run(s, { type: "focus", id: "b" });
+    expect(win(back, "b")).toMatchObject({ state: "normal", width: 390, x: 0 });
+    const narrow = run(wide(), open("a"), { type: "toggleMaximize", id: "a" }, { type: "viewportResize", work: { width: 390, height: 700 } });
+    const un = run(narrow, { type: "restoreUnder", id: "a", px: 200, py: 100, ratio: 0.5 });
+    expect(win(un, "a")).toMatchObject({ width: 390, x: 0 });
+  });
+});

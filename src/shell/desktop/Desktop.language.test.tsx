@@ -13,6 +13,7 @@ import es from "../../i18n/es.json";
 import { createTranslator } from "../../i18n/translate";
 import { I18nProvider, useI18n } from "../i18n/I18nProvider";
 import { createDeviceRecordStore } from "../profile/device-record";
+import { openLauncher } from "./testing/launcher";
 import { appTitle } from "./app-identity";
 import { ProfileDesktop, type InstalledApp, type RequestHandler } from "./ProfileDesktop";
 
@@ -116,7 +117,7 @@ describe("Desktop live language switch (Requirements 6.2 to 6.5)", () => {
     expect(win()!.getAttribute("aria-label")).toBe(appTitle(genome.species));
 
     // Request_Bar in Spanish.
-    expect(screen.getByLabelText(tes("request-bar.label"))).not.toBeNull();
+    expect(await openLauncher({ label: tes("request-bar.label"), newAppLabel: tes("dock.new-app") })).not.toBeNull();
     expect(screen.getByRole("button", { name: tes("request-bar.submit") })).not.toBeNull();
 
     // A Notification posted after the switch is in Spanish.
@@ -139,6 +140,7 @@ describe("Desktop live language switch (Requirements 6.2 to 6.5)", () => {
     await ready();
     await switchToSpanish();
 
+    await openLauncher({ label: es["request-bar.label"], newAppLabel: es["dock.new-app"] });
     fireEvent.click(screen.getByRole("button", { name: es["request-bar.suggestion-1"] }));
 
     expect(onRequest).toHaveBeenCalledOnce();

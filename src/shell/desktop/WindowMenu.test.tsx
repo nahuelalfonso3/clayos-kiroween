@@ -59,4 +59,35 @@ describe("WindowMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
     expect(document.activeElement).toBe(button);
   });
+
+  it("without a species shows only Maximize, with a 44px button (3.5)", () => {
+    const onToggleMaximize = vi.fn();
+    render(<WindowMenu title="Lab" t={t} onToggleMaximize={onToggleMaximize} />);
+    const button = screen.getByRole("button", { name: "Options for Lab" });
+    expect(button.className).toContain("size-11");
+    fireEvent.click(button);
+    expect(screen.queryAllByRole("menuitemradio")).toHaveLength(0);
+    const items = screen.getAllByRole("menuitem");
+    expect(items.map((i) => i.textContent)).toEqual(["Maximize"]);
+    fireEvent.click(items[0]!);
+    expect(onToggleMaximize).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it('shows "Restore size" while maximized, then the mode items after it (3.5)', () => {
+    render(
+      <WindowMenu title="Spending" species="spending" t={t} windowState="maximized" onToggleMaximize={vi.fn()} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Options for Spending" }));
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Restore size"]);
+    expect(screen.getAllByRole("menuitemradio")).toHaveLength(3);
+  });
+
+  it("arrow keys move from Maximize into the mode items", () => {
+    render(<WindowMenu title="Spending" species="spending" t={t} onToggleMaximize={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Options for Spending" }));
+    const maximize = screen.getByRole("menuitem", { name: "Maximize" });
+    fireEvent.keyDown(maximize, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "Follow system" }));
+  });
 });

@@ -118,3 +118,26 @@ describe("Dock accent (22.1)", () => {
     expect(b?.getAttribute("data-accent")).toBeNull();
   });
 });
+
+describe("Dock minimized apps (3.4)", () => {
+  it("shows a ring and the minimized name only for a minimized app", () => {
+    render(
+      <Dock
+        apps={apps}
+        openAppIds={new Set(["spending", "dev-news"])}
+        minimizedAppIds={new Set(["spending"])}
+        t={t}
+        onOpenApp={vi.fn()}
+        onNewApp={vi.fn()}
+        onOpenPlaceholder={vi.fn()}
+      />,
+    );
+    const tile = screen.getByRole("button", { name: "Open Spending, minimized" });
+    expect(tile.getAttribute("data-minimized")).toBe("true");
+    expect(tile.getAttribute("data-app-tile-id")).toBe("spending");
+    expect(screen.getByRole("button", { name: "Open Dev News" }).getAttribute("data-minimized")).toBeNull();
+    const dots = screen.getAllByTestId("open-dot").map((d) => d.getAttribute("data-ring"));
+    expect(dots).toEqual([null, "true", null]);
+    expect(screen.getAllByTestId("open-dot")[1]?.className).toContain("bg-transparent");
+  });
+});

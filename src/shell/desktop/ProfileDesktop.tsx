@@ -48,7 +48,8 @@ import { createDesktopMutationSource } from "../evolution/mutation-source";
 import { animateExtinction, animateMitosis, currentMotionDurationMs } from "../motion/motion";
 import * as list from "../notifications/notifications";
 import { NotificationCenter } from "../notifications/NotificationCenter";
-import { RequestBar, type RequestBarHandle, type RequestEvent } from "../request-bar/RequestBar";
+import type { RequestEvent } from "../request-bar/RequestBar";
+import { Launcher } from "../launcher/Launcher";
 import { LookSignalSchema, loadLineage, type LookSignal } from "../../core/visual";
 import { createVisualClient } from "../../ai/visual-client";
 import { BUNDLED_VISUALS } from "../../ai/bundled-cache";
@@ -65,7 +66,6 @@ import type { HybridRecordLike } from "../evolution-lab/lab-model";
 import { bornHybrid, HYBRIDS_COLLECTION, type HybridHandle } from "../hybrids/hybrid-birth";
 import type { HybridProposal } from "../../core/evolution/crossover";
 import { createEnvironmentHost, type EnvironmentHost, type EnvironmentView } from "../environments/environment-host";
-import { FirstUpRow } from "../environments/FirstUpRow";
 import { MemoryWindow } from "../memory/MemoryWindow";
 import { createMemoryActions } from "../memory/memory-actions";
 import { defineShellCollections } from "../profile/shell-collections";
@@ -94,7 +94,10 @@ import { generationLabel } from "./generation-label";
 import { WindowFrame } from "./WindowFrame";
 import { WindowMenu } from "./WindowMenu";
 import { WorkArea } from "./WorkArea";
+import { DesktopIcons, type DesktopIconInfo } from "./DesktopIcons";
+import { useIconLayout } from "./useIconLayout";
 import { useWindowManager } from "./useWindowManager";
+import type { WindowState } from "./window-manager";
 
 /** Receives the events kit pieces emit. */
 export type KitEventSink = (event: KitEvent) => void;
@@ -159,6 +162,10 @@ export interface RemountCarry {
     readonly kind: "app" | "placeholder";
     readonly width: number;
     readonly fullHeight: boolean;
+    /** Window_State at remount; absent means normal. */
+    readonly state?: WindowState;
+    /** A minimized window that was maximized before: it comes back maximized. */
+    readonly restoreRect?: boolean;
   }[];
   readonly notifications: readonly list.ShellNotification[];
 }
@@ -181,6 +188,8 @@ function drawEdgeSeed(): number {
   return buffer[0] ?? 0;
 }
 const noUnsubscribe = (): void => {};
+/** Stands in for the LookHost while it is still being built. */
+const NO_LOOK_HOST: Pick<LookHost, "ask"> = { ask: () => Promise.resolve({ kind: "error", code: "failed" }) };
 /** The Environment_Host's view, or null while the host is still being built. */
 function useEnvironmentView(host: EnvironmentHost | null): EnvironmentView | null {
   const subscribe = useCallback(
@@ -240,7 +249,7 @@ export function ProfileDesktop({
   const tRef = useRef(t);
   tRef.current = t;
   const tLive = useCallback<Translator>((key, values) => tRef.current(key, values), []);
-  const { state, dispatch, workAreaRef, startMove, startResize } = useWindowManager();
+  const { state, dispatch, workAreaRef, startMove, startResize, minimize } = useWindowManager();
   // Undo for an app that arrived from the phone; a remount rebinds carried Undos to this mount.
   const undoArrivedRef = useRef<(appId: string) => void>(noop);
   const [notifications, setNotifications] = useState<readonly list.ShellNotification[]>(() =>
@@ -270,7 +279,13 @@ export function ProfileDesktop({
   installedRef.current = installedApps;
   const [views, setViews] = useState<ReadonlyMap<string, BirthView>>(() => new Map());
   const [startedAt] = useState<Date>(() => clock.now());
-  const requestBar = useRef<RequestBarHandle>(null);
+  const [launcherOpen, setLauncherOpen] = useState(false);
+  /** Opens the Launcher; when it is already open, focuses its field. */
+  const openLauncher = useCallback((): void => {
+    setLauncherOpen(true);
+    document.querySelector<HTMLInputElement>('[role="dialog"][aria-modal="true"] input')?.focus();
+  }, []);
+  const closeLauncher = useCallback((): void => setLauncherOpen(false), []);
   const [evo, setEvo] = useState<EvolutionState>(() => createEvolutionState());
   const [recorder, setRecorder] = useState<FitnessRecorder | null>(null);
   const recorderRef = useRef<FitnessRecorder | null>(null);
@@ -302,7 +317,7 @@ export function ProfileDesktop({
   windowStateRef.current = state;
   const openedSpecies = useRef<Map<string, string>>(new Map());
   const [labSpecies, setLabSpecies] = useState("");
-  const [labScroll, setLabScroll] = useState<{ nonce: number } | null>(null);
+  const [labScroll, setLabScroll] = useState<{ nonce: number; to: "fossils" | "unborn" } | null>(null);
   const [settingsHost, setSettingsHost] = useState<SettingsHost | null>(null);
   const settingsHostRef = useRef<SettingsHost | null>(null);
   settingsHostRef.current = settingsHost;
@@ -545,9 +560,9 @@ export function ProfileDesktop({
         reason: t("profile.born.reason"),
       }),
     );
-    requestBar.current?.focus();
+    openLauncher();
     onWelcomed?.();
-  }, [welcome, boot, onWelcomed]);
+  }, [welcome, boot, onWelcomed, openLauncher]);
 
   /** The latest engine state: the recorder's when it exists, else what was rendered. */
   const currentEvo = useCallback((): EvolutionState => recorderRef.current?.getState() ?? evoRef.current, []);
@@ -781,6 +796,8 @@ export function ProfileDesktop({
             kind: w.kind,
             width: w.width,
             fullHeight: w.id === "settings" || w.id === "visual-dna",
+            state: w.state,
+            restoreRect: w.restoreRect !== null,
           })),
           notifications: nextNotifications,
         });
@@ -820,6 +837,11 @@ export function ProfileDesktop({
     if (!carry) return;
     for (const w of carry.windows) {
       dispatch({ type: "open", id: w.id, kind: w.kind, width: w.width, fullHeight: w.fullHeight });
+      const wasState = w.state ?? "normal";
+      if (wasState === "maximized" || (wasState === "minimized" && w.restoreRect)) {
+        dispatch({ type: "toggleMaximize", id: w.id });
+      }
+      if (wasState === "minimized") dispatch({ type: "minimize", id: w.id });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -898,11 +920,21 @@ export function ProfileDesktop({
         return;
       }
       setLabSpecies(focusedSpecies ?? apps[0]?.species ?? "");
-      setLabScroll(feature === "fossil-record" ? { nonce: Date.now() } : null);
+      setLabScroll(feature === "fossil-record" ? { nonce: Date.now(), to: "fossils" } : null);
       dispatch({ type: "open", id: "evolution-lab", kind: "placeholder", width: 880 });
     },
     [dispatch],
   );
+  /** Opens the Evolution lab scrolled to the unborn species. */
+  const openUnborn = useCallback((): void => {
+    const apps = installedRef.current;
+    const focused = windowStateRef.current.focusedId;
+    const focusedSpecies =
+      evoRef.current.specimens.find((s) => s.id === focused)?.species ?? apps.find((a) => a.id === focused)?.species;
+    setLabSpecies(focusedSpecies ?? apps[0]?.species ?? "");
+    setLabScroll({ nonce: Date.now(), to: "unborn" });
+    dispatch({ type: "open", id: "evolution-lab", kind: "placeholder", width: 880 });
+  }, [dispatch]);
   /** Opens, or focuses, one of the three system windows. */
   const openSystemWindow = useCallback(
     (id: SystemWindow): void =>
@@ -1016,8 +1048,8 @@ export function ProfileDesktop({
   const [mutateFocus, setMutateFocus] = useState<string | null>(null);
   const tourAsk = useCallback((): void => {
     tour?.dispatch("stepPressed");
-    requestBar.current?.focus();
-  }, [tour]);
+    openLauncher();
+  }, [tour, openLauncher]);
   const tourMutate = useCallback((): void => {
     tour?.dispatch("stepPressed");
     const current = currentEvo();
@@ -1029,13 +1061,13 @@ export function ProfileDesktop({
     const windowId = app ? (incumbentOf(current, app.species)?.id ?? app.id) : null;
     if (windowId === null) {
       setTourNeedsApp(true);
-      requestBar.current?.focus();
+      openLauncher();
       return;
     }
     setTourNeedsApp(false);
     dispatch({ type: "open", id: windowId, kind: "app" });
     setMutateFocus(windowId);
-  }, [tour, currentEvo, store, profileId, clock, dispatch]);
+  }, [tour, currentEvo, store, profileId, clock, dispatch, openLauncher]);
   const tourVisual = useCallback((): void => {
     tour?.dispatch("stepPressed");
     openPlaceholder("visual-dna");
@@ -1111,10 +1143,69 @@ export function ProfileDesktop({
   const featuredSpecies = environmentView?.featured ?? NO_SPECIES;
   const settings = useSettings(settingsHost);
   const dockApps = useMemo(() => orderDockTiles(rawDockApps, featuredSpecies), [rawDockApps, featuredSpecies]);
-  const featuredTiles = useMemo(
-    () => featuredSpecies.flatMap((species) => rawDockApps.filter((tile) => tile.species === species).slice(0, 1)),
-    [rawDockApps, featuredSpecies],
+  // Desktop_Icons: one per Dock user app, in Dock_Order (no system tiles).
+  const iconSpecies = useMemo(() => dockApps.map((tile) => tile.species), [dockApps]);
+  const iconLayout = useIconLayout({
+    store,
+    profileId,
+    species: iconSpecies,
+    work: state.work,
+    ready: store !== null && recorder !== null,
+  });
+  const desktopIcons = useMemo<DesktopIconInfo[]>(
+    () =>
+      dockApps.map((tile) => ({
+        species: tile.species,
+        title: appTitle(tile.species),
+        ...(tile.accent ? { accent: tile.accent } : {}),
+        ...(featuredSpecies.includes(tile.species) ? { featured: true } : {}),
+      })),
+    [dockApps, featuredSpecies],
   );
+  const openIcon = useCallback(
+    (species: string) => {
+      const tile = dockApps.find((a) => a.species === species);
+      if (tile) openTile(tile.id);
+    },
+    [dockApps, openTile],
+  );
+  const launcherApps = useMemo(
+    () => dockApps.map((tile) => ({ id: tile.id, species: tile.species, title: appTitle(tile.species) })),
+    [dockApps],
+  );
+  const [launcherUnborn, setLauncherUnborn] = useState<readonly { id: string; request: string }[]>([]);
+  useEffect(() => {
+    if (!store) return;
+    let live = true;
+    const load = (): void => {
+      store
+        .read(profileId, UNBORN_COLLECTION)
+        .then((records) => {
+          if (!live) return;
+          setLauncherUnborn(
+            records.flatMap((r) => (typeof r["request"] === "string" ? [{ id: r.id, request: r["request"] }] : [])),
+          );
+        })
+        .catch(() => {});
+    };
+    load();
+    const off = store.subscribe(profileId, UNBORN_COLLECTION, load);
+    return () => {
+      live = false;
+      off();
+    };
+  }, [store, profileId]);
+  // Cmd+K / Ctrl+K opens the Launcher; pressed again while open it focuses the field.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openLauncher();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [openLauncher]);
   /** The options the core memory planners read, fresh for each load. */
   const memoryOptions = useCallback(
     (): MemoryOptions => ({ now: clock.now(), timeZone, shipped: SHIPPED_GENERATIONS, t: tLive }),
@@ -1146,6 +1237,14 @@ export function ProfileDesktop({
     }
     return ids;
   }, [state.windows, evo.specimens]);
+  // An app is minimized when its window is; the Dock tile's data-app-tile-id is the same window id.
+  const minimizedAppIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const w of state.windows) {
+      if (w.kind === "app" && w.state === "minimized") ids.add(w.id);
+    }
+    return ids;
+  }, [state.windows]);
   const recordingSink = useCallback(
     (event: SinkEvent): void => {
       recorderRef.current?.recordSink(event);
@@ -1172,16 +1271,30 @@ export function ProfileDesktop({
         timeZone={timeZone}
         locale={locale("clock")}
         timeRecovered={weekRecovered}
+        onSearch={openLauncher}
         {...(environmentView ? { environment: environmentView } : {})}
         onPin={(env) => envHost?.pin(env)}
         onUnpin={() => envHost?.unpin()}
       />
-      <WorkArea areaRef={workAreaRef} t={t}>
-        <FirstUpRow
-          featured={featuredTiles}
-          windowCount={state.windows.length}
+      <WorkArea
+        areaRef={workAreaRef}
+        t={t}
+        onPointerDown={(event) => {
+          // A press on the empty Work_Area clears the icon selection.
+          const target = event.target as HTMLElement;
+          if (target.closest("[data-icon-species]")) return;
+          if (target === event.currentTarget || target.closest("[data-desktop-icons]")) iconLayout.select(null);
+        }}
+      >
+        <DesktopIcons
+          icons={desktopIcons}
+          displayed={iconLayout.displayed}
+          grid={iconLayout.grid}
+          selected={iconLayout.selected}
           t={t}
-          onOpenApp={openTile}
+          onSelect={iconLayout.select}
+          onOpen={openIcon}
+          onDrop={iconLayout.drop}
         />
         {state.windows.map((win) => {
           const installed = installedApps.find((a) => a.id === win.id);
@@ -1288,6 +1401,9 @@ export function ProfileDesktop({
               t={t}
               onFocus={() => dispatch({ type: "focus", id: win.id })}
               onClose={() => dispatch({ type: "close", id: win.id })}
+              windowState={win.state}
+              onMinimize={() => void minimize(win.id)}
+              onToggleMaximize={() => dispatch({ type: "toggleMaximize", id: win.id })}
               onMoveStart={(event) => startMove(win.id, event)}
               onResizeStart={(event) => startResize(win.id, event)}
             >
@@ -1302,7 +1418,7 @@ export function ProfileDesktop({
                   now={() => clock.now()}
                   store={store}
                   profileId={profileId}
-                  {...(labScroll ? { scrollTo: "fossils" as const } : {})}
+                  {...(labScroll ? { scrollTo: labScroll.to } : {})}
                   onRevive={(genomeId) => labDispatch({ kind: "revive", genomeId, at: clock.now() })}
                   onRevert={(species) => labDispatch({ kind: "revert", species, at: clock.now() })}
                   onLock={onLock}
@@ -1437,15 +1553,26 @@ export function ProfileDesktop({
           onUndo={(id) => setNotifications((current) => list.undo(current, id))}
         />
       </WorkArea>
-      <div className="shrink-0 pb-24">
-        <RequestBar ref={requestBar} clock={clock} onRequest={handleRequest} />
-      </div>
+      <div aria-hidden="true" className="h-(--clay-dock-reserve) shrink-0" />
+      {launcherOpen ? (
+        <Launcher
+          clock={clock}
+          apps={launcherApps}
+          unborn={launcherUnborn}
+          openApp={openTile}
+          openUnborn={openUnborn}
+          onRequest={handleRequest}
+          lookHost={lookHost ?? NO_LOOK_HOST}
+          onClose={closeLauncher}
+        />
+      ) : null}
       <Dock
         apps={dockApps}
         openAppIds={openAppIds}
+        minimizedAppIds={minimizedAppIds}
         t={t}
         onOpenApp={openTile}
-        onNewApp={() => requestBar.current?.focus()}
+        onNewApp={openLauncher}
         onOpenPlaceholder={openPlaceholder}
       />
     </div>

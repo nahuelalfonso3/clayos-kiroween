@@ -32,7 +32,7 @@ export interface EvolutionLabProps {
   store: DataStore;
   profileId: string;
   /** `"fossils"` scrolls the Fossil_Record into view when the lab opens. */
-  scrollTo?: "fossils";
+  scrollTo?: "fossils" | "unborn";
   onRevive: (genomeId: string) => void;
   onRevert: (species: string) => void;
   onLock: (genomeId: string, path: string) => void;
@@ -83,6 +83,7 @@ export function EvolutionLab(props: EvolutionLabProps) {
   const [narrow, setNarrow] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const fossilsRef = useRef<HTMLElement>(null);
+  const unbornRef = useRef<HTMLElement>(null);
   const unborn = useUnborn(store, profileId);
   const demoWeek = useDemoWeek();
   const week = props.week ?? BUNDLED_WEEK;
@@ -108,6 +109,7 @@ export function EvolutionLab(props: EvolutionLabProps) {
 
   useEffect(() => {
     if (scrollTo === "fossils") fossilsRef.current?.scrollIntoView?.({ block: "start" });
+    if (scrollTo === "unborn") unbornRef.current?.scrollIntoView?.({ block: "start" });
   }, [scrollTo]);
 
   const model = useMemo(
@@ -204,7 +206,7 @@ export function EvolutionLab(props: EvolutionLabProps) {
           {narrow ? null : (
             <>
               <FossilRecord ref={fossilsRef} t={t} fossils={model.fossils} onRevive={props.onRevive} />
-              <UnbornList t={t} records={unborn} onRequest={props.onRequest} now={now} {...(props.onGrow ? { onGrow: props.onGrow } : {})} />
+              <UnbornList ref={unbornRef} t={t} records={unborn} onRequest={props.onRequest} now={now} {...(props.onGrow ? { onGrow: props.onGrow } : {})} />
             </>
           )}
         </div>
@@ -234,7 +236,7 @@ export function EvolutionLab(props: EvolutionLabProps) {
             {narrow ? (
               <>
                 <FossilRecord ref={fossilsRef} t={t} fossils={model.fossils} onRevive={props.onRevive} />
-                <UnbornList t={t} records={unborn} onRequest={props.onRequest} now={now} {...(props.onGrow ? { onGrow: props.onGrow } : {})} />
+                <UnbornList ref={unbornRef} t={t} records={unborn} onRequest={props.onRequest} now={now} {...(props.onGrow ? { onGrow: props.onGrow } : {})} />
               </>
             ) : null}
           </div>

@@ -70,6 +70,21 @@ describe("TopBar", () => {
     expect(text).toContain("7:42");
   });
 
+  it("shows a named 44px search button only when onSearch is given, and presses it (4.6)", () => {
+    const at = new Date("2025-11-26T07:42:10Z");
+    const props = { clock: fixedClock(at), t, startedAt: at, timeZone: "UTC" };
+    const a = render(<TopBar {...props} />);
+    expect(a.queryByRole("button", { name: t("topbar.search") })).toBeNull();
+    a.unmount();
+    const onSearch = vi.fn();
+    const b = render(<TopBar {...props} onSearch={onSearch} />);
+    const button = b.getByRole("button", { name: t("topbar.search") });
+    expect(button.className).toContain("h-11");
+    expect(button.className).toContain("w-11");
+    button.click();
+    expect(onSearch).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the time recovered label only when given", () => {
     const at = new Date("2025-11-26T07:42:10Z");
     const props = { clock: fixedClock(at), t, startedAt: at, timeZone: "UTC" };

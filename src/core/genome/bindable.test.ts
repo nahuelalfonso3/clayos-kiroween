@@ -12,8 +12,8 @@ function withBlock(block: unknown): AppGenome {
 }
 
 describe("INTERNAL_COLLECTIONS", () => {
-  it("lists the fifteen collections the shell keeps for itself", () => {
-    expect(INTERNAL_COLLECTIONS).toHaveLength(15);
+  it("lists the sixteen collections the shell keeps for itself", () => {
+    expect(INTERNAL_COLLECTIONS).toHaveLength(16);
     expect([...INTERNAL_COLLECTIONS]).toEqual([
       "apps",
       "unborn",
@@ -30,6 +30,7 @@ describe("INTERNAL_COLLECTIONS", () => {
       "hybrids",
       "pieces",
       "sync-journal",
+      "desktop-icons",
     ]);
   });
 

@@ -54,6 +54,18 @@ export function animateWindowOpen(el: HTMLElement, durationMs: number): gsap.cor
   );
 }
 
+export const ICON_SCALE_FROM = 0.9;
+
+/** Scale 0.9 → 1 and opacity 0 → 1 for a new Desktop_Icon (opacity only under Reduced_Motion). */
+export function animateIconAppear(el: HTMLElement, durationMs: number): gsap.core.Tween {
+  const from: gsap.TweenVars = isReducedMotion() ? { opacity: 0 } : { scale: ICON_SCALE_FROM, opacity: 0 };
+  return gsap.fromTo(
+    el,
+    from,
+    { scale: 1, opacity: 1, duration: durationMs / 1000, ease: MOTION_EASE, clearProps: "transform,opacity" },
+  );
+}
+
 /** The open animation in reverse. Resolves when it is done. */
 export function animateWindowClose(el: HTMLElement, durationMs: number): Promise<void> {
   const to: gsap.TweenVars = reducedFrom();
@@ -65,6 +77,39 @@ export function animateWindowClose(el: HTMLElement, durationMs: number): Promise
       onComplete: () => resolve(),
       onInterrupt: () => resolve(),
     });
+  });
+}
+
+/**
+ * Minimize (Requirement 3.3): shrink and fade toward the window's Dock tile; only a fade
+ * under Reduced_Motion. Resolves when done; the inline transform is cleared one frame later
+ * so a later restore starts clean.
+ */
+export function animateWindowMinimize(el: HTMLElement, dockTile: HTMLElement | null): Promise<void> {
+  const duration = currentMotionDurationMs() / 1000;
+  return new Promise<void>((resolve) => {
+    const clear = () => {
+      const run = () => gsap.set(el, { clearProps: "transform,opacity" });
+      if (typeof globalThis.requestAnimationFrame === "function") globalThis.requestAnimationFrame(run);
+      else run();
+    };
+    const done = () => {
+      resolve();
+      clear();
+    };
+    if (isReducedMotion()) {
+      gsap.to(el, { opacity: 0, duration, ease: MOTION_EASE, onComplete: done, onInterrupt: done });
+      return;
+    }
+    let dx = 0;
+    let dy = 0;
+    if (dockTile !== null) {
+      const from = el.getBoundingClientRect();
+      const to = dockTile.getBoundingClientRect();
+      dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    }
+    gsap.to(el, { x: dx, y: dy, scale: 0.1, opacity: 0, duration, ease: MOTION_EASE, onComplete: done, onInterrupt: done });
   });
 }
 

@@ -8,6 +8,15 @@ export interface WorkArea {
   height: number;
 }
 
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export type WindowState = "normal" | "maximized" | "minimized";
+
 export interface ManagedWindow {
   id: string;
   kind: "app" | "placeholder";
@@ -17,6 +26,9 @@ export interface ManagedWindow {
   height: number;
   z: number;
   openOrder: number;
+  state: WindowState;
+  /** Rect to return to: set while maximized, and kept while minimized from maximized. */
+  restoreRect: Rect | null;
 }
 
 export interface DesktopState {
@@ -33,6 +45,9 @@ export type WindowAction =
   | { type: "close"; id: string }
   | { type: "moveTo"; id: string; x: number; y: number }
   | { type: "resizeTo"; id: string; width: number; height: number }
+  | { type: "minimize"; id: string }
+  | { type: "toggleMaximize"; id: string }
+  | { type: "restoreUnder"; id: string; px: number; py: number; ratio: number }
   | { type: "snap"; id: string; side: "left" | "right" }
   | { type: "sideBySide"; a: string; b: string }
   | { type: "rename"; from: string; to: string }
@@ -65,13 +80,8 @@ function cleanWork(work: WorkArea | undefined, fallback: WorkArea): WorkArea {
 }
 
 /** Fit size to the minimum (or the Work_Area when smaller), then position inside the Work_Area. */
-function clampRect(
-  work: WorkArea,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-): Pick<ManagedWindow, "x" | "y" | "width" | "height"> {
+export function clampRect(work: WorkArea, rect: Rect): Rect {
+  const { x, y, width, height } = rect;
   const w = between(width, Math.min(MIN_WIDTH, work.width), work.width);
   const h = between(height, Math.min(MIN_HEIGHT, work.height), work.height);
   return {
@@ -80,6 +90,23 @@ function clampRect(
     x: between(x, 0, work.width - w),
     y: between(y, 0, work.height - h),
   };
+}
+
+/** Windows that are on screen (not minimized). */
+export function visibleWindows(state: DesktopState): ManagedWindow[] {
+  return state.windows.filter((w) => w.state !== "minimized");
+}
+
+function topVisibleId(windows: readonly ManagedWindow[]): string | null {
+  return (
+    windows
+      .filter((w) => w.state !== "minimized")
+      .reduce<ManagedWindow | undefined>((best, w) => (!best || w.z > best.z ? w : best), undefined)?.id ?? null
+  );
+}
+
+function fullRect(work: WorkArea): Rect {
+  return { x: 0, y: 0, width: work.width, height: work.height };
 }
 
 export function initDesktop(work: WorkArea): DesktopState {
@@ -103,9 +130,15 @@ function replace(state: DesktopState, next: ManagedWindow): DesktopState {
 function focus(state: DesktopState, id: string): DesktopState {
   const win = find(state, id);
   if (!win) return state;
-  if (state.focusedId === id) return state;
+  if (state.focusedId === id && win.state !== "minimized") return state;
+  let next: ManagedWindow = { ...win, z: state.nextZ };
+  if (win.state === "minimized") {
+    next = win.restoreRect
+      ? { ...next, ...fullRect(state.work), state: "maximized" }
+      : { ...next, ...clampRect(state.work, win), state: "normal" };
+  }
   return {
-    ...replace(state, { ...win, z: state.nextZ }),
+    ...replace(state, next),
     focusedId: id,
     nextZ: state.nextZ + 1,
   };
@@ -135,9 +168,11 @@ function open(
   const win: ManagedWindow = {
     id,
     kind: safeKind,
-    ...clampRect(work, x, y, width, height),
+    ...clampRect(work, { x, y, width, height }),
     z: state.nextZ,
     openOrder: state.nextOpenOrder,
+    state: "normal",
+    restoreRect: null,
   };
   return {
     ...state,
@@ -153,16 +188,13 @@ function close(state: DesktopState, id: string): DesktopState {
   const windows = state.windows.filter((w) => w.id !== id);
   let focusedId = state.focusedId;
   if (focusedId === id) {
-    focusedId = windows.reduce<ManagedWindow | undefined>(
-      (best, w) => (!best || w.z > best.z ? w : best),
-      undefined,
-    )?.id ?? null;
+    focusedId = topVisibleId(windows);
   }
   return { ...state, windows, focusedId };
 }
 
 /** Rect of the first or second half: left/right at full height, or top/bottom below NARROW. */
-function half(work: WorkArea, index: 0 | 1): Pick<ManagedWindow, "x" | "y" | "width" | "height"> {
+function half(work: WorkArea, index: 0 | 1): Rect {
   if (work.width >= NARROW) {
     const left = Math.floor(work.width / 2);
     return index === 0
@@ -186,39 +218,77 @@ export function windowReducer(state: DesktopState, action: WindowAction): Deskto
         return close(state, action.id);
       case "moveTo": {
         const win = find(state, action.id);
-        if (!win) return state;
+        if (!win || win.state !== "normal") return state;
         return replace(state, {
           ...win,
-          ...clampRect(state.work, num(action.x, win.x), num(action.y, win.y), win.width, win.height),
+          ...clampRect(state.work, {
+            x: num(action.x, win.x),
+            y: num(action.y, win.y),
+            width: win.width,
+            height: win.height,
+          }),
         });
       }
       case "resizeTo": {
         const win = find(state, action.id);
-        if (!win) return state;
+        if (!win || win.state !== "normal") return state;
         return replace(state, {
           ...win,
-          ...clampRect(
-            state.work,
-            win.x,
-            win.y,
-            num(action.width, win.width),
-            num(action.height, win.height),
-          ),
+          ...clampRect(state.work, {
+            x: win.x,
+            y: win.y,
+            width: num(action.width, win.width),
+            height: num(action.height, win.height),
+          }),
         });
+      }
+      case "minimize": {
+        const win = find(state, action.id);
+        if (!win || win.state === "minimized") return state;
+        const windows = state.windows.map((w) => (w.id === win.id ? { ...w, state: "minimized" as const } : w));
+        const focusedId = state.focusedId === win.id ? topVisibleId(windows) : state.focusedId;
+        return { ...state, windows, focusedId };
+      }
+      case "toggleMaximize": {
+        const win = find(state, action.id);
+        if (!win || win.state === "minimized") return state;
+        if (win.state === "normal") {
+          const saved: Rect = { x: win.x, y: win.y, width: win.width, height: win.height };
+          return focus(
+            replace(state, { ...win, ...fullRect(state.work), state: "maximized", restoreRect: saved }),
+            win.id,
+          );
+        }
+        const back = clampRect(state.work, win.restoreRect ?? win);
+        return focus(replace(state, { ...win, ...back, state: "normal", restoreRect: null }), win.id);
+      }
+      case "restoreUnder": {
+        const win = find(state, action.id);
+        if (!win || win.state !== "maximized") return state;
+        const size = clampRect(state.work, win.restoreRect ?? win);
+        const width = state.work.width < NARROW ? state.work.width : size.width;
+        const ratio = Math.min(Math.max(num(action.ratio, 0.5), 0), 1);
+        const rect = clampRect(state.work, {
+          x: num(action.px, 0) - ratio * width,
+          y: num(action.py, 0) - 24,
+          width,
+          height: size.height,
+        });
+        return focus(replace(state, { ...win, ...rect, state: "normal", restoreRect: null }), win.id);
       }
       case "snap": {
         const win = find(state, action.id);
         if (!win) return state;
         const rect = half(state.work, action.side === "right" ? 1 : 0);
-        return focus(replace(state, { ...win, ...rect }), action.id);
+        return focus(replace(state, { ...win, ...rect, state: "normal", restoreRect: null }), action.id);
       }
       case "sideBySide": {
         const a = find(state, action.a);
         const b = find(state, action.b);
         if (!a || !b || a.id === b.id) return state;
         const next = replace(
-          replace(state, { ...a, ...half(state.work, 0) }),
-          { ...b, ...half(state.work, 1) },
+          replace(state, { ...a, ...half(state.work, 0), state: "normal", restoreRect: null }),
+          { ...b, ...half(state.work, 1), state: "normal", restoreRect: null },
         );
         return next;
       }
@@ -235,10 +305,13 @@ export function windowReducer(state: DesktopState, action: WindowAction): Deskto
         return {
           ...state,
           work,
-          windows: state.windows.map((w) => ({
-            ...w,
-            ...clampRect(work, w.x, w.y, w.width, w.height),
-          })),
+          windows: state.windows.map((w) => {
+            if (w.state === "maximized" || (w.state === "minimized" && w.restoreRect)) {
+              return { ...w, ...fullRect(work) };
+            }
+            if (w.state === "minimized") return w;
+            return { ...w, ...clampRect(work, w) };
+          }),
         };
       }
       default:

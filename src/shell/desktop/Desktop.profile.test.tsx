@@ -7,6 +7,7 @@ import type { Clock } from "../../core/time/clock";
 import { DEMO_GENOMES } from "../../demo/genomes";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
+import { openLauncher } from "./testing/launcher";
 import { appTitle } from "./app-identity";
 import { Desktop } from "./Desktop";
 
@@ -82,14 +83,14 @@ describe("Desktop profile flow", () => {
     for (let i = 0; i < DEMO_GENOMES.length; i++) expect(dockLabels()).not.toContain(demoTile(i));
     expect(dockLabels()).toContain(t("dock.settings"));
     await screen.findByText(t("profile.born.title"));
-    expect(document.activeElement).toBe(screen.getByLabelText(t("request-bar.label")));
+    expect(document.activeElement).toBe(await openLauncher());
   });
 
   it("sends the Own_Profile id in a birth request", async () => {
     render(<Desktop week={null} clock={at(9)} />);
     await startOwn();
     const own = profile();
-    fireEvent.change(screen.getByLabelText(t("request-bar.label")), { target: { value: "a reading log" } });
+    fireEvent.change(await openLauncher(), { target: { value: "a reading log" } });
     await press(t("request-bar.submit"));
     await waitFor(() => expect(birthBodies).toHaveLength(1));
     expect(birthBodies[0]!.profileId).toBe(own);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Translator } from "../../i18n/translate";
 import type { LookHost } from "./look-host";
-import { rejectionSentence, rejectionTitle } from "./rejection-text";
+import { askOutcomeText, type Outcome } from "./ask-outcome";
 
 export const ASK_MAX_LENGTH = 500;
 
@@ -9,12 +9,6 @@ export interface AskMutationProps {
   t: Translator;
   locale: string;
   host: Pick<LookHost, "ask">;
-}
-
-interface Outcome {
-  title: string;
-  reason: string;
-  stillWorks: boolean;
 }
 
 const FOCUS =
@@ -42,21 +36,7 @@ export function AskMutation({ t, locale, host }: AskMutationProps) {
     setWaiting(true);
     let next: Outcome | null = null;
     try {
-      const result = await host.ask(request);
-      if (result.kind === "rejected") {
-        next = {
-          title: rejectionTitle(result.reason, t),
-          reason: rejectionSentence(result.reason, t, locale),
-          stillWorks: false,
-        };
-      } else if (result.kind === "error") {
-        const code = result.code.replaceAll("_", "-");
-        next = {
-          title: t(`visual.error.${code}.title`),
-          reason: t(`visual.error.${code}.reason`),
-          stillWorks: result.code === "daily_cap_reached" || result.code === "cache_only",
-        };
-      }
+      next = askOutcomeText(await host.ask(request), t, locale);
     } catch {
       next = { title: t("visual.error.failed.title"), reason: t("visual.error.failed.reason"), stillWorks: false };
     }

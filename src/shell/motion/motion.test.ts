@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   animateBlockIn,
   animateExtinction,
+  animateIconAppear,
   animateMitosis,
   animateWindowClose,
   animateWindowOpen,
@@ -56,6 +57,26 @@ describe("animateWindowOpen", () => {
     const [, from] = spy.mock.calls[0] as unknown as [unknown, gsap.TweenVars];
     expect(from).toEqual({ opacity: 0 });
     expect(from).not.toHaveProperty("scale");
+  });
+});
+
+describe("animateIconAppear", () => {
+  it("scales from 0.9 and fades in with the genome duration", () => {
+    mockMatchMedia(false);
+    const spy = vi.spyOn(gsap, "fromTo");
+    animateIconAppear(el, 200);
+    const [, from, to] = spy.mock.calls[0] as unknown as [unknown, gsap.TweenVars, gsap.TweenVars];
+    expect(from).toEqual({ scale: 0.9, opacity: 0 });
+    expect(to).toMatchObject({ scale: 1, opacity: 1, duration: 0.2, ease: MOTION_EASE });
+  });
+
+  it("is a fade only under reduced motion", () => {
+    mockMatchMedia(true);
+    const spy = vi.spyOn(gsap, "fromTo");
+    animateIconAppear(el, 200);
+    const [, from, to] = spy.mock.calls[0] as unknown as [unknown, gsap.TweenVars, gsap.TweenVars];
+    expect(from).toEqual({ opacity: 0 });
+    expect(to).toMatchObject({ opacity: 1 });
   });
 });
 

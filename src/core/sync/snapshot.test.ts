@@ -35,7 +35,18 @@ const snap = (entries: Entry[], collections: CollectionSchema[] = [notes]): Sync
 const entryOf = (s: SyncSnapshot, id: string) => s.entries.find((e) => e.id === id);
 
 describe("buildSnapshot", () => {
-  const names = ["apps", "unborn", "pieces", "specimens", "hybrids", "notes", "sync-journal", "demo-week", "news"];
+  const names = [
+    "apps",
+    "unborn",
+    "pieces",
+    "specimens",
+    "hybrids",
+    "notes",
+    "desktop-icons",
+    "sync-journal",
+    "demo-week",
+    "news",
+  ];
   const collections: CollectionSchema[] = names.map((name) => ({
     name,
     fields: ["v"],
@@ -50,7 +61,7 @@ describe("buildSnapshot", () => {
     expect(included).not.toContain("sync-journal");
     expect(included).not.toContain("demo-week");
     expect(included).not.toContain("news");
-    for (const name of ["apps", "unborn", "pieces", "specimens", "hybrids", "notes"]) {
+    for (const name of ["apps", "unborn", "pieces", "specimens", "hybrids", "notes", "desktop-icons"]) {
       expect(included).toContain(name);
       expect(s.entries.some((e) => e.collection === name)).toBe(true);
     }

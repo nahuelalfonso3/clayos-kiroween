@@ -65,6 +65,18 @@ const MotionSchema = z.strictObject({
   durationMs: z.number().min(0),
 });
 
+/**
+ * The wallpaper genes. Types are checked here; the allowed values (kinds,
+ * patterns, angle range, color form) are checked in `gene-bounds.ts`.
+ */
+export const WallpaperSchema = z.strictObject({
+  kind: z.string(),
+  from: z.string(),
+  to: z.string(),
+  angle: z.number(),
+  pattern: z.string(),
+});
+
 export const VisualGenomeSchema = z.strictObject({
   format: z.literal(1),
   /** `visual-<name>`, for example `visual-arcilla-viva`. */
@@ -78,6 +90,8 @@ export const VisualGenomeSchema = z.strictObject({
   type: TypeSchema,
   shape: ShapeSchema,
   motion: MotionSchema,
+  /** Optional; a genome without it reads as `DEFAULT_WALLPAPER`. */
+  wallpaper: WallpaperSchema.exactOptional(),
   /** Locked gene paths, for example `type` or `shape.radius`. */
   locked: z.array(z.string()),
   /** One sentence on why this look exists. */

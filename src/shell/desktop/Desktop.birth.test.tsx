@@ -6,6 +6,7 @@ import { fixedClock } from "../../core/time/clock";
 import { DEMO_GENOMES } from "../../demo/genomes";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
+import { openLauncher } from "./testing/launcher";
 import { Desktop } from "./Desktop";
 
 const t = createTranslator(en);
@@ -52,7 +53,7 @@ afterEach(() => {
 
 async function ask(text: string): Promise<void> {
   await waitFor(() => expect(document.querySelector('[data-store-ready="true"]')).not.toBeNull());
-  fireEvent.change(screen.getByLabelText(t("request-bar.label")), { target: { value: text } });
+  fireEvent.change(await openLauncher(), { target: { value: text } });
   fireEvent.click(screen.getByRole("button", { name: t("request-bar.submit") }));
 }
 const dockLabels = () =>

@@ -8,6 +8,7 @@ import { DEMO_PROFILE_ID, isOwnProfileId } from "../../core/store";
 import { fixedClock } from "../../core/time/clock";
 import en from "../../i18n/en.json";
 import { createTranslator } from "../../i18n/translate";
+import { openLauncher } from "./testing/launcher";
 import { appTitle } from "./app-identity";
 import { Desktop } from "./Desktop";
 
@@ -97,7 +98,7 @@ describe("the demo Profile with the Simulated_Week", () => {
     render(<Desktop week={week} clock={clock} />);
     await ready();
     await waitFor(() => expect(dockLabels()).toContain(tile(aliveSpecies[0]!)));
-    fireEvent.change(screen.getByLabelText(t("request-bar.label")), { target: { value: "bring it back as new" } });
+    fireEvent.change(await openLauncher(), { target: { value: "bring it back as new" } });
     await press(t("request-bar.submit"));
     const freeId = `${fossil.species}-2-v1`;
     await waitFor(() => expect(document.querySelector(`[data-window-id="${freeId}"]`)).not.toBeNull());

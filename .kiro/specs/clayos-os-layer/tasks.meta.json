@@ -1,0 +1,774 @@
+{
+  "pbtResults": {
+    "1.2 Write property test for the icon layout": {
+      "status": "passed",
+      "lastRunTimestamp": 1796332053970
+    },
+    "4.2 Write property test for Window_State": {
+      "status": "passed",
+      "lastRunTimestamp": 1796333049005
+    }
+  },
+  "executionHistory": {
+    "1.1 Implement `src/shell/desktop/icon-layout.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929497
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331936276
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331981442
+      }
+    ],
+    "1.2 Write property test for the icon layout": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929547
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332011529
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332095147
+      }
+    ],
+    "1.3 Write example tests for the icon layout": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929577
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332011608
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332095917
+      }
+    ],
+    "2.1 Add the `desktop-icons` collection and `src/shell/desktop/icon-layout-store.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929612
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332012359
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332096686
+      }
+    ],
+    "2.2 Implement `src/shell/desktop/double-press.ts` and the icon appear animation": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929650
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332012877
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332097443
+      }
+    ],
+    "2.3 Implement `src/shell/desktop/useIconLayout.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929678
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332213533
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332268140
+      }
+    ],
+    "2.4 Implement `src/shell/desktop/DesktopIcon.tsx` and `src/shell/desktop/DesktopIcons.tsx`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929711
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332296774
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332374035
+      }
+    ],
+    "2.5 Wire the Desktop_Icons into `src/shell/desktop/ProfileDesktop.tsx`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929752
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332374616
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332496017
+      }
+    ],
+    "2.6 Write example tests for the Desktop_Icons": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929785
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332496281
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332776208
+      }
+    ],
+    "3. Checkpoint - Desktop icons": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929818
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332776744
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332860900
+      }
+    ],
+    "4.1 Extend `src/shell/desktop/window-manager.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929849
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332893809
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332967410
+      }
+    ],
+    "4.2 Write property test for Window_State": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929884
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332996449
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333077928
+      }
+    ],
+    "4.3 Write example tests for the window manager": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929918
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332997242
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333078648
+      }
+    ],
+    "5.1 Update `src/shell/desktop/useWindowManager.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331929958
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332997692
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333077070
+      }
+    ],
+    "5.2 Add the controls to `TitleBar.tsx`, `WindowMenu.tsx` and `WindowFrame.tsx` in `src/shell/desktop/`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930046
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333164721
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333247471
+      }
+    ],
+    "5.3 Show minimized apps in `src/shell/dock/Dock.tsx` and `src/shell/dock/AppTile.tsx`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930078
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333278440
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333319920
+      }
+    ],
+    "5.4 Wire Window_State into `src/shell/desktop/ProfileDesktop.tsx`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930112
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333320090
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333437557
+      }
+    ],
+    "5.5 Write example tests for the window controls": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930144
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333438336
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333560124
+      }
+    ],
+    "6. Checkpoint - window management": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930177
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333560620
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333639991
+      }
+    ],
+    "7.1 Implement `src/core/visual/look-intent.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930210
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333670603
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333721967
+      }
+    ],
+    "7.2 Implement `src/shell/launcher/launcher-model.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930234
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333812662
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333852625
+      }
+    ],
+    "7.3 Write example tests for look intent and the launcher model": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930262
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333885553
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333971878
+      }
+    ],
+    "8.1 Move `askOutcomeText` into `src/shell/visual-dna/ask-outcome.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930294
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333671401
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333722672
+      }
+    ],
+    "8.2 Extend `src/shell/request-bar/RequestBar.tsx` and the Evolution lab": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930327
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333672120
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333723681
+      }
+    ],
+    "8.3 Implement `src/shell/launcher/Launcher.tsx`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930360
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333886015
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333972672
+      }
+    ],
+    "8.4 Write the shared `openLauncher()` test helper": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930390
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333973330
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334067768
+      }
+    ],
+    "8.5 Adopt `openLauncher()` in the six Desktop test files that type into the Request_Bar": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930416
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334068318
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334141557
+      }
+    ],
+    "8.6 Wire the Launcher into the desktop": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930443
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334142223
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334384954
+      }
+    ],
+    "8.7 Write example tests for the Launcher": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930476
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334385775
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334495087
+      }
+    ],
+    "9. Checkpoint - Launcher": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930500
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334495853
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334682467
+      }
+    ],
+    "10.1 Add the wallpaper genes to the visual schema, genes and bounds": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930542
+      },
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334714657
+      }
+    ],
+    "10.2 Implement `src/core/visual/wallpaper.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930569
+      }
+    ],
+    "10.3 Add the wallpaper check to `src/core/visual/acceptance.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930601
+      }
+    ],
+    "10.4 Write property test for wallpaper legibility": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930633
+      }
+    ],
+    "10.5 Write example tests for the wallpaper core": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930668
+      }
+    ],
+    "11.1 Apply the wallpaper to the desktop": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930713
+      }
+    ],
+    "11.2 Add the Wallpaper tile to the Visual DNA window": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930751
+      }
+    ],
+    "11.3 Write example tests for drawing and editing the wallpaper": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930793
+      }
+    ],
+    "12.1 Add a wallpaper to each shipped look": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930829
+      }
+    ],
+    "12.2 Describe the Wallpaper_Genes in `src/pages/api/_visual/prompt.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930868
+      }
+    ],
+    "12.3 Check wallpapers in `scripts/validate.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930900
+      }
+    ],
+    "12.4 Write example tests for the shipped wallpapers, the prompt and validation": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930932
+      }
+    ],
+    "12.5 Re-run the Simulated_Week with the recorded seed": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930960
+      }
+    ],
+    "13. Checkpoint - wallpapers": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331930994
+      }
+    ],
+    "14.1 Add `clock` to the kit types, the time zones and the genome schema": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931029
+      }
+    ],
+    "14.2 Implement `src/kit/clock/clock-face.ts`": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931060
+      }
+    ],
+    "14.3 Write property test for the clock face": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931094
+      }
+    ],
+    "14.4 Write example tests for the clock genome rules": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931127
+      }
+    ],
+    "15.1 Implement `src/kit/clock/Clock.tsx` and register it": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931161
+      }
+    ],
+    "15.2 Pass visibility and locale through the renderer": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931195
+      }
+    ],
+    "15.3 Add the clock to the birth, mutation and piece prompts": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931226
+      }
+    ],
+    "15.4 Document the clock in the open genome standard": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931259
+      }
+    ],
+    "15.5 Write example tests for the Clock_Piece": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931340
+      }
+    ],
+    "16. Checkpoint - Clock_Piece": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931381
+      }
+    ],
+    "17.1 Audit the new strings and controls": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931409
+      }
+    ],
+    "17.2 Write example tests for the strings and accessibility rules": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931443
+      }
+    ],
+    "18. Write the README section \"The desktop\"": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931476
+      }
+    ],
+    "19. Extend the Demo_Keeper checks": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931510
+      }
+    ],
+    "20. Final checkpoint - Demo_Keeper and clean build": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796331931544
+      }
+    ],
+    "1. Build the Icon_Grid and placement rules (Desktop_Icons core)": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332095990
+      }
+    ],
+    "2. Put the Desktop_Icons on the Work_Area (Desktop_Icons shell)": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796332776247
+      }
+    ],
+    "4. Add Window_State to the window manager (window management core)": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333078737
+      }
+    ],
+    "5. Give windows real controls (window management shell)": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333560159
+      }
+    ],
+    "7. Detect look requests and rank results (Launcher core)": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796333971913
+      }
+    ],
+    "8. Replace the Request_Bar with the Launcher (Launcher shell)": [
+      {
+        "executionId": "ab7054f2-2d18-49ff-8a66-b369cdc25ba2",
+        "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
+        "timestamp": 1796334495120
+      }
+    ]
+  }
+}
