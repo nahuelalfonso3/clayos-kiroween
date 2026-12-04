@@ -38,6 +38,8 @@ export interface RequestBarProps {
   readonly onQueryChange?: (text: string) => void;
   /** Called for ArrowUp, ArrowDown and Enter in the field; the handler may preventDefault to claim the key. */
   readonly onKeyNav?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  /** "bar" (default) is the pill with chips; "launcher" is the borderless field row inside the Launcher card. */
+  readonly variant?: "bar" | "launcher";
 }
 
 /** Lets the New_App_Tile move focus into the field. */
@@ -52,8 +54,18 @@ const SUGGESTION_KEYS = [
   "request-bar.suggestion-3",
 ] as const;
 
+/** The Suggestion_Chip keys in order, with the piece suggestion when its demo is ready. */
+export function suggestionKeys(): readonly (typeof SUGGESTION_KEYS)[number][] | readonly string[] {
+  return PIECE_DEMO_READY ? [...SUGGESTION_KEYS, "request-bar.suggestion-piece"] : SUGGESTION_KEYS;
+}
+
+/** The English request sent for a suggestion key, so the Response_Cache matches in every language. */
+export function suggestionRequestText(key: string, fallback: string): string {
+  return (en as Record<string, string>)[key] ?? fallback;
+}
+
 export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function RequestBar(
-  { clock, onRequest, speech, autoFocus, onQueryChange, onKeyNav },
+  { clock, onRequest, speech, autoFocus, onQueryChange, onKeyNav, variant = "bar" },
   ref,
 ) {
   const { t, lang } = useI18n();
@@ -104,6 +116,66 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
     onRequest({ text, source: "typed", at: clock.now() });
     setValue("");
   };
+
+  if (variant === "launcher") {
+    return (
+      <div className="font-ui text-ink">
+        <form
+          onSubmit={submit}
+          className="relative flex h-14 items-center gap-3 px-4 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border focus-within:after:h-0.5 focus-within:after:bg-accent"
+        >
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="shrink-0 text-muted"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            ref={inputRef}
+            type="text"
+            value={value}
+            maxLength={MAX_LENGTH}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (onKeyNav && (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Enter")) onKeyNav(e);
+            }}
+            placeholder={t("request-bar.placeholder")}
+            aria-label={t("request-bar.label")}
+            className="h-11 min-w-0 flex-1 bg-transparent text-[17px] text-ink placeholder:text-muted focus:outline-none focus-visible:outline-none"
+          />
+          {adapter ? (
+            <VoiceButton
+              variant="ghost"
+              listening={voice.phase === "listening"}
+              onPress={() => handleVoice({ kind: "press", field: valueRef.current })}
+            />
+          ) : null}
+          {value.trim() !== "" ? (
+            <button
+              type="submit"
+              className="h-8 shrink-0 rounded-control bg-accent px-3 text-[13px] text-on-accent"
+            >
+              {t("request-bar.submit")}
+            </button>
+          ) : null}
+        </form>
+        {voice.phase === "idle" && voice.error ? (
+          <p role="status" className="truncate px-4 py-2 text-[13px] text-muted">
+            {t(`voice.error.${voice.error}`)}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex w-[min(640px,calc(100vw-32px))] flex-col gap-2 font-ui text-ink">

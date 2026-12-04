@@ -8,9 +8,11 @@ import { useI18n } from "../i18n/I18nProvider";
 export interface VoiceButtonProps {
   readonly listening: boolean;
   readonly onPress: () => void;
+  /** "ghost" is the 36px icon button used inside the Launcher. */
+  readonly variant?: "bar" | "ghost";
 }
 
-export function VoiceButton({ listening, onPress }: VoiceButtonProps) {
+export function VoiceButton({ listening, onPress, variant = "bar" }: VoiceButtonProps) {
   const { t } = useI18n();
   const tooltipId = useId();
   const label = listening ? t("voice.stop") : t("voice.start");
@@ -23,7 +25,11 @@ export function VoiceButton({ listening, onPress }: VoiceButtonProps) {
         aria-pressed={listening}
         aria-describedby={tooltipId}
         title={t("voice.tooltip")}
-        className="relative grid size-11 shrink-0 place-items-center rounded-full text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className={`relative grid shrink-0 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          variant === "ghost"
+            ? `size-9 rounded-control ${listening ? "bg-accent text-on-accent" : "text-ink hover:bg-accent-soft"}`
+            : "size-11 rounded-full text-ink"
+        }`}
       >
         {listening ? (
           <span

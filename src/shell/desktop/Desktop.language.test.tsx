@@ -118,7 +118,7 @@ describe("Desktop live language switch (Requirements 6.2 to 6.5)", () => {
 
     // Request_Bar in Spanish.
     expect(await openLauncher({ label: tes("request-bar.label"), newAppLabel: tes("dock.new-app") })).not.toBeNull();
-    expect(screen.getByRole("button", { name: tes("request-bar.submit") })).not.toBeNull();
+    expect(screen.getByRole("option", { name: tes("request-bar.suggestion-1") })).not.toBeNull();
 
     // A Notification posted after the switch is in Spanish.
     rerender(tree({ device, boot, week: null, unsaved: true }));
@@ -141,7 +141,7 @@ describe("Desktop live language switch (Requirements 6.2 to 6.5)", () => {
     await switchToSpanish();
 
     await openLauncher({ label: es["request-bar.label"], newAppLabel: es["dock.new-app"] });
-    fireEvent.click(screen.getByRole("button", { name: es["request-bar.suggestion-1"] }));
+    fireEvent.click(screen.getByRole("option", { name: es["request-bar.suggestion-1"] }));
 
     expect(onRequest).toHaveBeenCalledOnce();
     expect(onRequest.mock.calls[0]![0]).toMatchObject({ text: en["request-bar.suggestion-1"], source: "suggestion" });

@@ -1104,6 +1104,64 @@
         "chatSessionId": "sess_7c06f062-2f90-4666-b5a3-2b3aa65d1d89",
         "timestamp": 1796337164580
       }
+    ],
+    "21.1 Make the Launcher one Spotlight-style card": [
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796346632640
+      },
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796346641746
+      },
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796346899604
+      }
+    ],
+    "21.2 Update the tests to the new Launcher": [
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796346632705
+      },
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796346944014
+      },
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796347029462
+      }
+    ],
+    "21.3 Checkpoint - Launcher panel": [
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796346632755
+      },
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796347030162
+      },
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796347142346
+      }
+    ],
+    "21. Redesign the Launcher as one panel (a user test on the live site found it ugly)": [
+      {
+        "executionId": "e27daa13-152f-4238-bae4-365f8b92f22d",
+        "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
+        "timestamp": 1796347142398
+      }
     ]
   }
 }

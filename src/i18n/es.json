@@ -581,6 +581,12 @@
   "launcher.look": "Cambiar el aspecto: “{text}”",
   "launcher.looking": "Buscando un aspecto nuevo…",
   "launcher.unborn": "Especie no nacida: {request}",
+  "launcher.section.suggestions": "Sugerencias",
+  "launcher.section.apps": "Apps",
+  "launcher.section.unborn": "Especies no nacidas",
+  "launcher.hint.move": "moverse",
+  "launcher.hint.open": "abrir",
+  "launcher.hint.close": "cerrar",
   "clock.zone": "{label}: {time}",
   "clock.empty": "Aún no hay un reloj que mostrar."
 }

@@ -581,6 +581,12 @@
   "launcher.look": "Change the look: “{text}”",
   "launcher.looking": "Looking for a new look…",
   "launcher.unborn": "Unborn species: {request}",
+  "launcher.section.suggestions": "Suggestions",
+  "launcher.section.apps": "Apps",
+  "launcher.section.unborn": "Unborn species",
+  "launcher.hint.move": "move",
+  "launcher.hint.open": "open",
+  "launcher.hint.close": "close",
   "clock.zone": "{label}: {time}",
   "clock.empty": "No clock to show yet."
 }

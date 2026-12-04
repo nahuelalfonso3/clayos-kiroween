@@ -379,6 +379,31 @@ A few points fixed here because the existing code and the build order need them:
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 1.2, 1.3, 8.2, 8.3_
 
+- [x] 21. Redesign the Launcher as one panel (a user test on the live site found it ugly)
+  - [x] 21.1 Make the Launcher one Spotlight-style card
+    - Problems seen on the live site: two focus rings at once (the global `:focus-visible` outline on the input inside the form's `focus-within` outline), the field still looks like the old 64px pill, the Suggestion_Chips wrap into a centered pyramid floating on the wallpaper with no container, the results sit in a second floating card, and the judge tour and notifications stay undimmed above the overlay
+    - `src/shell/launcher/Launcher.tsx`: the dialog is ONE card: `bg-surface`, 1px `border-border`, `rounded-window`, `shadow-(--clay-shadow-window)`, `overflow-hidden`, width `min(640px, calc(100vw - 32px))`, its top at 18vh. The overlay is `color-mix(in srgb, var(--clay-color-ink) 32%, transparent)` with `backdrop-blur-sm`, and its z-index sits above the Top_Bar, the notifications and the Judge_Tour card
+    - `src/shell/request-bar/RequestBar.tsx`: add `variant?: "bar" | "launcher"` (default `"bar"` keeps today's markup); the Launcher passes `"launcher"`, which renders a field row with no pill, no border, no shadow, no outline and no chips: 56px tall, `px-4`, `gap-3`; a 20px magnifier icon (inline stroke SVG, 1.8px stroke, `text-muted`) in place of the clay dot; the input fills the row at 17px; the Voice_Button becomes a 36px ghost icon button (`rounded-control`, `hover:bg-accent-soft`, listening: `bg-accent text-on-accent`); "Grow it" becomes a compact 32px button (`rounded-control bg-accent text-on-accent text-[13px] px-3`) shown only while the field holds text. Enter still submits
+    - One focus indicator only: the input itself draws no outline (`focus:outline-none`, `focus-visible:outline-none`), the form drops `focus-within:outline-*`, and the 1px divider under the field row turns into a 2px `accent` line while the field has focus (`focus-within`). Every other control keeps the global focus-visible ring
+    - The body sits under the divider in the same card: padding 8px, `max-h-[min(60vh,480px)]`, scrolls. All rows share one style: min height 44px, `rounded-control`, `px-3`, `gap-3`, a 28px square leading badge, the label at 15px `text-ink`, active row `bg-accent-soft`
+      - Empty field: a section label (Geist Mono 12px, uppercase, `tracking-[0.06em]`, `text-muted`, `px-3 pt-2 pb-1`) "Suggestions", then one row per Suggestion_Chip (the same keys, including the piece suggestion when `PIECE_DEMO_READY`, sending the same English request with `source: "suggestion"`) with a `bg-accent-soft text-accent` badge holding a small seed icon. When the person has apps, a second section "Apps" lists up to 6 in Dock_Order, each with the app's two-letter serif monogram badge (as on its Dock tile); choosing one opens it
+      - Typed field: today's results as the same rows: apps with the monogram badge, unborn species with a dashed `border-fossil` badge and `text-muted italic`, and the grow or look action with an accent badge (seed icon for grow, palette icon for look); section labels "Apps" and "Unborn species" only when that section has rows
+      - Looking and the Ask_Outcome show inside the body as a row-sized block, never as separate floating cards
+    - Keyboard: Arrow keys move through every row of the body, suggestions and apps included when the field is empty; Enter activates the active row, or submits the field when no row is active; Escape closes and returns focus (unchanged)
+    - Footer on wide screens with a fine pointer only (hidden under 640px and under `pointer: coarse`): 36px, top border, `px-4`, Geist Mono 12px `text-muted`, right-aligned hints "↑↓ move · ↵ open · esc close" with each key glyph in a small keycap (`rounded-[4px] border border-border px-1`)
+    - Under 640px the same card is the bottom sheet: rounded top corners only, field row first, body scrolls, no footer, bottom padding `env(safe-area-inset-bottom)`
+    - Motion: the card fades in and scales from 0.98 over 160ms (CSS transition is fine); under `prefers-reduced-motion` it only fades
+    - New strings in `src/i18n/en.json` and `src/i18n/es.json` together: `launcher.section.suggestions` ("Suggestions" / "Sugerencias"), `launcher.section.apps` ("Apps" / "Apps"), `launcher.section.unborn` ("Unborn species" / "Especies no nacidas"), `launcher.hint.move` ("move" / "moverse"), `launcher.hint.open` ("open" / "abrir"), `launcher.hint.close` ("close" / "cerrar")
+    - Only theme tokens; every text pair passes AA on `surface` and on `accent-soft` in arcilla-viva, dusk and library; never a custom cursor
+    - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.7, 7.3_
+  - [x] 21.2 Update the tests to the new Launcher
+    - `src/shell/launcher/Launcher.test.tsx`, the RequestBar tests, `src/shell/desktop/Desktop.tour.test.tsx` and the i18n catalog tests: the field has focus on open; the input carries no outline class and the form no `focus-within:outline` class; with an empty field the suggestions are `role="option"` rows inside the listbox (not chip buttons) and Arrow keys reach them; Enter on a suggestion row sends its English request with `source: "suggestion"`; typing still lists apps, unborn species and the action; Escape closes and returns focus; the "bar" variant of RequestBar still renders its chips
+    - _Requirements: 4.2, 4.3, 4.4, 4.5_
+  - [x] 21.3 Checkpoint - Launcher panel
+    - `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set.
+    - Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 4.3, 8.3_
+
 ## Notes
 
 - Every task is required, tests included, matching Specs 4 to 8: no task carries the optional `*` marker.
@@ -433,7 +458,10 @@ A few points fixed here because the existing code and the build order need them:
     { "id": 37, "tasks": ["17.1"] },
     { "id": 38, "tasks": ["17.2"] },
     { "id": 39, "tasks": ["18", "19"] },
-    { "id": 40, "tasks": ["20"] }
+    { "id": 40, "tasks": ["20"] },
+    { "id": 41, "tasks": ["21.1"] },
+    { "id": 42, "tasks": ["21.2"] },
+    { "id": 43, "tasks": ["21.3"] }
   ]
 }
 ```

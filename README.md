@@ -6,7 +6,7 @@ Every operating system gives everyone the same apps. ClayOS grows its own for yo
 
 Built for Kiroween 2026 (Frankenstein category) with [Kiro](https://kiro.dev): an OS stitched to Darwinian evolution, with an LLM as the mutation operator.
 
-> Work in progress. Live demo, video and full write-up coming before December 4, 2026.
+> **Live demo:** [clayos-kiroween.vercel.app](https://clayos-kiroween.vercel.app). Demo video coming before December 4, 2026.
 
 ## The desktop
 

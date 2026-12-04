@@ -25,7 +25,12 @@ These numbers also feed the "How Kiro built ClayOS" section of the write-up.
 | 8 · extras | requirements, design and tasks (requirements drafted outside Kiro because typed input wasn't available that day, and the file says so; design and tasks by Kiro; one start on Auto cancelled) | Claude Opus 5.5 (High effort) | 64 | 2,337 |
 | 8 · extras | tasks 1 to 19 in four runs (Kiro closed once mid-run): hybrids, Español, voice requests, model-written pieces in a sandbox, end-to-end encrypted phone sync, README and a demo-keeper run with every check passing; task 19.0 was added after a real recording hit the 4,096-token output limit: 258 test files, 2,815 tests passing | Claude Sonnet 5.5 (Medium effort) | 109 (runs 2 to 4; run 1 not shown) | 2,446 |
 | 8 · extras | task 20: two fixes found by opening the build in a browser (the recorded piece bound to the wrong species, a false environment notice on first open): 2,818 tests passing | Claude Sonnet 5.5 (Medium effort) | 17 | 2,463 |
+| 8 · extras | task 21: the three decorative dots removed from every title bar, after a user test found they did nothing | Claude Sonnet 5.5 (Medium effort) | 5 | 2,468 |
+| 8 · extras | task 22: born apps compose their own layout from new kit options instead of copying a template, with a variety check over many births | Claude Sonnet 5.5 (Medium effort) | 19 | 2,488 |
+| 9 · os-layer | requirements, design and tasks (requirements drafted outside Kiro, after a user test said ClayOS didn't feel like an operating system; design and tasks by Kiro) | Claude Opus 5.5 (High effort) | 88 | 2,575 |
+| 9 · os-layer | 20 tasks in one pass (1 h 45 min): desktop icons, minimize and maximize, the Launcher (Cmd+K) in place of the request bar, CSS wallpapers in the visual genome, the clock piece, strings and accessibility, README and a demo-keeper run: 284 test files | Claude Sonnet 5.5 (Medium effort) | 188 | 2,763 |
+| 9 · os-layer | task 21: the Launcher redesigned as one Spotlight-style card, after a user test found it ugly: 284 test files, 3,077 tests passing | Claude Sonnet 5.5 (Medium effort) | 9 | 2,773 |
 
 Spec 8's first run (tasks 1 to 12, 1 h 31 min) ended when Kiro closed and showed no credit estimate, so the totals above leave it out.
 
-Remaining: about 1,537, less whatever that first run used.
+Remaining: about 1,227, less whatever that first run used.

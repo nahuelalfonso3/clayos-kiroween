@@ -102,14 +102,53 @@ describe("the Launcher component", () => {
   }
   const type = (text: string) => fireEvent.change(field(), { target: { value: text } });
 
-  it("focuses the field and shows the chips and the Voice_Button", () => {
+  const suggestionLabels = ["request-bar.suggestion-1", "request-bar.suggestion-2", "request-bar.suggestion-3"].map((k) =>
+    t(k),
+  );
+
+  it("focuses the field and shows the suggestion rows and the Voice_Button", () => {
     setup();
     expect(document.activeElement).toBe(field());
     expect(dialog().getAttribute("aria-modal")).toBe("true");
-    for (const key of ["request-bar.suggestion-1", "request-bar.suggestion-2", "request-bar.suggestion-3"]) {
-      expect(screen.getByRole("button", { name: t(key) })).not.toBeNull();
+    const listbox = screen.getByRole("listbox");
+    for (const label of suggestionLabels) {
+      expect(within(listbox).getByRole("option", { name: label })).not.toBeNull();
+      expect(screen.queryByRole("button", { name: label })).toBeNull();
     }
     expect(screen.getByRole("button", { name: t("voice.start") })).not.toBeNull();
+  });
+
+  it("carries one focus indicator: no outline class on the input or the form", () => {
+    setup();
+    const input = field();
+    expect(input.className).toMatch(/focus:outline-none/);
+    expect(input.className).not.toMatch(/(^|\s)(focus(-visible)?:)?outline-(?!none)/);
+    const form = input.closest("form")!;
+    expect(form.className).not.toContain("focus-within:outline");
+  });
+
+  it("reaches the suggestion rows with the Arrow keys", () => {
+    setup();
+    const options = () => within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options().some((o) => o.getAttribute("aria-selected") === "true")).toBe(false);
+    fireEvent.keyDown(field(), { key: "ArrowDown" });
+    expect(options()[0]!.getAttribute("aria-selected")).toBe("true");
+    expect(field().getAttribute("aria-activedescendant") ?? options()[0]!.id).toBe(options()[0]!.id);
+    fireEvent.keyDown(field(), { key: "ArrowDown" });
+    expect(options()[1]!.getAttribute("aria-selected")).toBe("true");
+    fireEvent.keyDown(field(), { key: "ArrowUp" });
+    expect(options()[0]!.getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("sends the English request with source suggestion on Enter over a suggestion row", () => {
+    const { props } = setup();
+    fireEvent.keyDown(field(), { key: "ArrowDown" });
+    fireEvent.keyDown(field(), { key: "Enter" });
+    expect(props.onRequest).toHaveBeenCalledTimes(1);
+    expect(props.onRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ text: en["request-bar.suggestion-1" as keyof typeof en], source: "suggestion" }),
+    );
+    expect(props.onClose).toHaveBeenCalledTimes(1);
   });
 
   it("closes on Escape and returns focus to the opener", () => {
@@ -132,13 +171,13 @@ describe("the Launcher component", () => {
     setup();
     type("s");
     const options = within(screen.getByRole("listbox")).getAllByRole("option");
-    expect(options.map((o) => o.textContent)).toEqual([
+    expect(options.map((o) => o.querySelector("span.truncate")?.textContent)).toEqual([
       "Spending",
       t("launcher.grow", { text: "s" }),
     ]);
     type("mess");
     const unbornOptions = within(screen.getByRole("listbox")).getAllByRole("option");
-    expect(unbornOptions.map((o) => o.textContent)).toEqual([
+    expect(unbornOptions.map((o) => o.querySelector("span.truncate")?.textContent)).toEqual([
       t("launcher.unborn", { request: "A messaging app for my team" }),
       t("launcher.grow", { text: "mess" }),
     ]);
@@ -212,7 +251,7 @@ describe("the Launcher component", () => {
     expect(scrim.className).toContain("max-[639px]:items-end");
     expect(dialog().className).toContain("max-[639px]:w-full");
     expect(dialog().className).toContain("env(safe-area-inset-bottom)");
-    expect(dialog().className).toContain("w-[min(640px,100vw)]");
-    expect(scrim.className).toContain("pt-[20vh]");
+    expect(dialog().className).toContain("w-[min(640px,calc(100vw-32px))]");
+    expect(scrim.className).toContain("pt-[18vh]");
   });
 });
