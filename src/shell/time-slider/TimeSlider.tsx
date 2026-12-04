@@ -238,11 +238,11 @@ export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATI
           <span id={titleId}>{t("slider.title")}</span>
           <span
             data-testid="simulated-label"
-            className="rounded-full border border-border px-3 font-mono text-[12px] uppercase text-muted">
+            className="rounded-full border border-border px-3 font-mono text-[0.75rem] uppercase text-muted">
             {t("simulated.label")}
           </span>
         </h3>
-        <p className="m-0 font-ui text-[14px] text-muted">{t("slider.subtitle")}</p>
+        <p className="m-0 font-ui text-[0.875rem] text-muted">{t("slider.subtitle")}</p>
       </header>
 
       <div className="flex items-center gap-3">
@@ -250,7 +250,7 @@ export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATI
           type="button"
           onClick={togglePlay}
           aria-pressed={playing}
-          className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-border bg-surface px-4 font-ui text-[14px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-(--clay-target) min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-border bg-surface px-4 font-ui text-[0.875rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <svg
             aria-hidden="true"
@@ -290,7 +290,7 @@ export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATI
               <option key={tick.label} value={tick.at.getTime()} label={tick.label} />
             ))}
           </datalist>
-          <ol className="m-0 flex list-none justify-between p-0 font-mono text-[12px] text-muted" aria-hidden="true">
+          <ol className="m-0 flex list-none justify-between p-0 font-mono text-[0.75rem] text-muted" aria-hidden="true">
             {ticks.map((tick) => (
               <li key={tick.label}>{tick.label}</li>
             ))}
@@ -298,13 +298,13 @@ export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATI
         </div>
       </div>
 
-      <p className="m-0 font-mono text-[13px] text-ink" aria-live="off">
+      <p className="m-0 font-mono text-[0.8125rem] text-ink" aria-live="off">
         {valueText}
       </p>
 
       <div className="flex flex-wrap items-center gap-4">
         {generation ? <LookSwatch genome={generation} label={generation.id} /> : null}
-        <span className="font-ui text-[14px] text-ink" data-testid="slider-environment">
+        <span className="font-ui text-[0.875rem] text-ink" data-testid="slider-environment">
           {t(`environment.name.${view.environment}`)}
         </span>
       </div>
@@ -319,13 +319,13 @@ export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATI
           return (
             <li key={`${event.at}-${event.kind}-${i}`} className="flex items-start gap-3">
               <EventIcon kind={event.kind} />
-              <span className="shrink-0 font-mono text-[12px] text-muted">
+              <span className="shrink-0 font-mono text-[0.75rem] text-muted">
                 {t("slider.day", { n: dayNumber(at, week) })} · {timeText(at)}
               </span>
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="font-ui text-[14px] text-ink">{t(event.key, event.values)}</span>
+                <span className="font-ui text-[0.875rem] text-ink">{t(event.key, event.values)}</span>
                 {event.kind === "mutation" && typeof event.values.hypothesis === "string" ? (
-                  <span data-testid="event-hypothesis" className="font-ui text-[13px] text-muted">
+                  <span data-testid="event-hypothesis" className="font-ui text-[0.8125rem] text-muted">
                     {t("evolution.dividing.reason", { hypothesis: event.values.hypothesis })}
                   </span>
                 ) : null}

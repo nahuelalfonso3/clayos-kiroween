@@ -40,7 +40,7 @@ export function MutateNowButton({ t, availability, onPress }: MutateNowButtonPro
         onClick={() => {
           if (!unavailable) onPress();
         }}
-        className={`flex h-11 min-w-11 max-w-[9rem] shrink-0 items-center justify-center gap-2 rounded-control px-3 font-ui text-[13px] focus-visible:outline-2 focus-visible:outline-accent ${
+        className={`flex h-11 min-w-11 max-w-[9rem] shrink-0 items-center justify-center gap-2 rounded-control px-3 font-ui text-[0.8125rem] focus-visible:outline-2 focus-visible:outline-accent ${
           unavailable ? "cursor-default text-muted" : "cursor-pointer text-accent hover:bg-accent-soft"
         }`}
       >

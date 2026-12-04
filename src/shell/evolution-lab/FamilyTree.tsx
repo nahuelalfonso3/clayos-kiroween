@@ -88,7 +88,7 @@ export function FamilyTree({ t, tree, hypothesis, selectedId, onSelect }: Family
               title={hypothesis}
             >
               <span className="shrink-0 font-display text-[26px] italic">{t("lab.i-think")}</span>
-              <span className="truncate font-ui text-[13px]">{hypothesis}</span>
+              <span className="truncate font-ui text-[0.8125rem]">{hypothesis}</span>
             </p>
           ) : null}
           {tree.nodes.map((node) => (
@@ -100,16 +100,16 @@ export function FamilyTree({ t, tree, hypothesis, selectedId, onSelect }: Family
               aria-pressed={node.id === selectedId}
               aria-label={`${node.title}. ${node.line}`}
               onClick={() => onSelect(node.id)}
-              className={`absolute flex min-h-11 cursor-pointer flex-col justify-center gap-1 rounded-[4px] px-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${NODE_STYLE[node.status]} ${node.id === selectedId ? "shadow-(--clay-shadow-window)" : ""}`}
+              className={`absolute flex min-h-(--clay-target) cursor-pointer flex-col justify-center gap-1 rounded-[4px] px-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${NODE_STYLE[node.status]} ${node.id === selectedId ? "shadow-(--clay-shadow-window)" : ""}`}
               style={{ left: x(node.column), top: y(node.row), width: NODE_W, height: NODE_H }}
             >
-              <span className="font-ui text-[15px] font-semibold">{node.title}</span>
-              <span className="font-mono text-[12px]">{node.line}</span>
+              <span className="font-ui text-[0.9375rem] font-semibold">{node.title}</span>
+              <span className="font-mono text-[0.75rem]">{node.line}</span>
             </button>
           ))}
         </div>
       </div>
-      <ul className="flex flex-wrap gap-4 font-ui text-[13px] text-muted" aria-label={t("lab.legend")}>
+      <ul className="flex flex-wrap gap-4 font-ui text-[0.8125rem] text-muted" aria-label={t("lab.legend")}>
         {(
           [
             ["alive", t("lab.legend.alive")],

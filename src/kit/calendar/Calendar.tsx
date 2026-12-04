@@ -120,7 +120,7 @@ export const Calendar: KitPieceComponent = ({
                 task.step();
                 setSelected(key);
               }}
-              className={`flex min-h-11 flex-col items-stretch gap-1 rounded-control border p-1 text-left ${
+              className={`flex min-h-(--clay-target) flex-col items-stretch gap-1 rounded-control border p-1 text-left ${
                 isSelected ? "border-accent bg-field" : "border-border bg-surface"
               } ${outside ? "text-muted" : "text-ink"}`}
             >
@@ -151,7 +151,7 @@ export const Calendar: KitPieceComponent = ({
           ) : (
             <ul className="flex flex-col">
               {selectedRecords.map((record) => (
-                <li key={record.id} className="min-h-11 border-b border-border py-2 text-sm text-ink">
+                <li key={record.id} className="min-h-(--clay-target) border-b border-border py-2 text-sm text-ink">
                   {recordLabel(record) || t("kit.calendar.untitled")}
                 </li>
               ))}

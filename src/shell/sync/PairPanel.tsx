@@ -15,7 +15,7 @@ export interface PairPanelProps {
 }
 
 const buttonClass =
-  "flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "flex min-h-(--clay-target) min-w-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[0.875rem] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** The one line that says how syncing is going, in the UI_Language. */
 export function syncStatusLine(t: Translator, locale: string, status: SyncStatus): string {
@@ -80,11 +80,11 @@ export function PairPanel({ t, locale, host, profileId, onStartOwn }: PairPanelP
   if (configured === null) {
     body = null;
   } else if (!configured) {
-    body = <p className="font-ui text-[14px] text-muted">{t("sync.not-configured")}</p>;
+    body = <p className="font-ui text-[0.875rem] text-muted">{t("sync.not-configured")}</p>;
   } else if (profileId === DEMO_PROFILE_ID) {
     body = (
       <>
-        <p className="font-ui text-[14px] text-muted">{t("sync.needs-own")}</p>
+        <p className="font-ui text-[0.875rem] text-muted">{t("sync.needs-own")}</p>
         <button type="button" className={buttonClass} onClick={onStartOwn}>
           {t("profile.start")}
         </button>
@@ -95,7 +95,7 @@ export function PairPanel({ t, locale, host, profileId, onStartOwn }: PairPanelP
       <>
         {confirmReplace ? (
           <div role="group" aria-label={t("sync.pair")} className="flex flex-col gap-3">
-            <p className="font-ui text-[14px]">{t("sync.replace.confirm")}</p>
+            <p className="font-ui text-[0.875rem]">{t("sync.replace.confirm")}</p>
             <div className="flex flex-row flex-wrap gap-3">
               <button type="button" className={buttonClass} onClick={() => void pair(true)}>
                 {t("sync.pair")}
@@ -117,19 +117,19 @@ export function PairPanel({ t, locale, host, profileId, onStartOwn }: PairPanelP
               // The SVG comes from qrSvg: paths and CSS variable colors, with an escaped label.
               dangerouslySetInnerHTML={{ __html: qr }}
             />
-            <figcaption className="font-ui text-[13px] text-muted">{t("sync.qr.warning")}</figcaption>
+            <figcaption className="font-ui text-[0.8125rem] text-muted">{t("sync.qr.warning")}</figcaption>
           </figure>
         ) : null}
-        {failed ? <p className="font-ui text-[13px] text-muted">{t("sync.status.failing.server")}</p> : null}
+        {failed ? <p className="font-ui text-[0.8125rem] text-muted">{t("sync.status.failing.server")}</p> : null}
         {view.paired ? (
           <div className="flex flex-col gap-2">
             <button type="button" className={buttonClass} onClick={() => void unpair()}>
               {t("sync.unpair")}
             </button>
-            <p className="font-ui text-[13px] text-muted">{t("sync.unpair.note")}</p>
+            <p className="font-ui text-[0.8125rem] text-muted">{t("sync.unpair.note")}</p>
           </div>
         ) : null}
-        <p role="status" className="font-mono text-[13px] text-muted">
+        <p role="status" className="font-mono text-[0.8125rem] text-muted">
           {syncStatusLine(t, locale, view.status)}
         </p>
       </>
@@ -138,7 +138,7 @@ export function PairPanel({ t, locale, host, profileId, onStartOwn }: PairPanelP
 
   return (
     <section aria-label={t("sync.title")} className="flex flex-col gap-3 border-t border-border pt-4">
-      <h3 className="font-display text-[17px]">{t("sync.title")}</h3>
+      <h3 className="font-display text-[1.0625rem]">{t("sync.title")}</h3>
       {body}
     </section>
   );
@@ -166,7 +166,7 @@ export function JoinConfirmation({ t, onConfirm, onDismiss }: JoinConfirmationPr
         <h2 id="join-title" className="font-display text-[20px] text-ink">
           {t("sync.join.title")}
         </h2>
-        <p className="font-ui text-[14px] text-muted">{t("sync.join.reason")}</p>
+        <p className="font-ui text-[0.875rem] text-muted">{t("sync.join.reason")}</p>
         <div className="flex flex-row flex-wrap gap-3">
           <button type="button" className={buttonClass} onClick={onConfirm}>
             {t("sync.join.confirm")}

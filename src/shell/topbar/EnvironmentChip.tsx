@@ -40,11 +40,11 @@ export const EnvironmentChip = forwardRef<HTMLButtonElement, EnvironmentChipProp
       aria-label={label}
       data-environment={environment}
       onClick={onToggle}
-      className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-ui text-[13px] text-ink"
+      className="flex min-h-(--clay-target) items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-ui text-[0.8125rem] text-ink"
     >
       <span data-testid="environment-dot" aria-hidden="true" className={`size-2 rounded-full ${DOT[environment]}`} />
       <span>{name}</span>
-      <span className="font-mono text-[12px] text-muted max-[479px]:hidden">{since}</span>
+      <span className="font-mono text-[0.75rem] text-muted max-[479px]:hidden">{since}</span>
       {pinned ? (
         <svg
           role="img"

@@ -19,6 +19,17 @@ describe("detectLookIntent", () => {
     ["make it feel like a library", "en"],
     ["que se sienta como el mar", "es"],
     ["modo oscuro", "es"],
+    ["make everything bigger", "en"],
+    ["I have a tremor, it's hard to tap", "en"],
+    ["my eyes are low vision", "en"],
+    ["less motion please, motion sickness", "en"],
+    ["I have dyslexia", "en"],
+    ["Letra más grande", "es"],
+    ["me cuesta leer", "es"],
+    ["tengo temblor en mis manos", "es"],
+    ["no veo bien, baja visión", "es"],
+    ["menos movimiento, me mareo", "es"],
+    ["soy sordo", "es"],
   ] as const)("%s is look", (text, lang) => {
     expect(detectLookIntent(text, lang)).toBe("look");
   });

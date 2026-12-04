@@ -3,13 +3,20 @@ import { fixturePiece, PASSING_PIECE, REJECTED_PIECES } from "../../core/pieces/
 import { PIECE_BOOTSTRAP_SCRIPT } from "./piece-bootstrap";
 import { buildPieceFrame, PIECE_CSP, PIECE_SANDBOX } from "./piece-frame";
 
+describe("piece policy (Requirement 4.3)", () => {
+  it("allows only https frames from the network, and popups", () => {
+    expect(PIECE_CSP).toBe("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src https:");
+    expect(PIECE_SANDBOX).not.toContain("allow-same-origin");
+  });
+});
+
 describe("buildPieceFrame (Requirements 9.1, 9.2)", () => {
   const frame = buildPieceFrame(PASSING_PIECE, { "--clay-color-ink": "#111111" }, "en");
 
-  it("carries only sandbox, srcdoc, title and referrerPolicy, with a bare allow-scripts sandbox", () => {
+  it("carries only sandbox, srcdoc, title and referrerPolicy, with an allow-scripts allow-popups sandbox", () => {
     expect(Object.keys(frame).sort()).toEqual(["referrerPolicy", "sandbox", "srcdoc", "title"]);
     expect(frame.sandbox).toBe(PIECE_SANDBOX);
-    expect(frame.sandbox).toBe("allow-scripts");
+    expect(frame.sandbox).toBe("allow-scripts allow-popups");
     expect(frame.referrerPolicy).toBe("no-referrer");
     expect(frame.title).toBe(PASSING_PIECE.name);
   });

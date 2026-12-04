@@ -43,7 +43,7 @@ export function TrialMeter({ t, state, trial, genomeId, locale }: TrialMeterProp
   const summary = summarize(records);
   const n = Math.min(records.length + 1, LIVE_TRIAL_TASKS);
   return (
-    <p data-testid="trial-meter" className="font-mono text-[12px] text-muted">
+    <p data-testid="trial-meter" className="font-mono text-[0.75rem] text-muted">
       {t("evolution.live.meter", {
         n,
         time: formatSeconds(summary.medianSeconds, locale),

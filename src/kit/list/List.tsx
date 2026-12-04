@@ -228,10 +228,10 @@ export const List: KitPieceComponent = ({
                     key={record.id}
                     className={
                       style === "compact"
-                        ? "flex min-h-11 items-center gap-2 border-b border-border py-0.5 text-xs"
+                        ? "flex min-h-(--clay-target) items-center gap-2 border-b border-border py-0.5 text-xs"
                         : style === "timeline"
-                          ? "relative flex min-h-11 items-center gap-3 py-1 pl-4"
-                          : "flex min-h-11 items-center gap-3 border-b border-border py-1"
+                          ? "relative flex min-h-(--clay-target) items-center gap-3 py-1 pl-4"
+                          : "flex min-h-(--clay-target) items-center gap-3 border-b border-border py-1"
                     }
                   >
                     {style === "timeline" ? (
@@ -257,7 +257,7 @@ export const List: KitPieceComponent = ({
                         type="button"
                         aria-label={`${t("kit.remove")}: ${label}`}
                         onClick={() => remove(record, label)}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control text-muted"
+                        className="inline-flex min-h-(--clay-target) min-w-11 items-center justify-center rounded-control text-muted"
                       >
                         <Icon name="x" size={16} />
                       </button>
@@ -273,7 +273,7 @@ export const List: KitPieceComponent = ({
         <div
           key={item.record.id}
           role="status"
-          className="flex items-center justify-between gap-3 rounded-control bg-field px-3 min-h-11"
+          className="flex items-center justify-between gap-3 rounded-control bg-field px-3 min-h-(--clay-target)"
         >
           <span className="min-w-0 truncate text-sm text-muted">
             {t("kit.list.removed", { label: item.label })}
@@ -281,7 +281,7 @@ export const List: KitPieceComponent = ({
           <button
             type="button"
             onClick={() => undo(item)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-sm text-ink"
+            className="inline-flex min-h-(--clay-target) items-center gap-2 rounded-control px-2 text-sm text-ink"
           >
             <Icon name="undo" size={16} />
             {t("kit.undo")}

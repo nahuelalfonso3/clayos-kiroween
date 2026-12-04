@@ -33,7 +33,7 @@ export function VisualDnaWindow({ host, t, locale, narrow }: VisualDnaWindowProp
 
   const preview: ReactNode = <LivePreview key="preview" t={t} previewed={model.previewed} />;
   const why: ReactNode = (
-    <p key="why" data-testid="visual-why" className="font-ui text-[15px] text-muted">
+    <p key="why" data-testid="visual-why" className="font-ui text-[0.9375rem] text-muted">
       <strong className="font-semibold text-ink">{t("visual.why.label")}</strong> · {model.why}
     </p>
   );
@@ -76,9 +76,9 @@ export function VisualDnaWindow({ host, t, locale, narrow }: VisualDnaWindowProp
       className="flex h-full flex-col gap-8 overflow-y-auto bg-ground p-6 text-ink"
     >
       <header className="flex max-w-2xl flex-col gap-3">
-        <p className="font-mono text-[13px] tracking-widest text-muted uppercase">{t("visual.eyebrow")}</p>
+        <p className="font-mono text-[0.8125rem] tracking-widest text-muted uppercase">{t("visual.eyebrow")}</p>
         <h1 className="font-display text-[46px] leading-none">{t("visual.title")}</h1>
-        <p className="font-ui text-[15px] text-muted">{t("visual.intro")}</p>
+        <p className="font-ui text-[0.9375rem] text-muted">{t("visual.intro")}</p>
       </header>
       {narrow ? (
         <div className="flex flex-col gap-6">

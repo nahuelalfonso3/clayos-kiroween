@@ -129,13 +129,13 @@ export function WindowFrame({
         {children}
       </div>
       {survivalReason || footerUndo ? (
-        <div className="flex shrink-0 items-center gap-3 border-t border-border px-4 py-3 text-[13px] text-muted">
+        <div className="flex shrink-0 items-center gap-3 border-t border-border px-4 py-3 text-[0.8125rem] text-muted">
           {survivalReason ? <p className="min-w-0 flex-1">{survivalReason}</p> : <span className="flex-1" />}
           {footerUndo ? (
             <button
               type="button"
               onClick={footerUndo}
-              className="flex h-11 shrink-0 cursor-pointer items-center rounded-control px-3 font-ui text-[14px] text-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex h-11 shrink-0 cursor-pointer items-center rounded-control px-3 font-ui text-[0.875rem] text-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
             >
               {t("notification.undo")}
             </button>

@@ -20,6 +20,7 @@ let reduced = false;
 
 /** True while Reduced_Motion is set. Tracked by the shared `gsap.matchMedia`. */
 function isReducedMotion(): boolean {
+  if (globalThis.document?.documentElement.getAttribute("data-motion") === "reduced") return true;
   const source: unknown = typeof globalThis.matchMedia === "function" ? globalThis.matchMedia : null;
   if (source === null) return false;
   if (media === null || mediaSource !== source) {

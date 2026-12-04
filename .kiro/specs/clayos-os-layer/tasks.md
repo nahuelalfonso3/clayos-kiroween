@@ -500,6 +500,45 @@ A few points fixed here because the existing code and the build order need them:
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 8.3_
 
+- [x] 26. Make the dark looks real (a user test found dark mode reuses the light shadows)
+  - [x] 26.1 Shadows and veils from a dark base, and a dark tone flag
+    - Seen: `--clay-shadow-window` in `src/styles/global.css` is `color-mix(in srgb, var(--clay-color-ink) 28%, transparent)`, so in a dark look (light ink) every window, card, menu and the Dock cast a LIGHT glow; the Launcher overlay (`src/shell/launcher/Launcher.tsx`, `color-mix(in_srgb,var(--clay-color-ink)_32%,transparent)`) turns into a light veil the same way
+    - Add `--clay-shadow-color: color-mix(in oklab, var(--clay-color-ground) 25%, black)` and build `--clay-shadow-window` from it (`0 24px 48px -24px color-mix(in srgb, var(--clay-shadow-color) 40%, transparent), 0 2px 6px color-mix(in srgb, var(--clay-shadow-color) 12%, transparent)`); the Launcher overlay uses `--clay-shadow-color` at 45%
+    - `src/shell/theme/theme-applier.ts`: set `data-tone="dark"` on the root when the ground's relative luminance is below 0.2 (else `light`); under `[data-tone="dark"]` make shadows deeper (alpha 60% / 30%) and give windows, cards, menus, notices and the Dock a 1px inner top highlight (`inset 0 1px 0 color-mix(in srgb, white 7%, transparent)`) so surfaces separate from the ground like macOS dark mode
+    - Check every `shadow-(--clay-shadow-window)` user still reads well in arcilla-viva, dusk and library; tests for the tone flag in `theme-applier.test.ts`
+    - _Requirements: 7.3_
+  - [x] 26.2 Checkpoint - dark looks
+    - `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set.
+    - _Requirements: 8.3_
+
+- [x] 27. Let the AI build any app by itself (a user test asked for a browser and a code editor, and wants the AI to make them, not predefined pieces)
+  - No new kit piece. The model writes these apps itself through the existing model-written piece path (`/api/piece`, sandboxed iframe); this task removes the extra step and lets pieces show web pages
+  - [x] 27.1 Grow straight from a request
+    - When a birth answers "not yet" (the kit can't build it) for a typed or spoken request, start growing a model-written piece for that same request right away (the same path "Try growing it" uses), in a window titled with the request and a "Growing it…" state, instead of showing the "I can't grow that one yet" card first. The not-yet card (and saving the idea as unborn) stays for when growing fails, times out or the daily caps are reached. The demo profile's recorded sketch pad flow keeps working from cache
+    - _Requirements: 4.3_
+  - [x] 27.2 Let pieces embed web pages and design freely
+    - `PIECE_CSP` gains `frame-src https:` and nothing else (no connect, fetch, image or script from the network); the piece iframe sandbox gains `allow-popups` so an "Open in a new tab" link works; update `piece-frame.test.ts` and the piece security property tests to the new policy
+    - `src/pages/api/_piece/piece-prompt.ts`: a piece may show web pages with a nested `<iframe src="https://…">` (for example a browser with an address field, Back and Forward over its own history list, and words searched at `https://en.wikipedia.org/w/index.php?search=…`), and must then show "Some sites don't allow being opened inside another app" with an "Open in a new tab" link; a piece may run code the person writes (for example a JavaScript editor with a Run button and an output pane), only inside the piece; use the theme CSS variables but compose a layout that fits the app instead of a generic list or card stack
+    - _Requirements: 4.3, 7.3_
+  - [x] 27.3 Checkpoint - grow by itself
+    - `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set.
+    - _Requirements: 8.3_
+
+- [x] 28. Adapt the OS to a person's needs from words (a user test asked for an accessibility demo)
+  - Today `type.scale`, `shape.density`, `motion.style` and `motion.durationMs` exist in the visual genome but the theme never applies them, so asking for "bigger, easier to tap" changes nothing a person can feel. Keep it lean: this is for a demo today
+  - [x] 28.1 Apply the size, density and motion genes
+    - `src/shell/theme/theme-applier.ts`: write `--clay-scale` from `type.scale` (clamped 0.9–1.5) and set the root `font-size` to `calc(16px * var(--clay-scale))`; write `--clay-target` (44px at normal density, 52px at "comfortable", 60px at "spacious") and `data-motion="reduced"` when `motion.style` is reduced or `motion.durationMs` is 0
+    - Use `--clay-target` for the minimum size of the Dock tiles, title bar buttons, Launcher rows, desktop icons and kit buttons (a `min-h-[var(--clay-target)] min-w-[var(--clay-target)]` utility or a small class); text classes that use px for the main UI text (15px rows, 13px labels) switch to rem equivalents so they follow the scale; under `data-motion="reduced"` window and Launcher transitions become fades only
+    - _Requirements: 7.2, 7.3_
+  - [x] 28.2 Route needs to Visual DNA and teach the visual prompt
+    - `src/core/visual/look-intent.ts`: strong look cues for needs in both languages: "bigger", "larger text", "hard to read", "can't see well", "low vision", "my hands", "tremor", "hard to tap", "hard to click", "easier to tap", "dyslexia", "can't hear", "deaf", "less motion", "motion sickness" / "más grande", "letra más grande", "me cuesta leer", "no veo bien", "baja visión", "mis manos", "temblor", "me cuesta tocar", "dislexia", "no escucho", "sordo", "menos movimiento", "me mareo"
+    - `src/pages/api/_visual/prompt.ts`: an "Adapting to a person" section that explains what each gene does for a person (`type.scale` sizes text and targets, `shape.density` spaces controls, `motion.*` calms movement, `type.ui` can be a highly legible face such as "Atkinson Hyperlegible", colors can go well past AA) and lets the model decide which genes and values fit the need the person describes; no fixed recipes per condition; the reason sentence names the need in the person's words, warmly
+    - Tests: look-intent examples in both languages route to look; theme-applier writes `--clay-scale`, `--clay-target` and `data-motion`
+    - _Requirements: 5.6, 7.2_
+  - [x] 28.3 Checkpoint - adaptation
+    - `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set.
+    - _Requirements: 8.3_
+
 ## Notes
 
 - Every task is required, tests included, matching Specs 4 to 8: no task carries the optional `*` marker.
@@ -574,7 +613,15 @@ A few points fixed here because the existing code and the build order need them:
     { "id": 57, "tasks": ["25.1"] },
     { "id": 58, "tasks": ["25.2"] },
     { "id": 59, "tasks": ["25.3"] },
-    { "id": 60, "tasks": ["25.4"] }
+    { "id": 60, "tasks": ["25.4"] },
+    { "id": 61, "tasks": ["26.1"] },
+    { "id": 62, "tasks": ["26.2"] },
+    { "id": 63, "tasks": ["28.1"] },
+    { "id": 64, "tasks": ["28.2"] },
+    { "id": 65, "tasks": ["28.3"] },
+    { "id": 66, "tasks": ["27.1"] },
+    { "id": 67, "tasks": ["27.2"] },
+    { "id": 68, "tasks": ["27.3"] }
   ]
 }
 ```

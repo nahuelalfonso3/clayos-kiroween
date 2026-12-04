@@ -4,8 +4,8 @@ import { cssVariablesToRootRule } from "../../core/visual/css-variables";
 import type { UiLanguage } from "../../i18n";
 import { PIECE_BOOTSTRAP_SCRIPT } from "./piece-bootstrap";
 
-export const PIECE_SANDBOX = "allow-scripts";
-export const PIECE_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:";
+export const PIECE_SANDBOX = "allow-scripts allow-popups";
+export const PIECE_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src https:";
 
 export interface PieceFrameSpec {
   sandbox: typeof PIECE_SANDBOX;

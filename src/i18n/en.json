@@ -93,6 +93,8 @@
   "genome.still-forming": "This app is still forming. Here's a simpler version while I try again.",
   "birth.forming.title": "Growing something new",
   "birth.forming.line": "Shaping the clay. This takes a few seconds.",
+  "birth.growing.title": "Growing it…",
+  "birth.growing.line": "No kit piece fits, so I'm writing one for you. This can take a little longer.",
   "birth.installed.title": "{title} was born",
   "birth.undo": "Undo",
   "birth.not-yet.title": "I can't grow that one yet",

@@ -17,7 +17,7 @@ export interface SpecimenCardProps {
 }
 
 const BUTTON =
-  "flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "flex min-h-(--clay-target) cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[0.875rem] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** The Specimen_Card: rows, "Why it survived", the genome as plain text and the actions (Requirements 17.5 to 17.11). */
 export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species, cross }: SpecimenCardProps) {
@@ -25,7 +25,7 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species, cro
   const demoWeek = useDemoWeek();
   const simulated = demoWeek.active && isSimulatedSpecimen(demoWeek.seed, card.specimenId);
   const simulatedLabel = simulated ? (
-    <span data-testid="simulated-label" className="font-mono text-[12px] tracking-widest text-muted uppercase">
+    <span data-testid="simulated-label" className="font-mono text-[0.75rem] tracking-widest text-muted uppercase">
       {t("simulated.label")}
     </span>
   ) : null;
@@ -40,8 +40,8 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species, cro
       className={`flex flex-col gap-4 rounded-[4px] border bg-surface p-6 shadow-(--clay-shadow-window) ${isFossil ? "border-dashed border-fossil" : "border-ink"}`}
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[12px] tracking-widest text-muted uppercase">{card.heading}</p>
-        <span className={`rounded-full px-3 py-1 font-mono text-[12px] tracking-widest uppercase ${badgeStyle}`}>
+        <p className="font-mono text-[0.75rem] tracking-widest text-muted uppercase">{card.heading}</p>
+        <span className={`rounded-full px-3 py-1 font-mono text-[0.75rem] tracking-widest uppercase ${badgeStyle}`}>
           {card.badge}
         </span>
       </header>
@@ -49,7 +49,7 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species, cro
         <h2 className="font-display text-[46px] leading-none text-ink">{card.title}</h2>
         <p className="mt-2 font-display text-[26px] text-muted italic">{card.latinName}</p>
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 font-ui text-[14px]">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 font-ui text-[0.875rem]">
         {card.rows.map((row) => (
           <div key={row.label} className="contents">
             <dt className="text-muted">{row.label}</dt>
@@ -64,18 +64,18 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species, cro
         ) : null}
       </dl>
       {card.pieceWritten ? (
-        <p data-testid="piece-written" className="font-ui text-[14px] text-muted">
+        <p data-testid="piece-written" className="font-ui text-[0.875rem] text-muted">
           {card.pieceWritten}
         </p>
       ) : null}
       {simulatedLabel}
       {card.survived ? (
         <section aria-label={card.survived.label} className="flex flex-col gap-2 border-t border-border pt-4">
-          <h3 className="font-ui text-[15px] font-semibold text-ink">{card.survived.label}</h3>
+          <h3 className="font-ui text-[0.9375rem] font-semibold text-ink">{card.survived.label}</h3>
           {simulatedLabel}
-          <p className="font-ui text-[14px] text-ink">{card.survived.sentence}</p>
-          {card.survived.fitness ? <p className="font-ui text-[13px] text-muted">{card.survived.fitness}</p> : null}
-          <ul className="flex flex-col gap-1 font-ui text-[14px]">
+          <p className="font-ui text-[0.875rem] text-ink">{card.survived.sentence}</p>
+          {card.survived.fitness ? <p className="font-ui text-[0.8125rem] text-muted">{card.survived.fitness}</p> : null}
+          <ul className="flex flex-col gap-1 font-ui text-[0.875rem]">
             {card.survived.changes.map((c) => (
               <li key={c.label} className="flex justify-between gap-4">
                 <span className="text-ink">{c.label}</span>
@@ -88,11 +88,11 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species, cro
         </section>
       ) : null}
       <section aria-label={card.genomeLabel} className="flex flex-col gap-2">
-        <h3 className="font-ui text-[15px] font-semibold text-ink">{card.genomeLabel}</h3>
+        <h3 className="font-ui text-[0.9375rem] font-semibold text-ink">{card.genomeLabel}</h3>
         <pre
           tabIndex={0}
           data-testid="genome-json"
-          className="max-h-72 overflow-auto rounded-[4px] bg-ground p-4 font-mono text-[12px] text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          className="max-h-72 overflow-auto rounded-[4px] bg-ground p-4 font-mono text-[0.75rem] text-ink focus-visible:outline-2 focus-visible:outline-accent"
         >
           {card.genomeJson}
         </pre>
@@ -129,7 +129,7 @@ export function SpecimenCard({ t, card, onRevive, onRevert, onLock, species, cro
                 type="button"
                 aria-label={t("lab.card.lock-gene", { path })}
                 onClick={() => onLock(card.specimenId, path)}
-                className={`${BUTTON} w-full justify-start font-mono text-[13px]`}
+                className={`${BUTTON} w-full justify-start font-mono text-[0.8125rem]`}
               >
                 {path}
               </button>

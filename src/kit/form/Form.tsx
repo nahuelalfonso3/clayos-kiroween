@@ -170,7 +170,7 @@ export const Form: KitPieceComponent = ({
               aria-invalid={hasError}
               aria-describedby={hasError ? messageId : undefined}
               onChange={(event) => change(field.name, event.target.value)}
-              className="min-h-11 rounded-control border border-border bg-field px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent placeholder:text-muted"
+              className="min-h-(--clay-target) rounded-control border border-border bg-field px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent placeholder:text-muted"
             />
             {hasError ? (
               <p id={messageId} role="alert" className="text-xs text-accent">
@@ -182,20 +182,20 @@ export const Form: KitPieceComponent = ({
       })}
       <button
         type="submit"
-        className="inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-4 text-sm text-surface"
+        className="inline-flex min-h-(--clay-target) items-center justify-center rounded-control bg-accent px-4 text-sm text-surface"
       >
         {submitLabel}
       </button>
       {saved ? (
         <div
           role="status"
-          className="flex min-h-11 items-center justify-between gap-3 rounded-control bg-field px-3"
+          className="flex min-h-(--clay-target) items-center justify-between gap-3 rounded-control bg-field px-3"
         >
           <span className="text-sm text-muted">{t("form.saved")}</span>
           <button
             type="button"
             onClick={() => undo(saved)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-sm text-ink"
+            className="inline-flex min-h-(--clay-target) items-center gap-2 rounded-control px-2 text-sm text-ink"
           >
             <Icon name="undo" size={16} />
             {t("form.undo")}

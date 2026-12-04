@@ -145,21 +145,21 @@ export function EvolutionLab(props: EvolutionLabProps) {
       }}
     >
       <header className="mb-6 flex flex-col gap-2">
-        <p className="font-mono text-[12px] tracking-widest text-muted uppercase">{model.plate}</p>
+        <p className="font-mono text-[0.75rem] tracking-widest text-muted uppercase">{model.plate}</p>
         <div className="flex flex-wrap items-center gap-4">
           <h1 className="font-display text-[60px] leading-none text-ink">{t("lab.title")}</h1>
         </div>
-        <p className="font-ui text-[15px] text-muted">{model.counts}</p>
+        <p className="font-ui text-[0.9375rem] text-muted">{model.counts}</p>
         {props.onOpenVisualDna ? (
           <button
             type="button"
             onClick={props.onOpenVisualDna}
-            className="min-h-11 w-fit rounded-[4px] border border-border bg-field px-4 font-ui text-[14px] text-ink focus-visible:outline-2 focus-visible:outline-accent"
+            className="min-h-(--clay-target) w-fit rounded-[4px] border border-border bg-field px-4 font-ui text-[0.875rem] text-ink focus-visible:outline-2 focus-visible:outline-accent"
           >
             {t("lab.visual-dna")}
           </button>
         ) : null}
-        <label className="mt-2 flex flex-wrap items-center gap-3 font-ui text-[14px] text-muted">
+        <label className="mt-2 flex flex-wrap items-center gap-3 font-ui text-[0.875rem] text-muted">
           {t("lab.family-picker")}
           <select
             value={species}
@@ -167,7 +167,7 @@ export function EvolutionLab(props: EvolutionLabProps) {
               setSpecies(e.target.value);
               setSelectedId(undefined);
             }}
-            className="min-h-11 rounded-[4px] border border-border bg-field px-3 font-ui text-[14px] text-ink focus-visible:outline-2 focus-visible:outline-accent"
+            className="min-h-(--clay-target) rounded-[4px] border border-border bg-field px-3 font-ui text-[0.875rem] text-ink focus-visible:outline-2 focus-visible:outline-accent"
           >
             {model.families.map((f) => (
               <option key={f.species} value={f.species}>

@@ -99,7 +99,7 @@ export const Clock: KitPieceComponent = (props: KitPieceProps): ReactElement => 
             aria-label={t("clock.zone", { label, time: text })}
             className="flex items-baseline justify-between gap-4"
           >
-            <span className="text-[13px] text-muted">{label}</span>
+            <span className="text-[0.8125rem] text-muted">{label}</span>
             <span className="font-display text-[32px] tabular-nums text-ink">{text}</span>
           </div>
         );

@@ -152,7 +152,7 @@ function wellFormedValue(kind: Kind, text: string): string | number | undefined 
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const INPUT =
-  "min-h-11 min-w-0 flex-1 rounded-control border border-border bg-field px-3 font-mono text-[14px] text-ink disabled:text-muted";
+  "min-h-(--clay-target) min-w-0 flex-1 rounded-control border border-border bg-field px-3 font-mono text-[0.875rem] text-ink disabled:text-muted";
 
 function initialValues(genome: VisualGenome, genes: readonly GenePath[]): Record<string, string> {
   const values: Record<string, string> = {};
@@ -218,13 +218,13 @@ export function GeneEditor({ t, locale, genome, tile, host, onDraft, onClose }: 
       className="flex flex-col gap-3 rounded-control border border-border bg-surface p-4"
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-ui text-[15px] font-semibold text-ink">
+        <h3 className="font-ui text-[0.9375rem] font-semibold text-ink">
           {title}
         </h3>
         <button
           type="button"
           onClick={onClose}
-          className={`min-h-11 cursor-pointer rounded-control border border-border bg-surface px-4 font-ui text-[14px] text-ink ${FOCUS}`}
+          className={`min-h-(--clay-target) cursor-pointer rounded-control border border-border bg-surface px-4 font-ui text-[0.875rem] text-ink ${FOCUS}`}
         >
           {t("visual.editor.close")}
         </button>
@@ -239,7 +239,7 @@ export function GeneEditor({ t, locale, genome, tile, host, onDraft, onClose }: 
         const set = (next: string): void => setValues((prev) => ({ ...prev, [gene]: next }));
         return (
           <div key={gene} data-testid={`gene-row-${gene}`} className="flex flex-col gap-1">
-            <label htmlFor={id} className="font-ui text-[13px] text-muted">
+            <label htmlFor={id} className="font-ui text-[0.8125rem] text-muted">
               {label}
             </label>
             <div className="flex flex-wrap items-center gap-2">
@@ -335,7 +335,7 @@ export function GeneEditor({ t, locale, genome, tile, host, onDraft, onClose }: 
                 disabled={locked}
                 aria-label={t("visual.editor.apply-gene", { gene: label })}
                 onClick={() => apply(gene)}
-                className={`min-h-11 cursor-pointer rounded-control bg-accent px-4 font-ui text-[14px] text-on-accent disabled:cursor-default disabled:bg-field disabled:text-muted ${FOCUS}`}
+                className={`min-h-(--clay-target) cursor-pointer rounded-control bg-accent px-4 font-ui text-[0.875rem] text-on-accent disabled:cursor-default disabled:bg-field disabled:text-muted ${FOCUS}`}
               >
                 {t("visual.editor.apply")}
               </button>
@@ -349,9 +349,9 @@ export function GeneEditor({ t, locale, genome, tile, host, onDraft, onClose }: 
                 <LockIcon state={locked ? "closed" : "open"} name={t(locked ? "visual.editor.unlock" : "visual.editor.lock", { gene: label })} />
               </button>
             </div>
-            {locked ? <p className="font-ui text-[13px] text-muted">{t("visual.editor.locked")}</p> : null}
+            {locked ? <p className="font-ui text-[0.8125rem] text-muted">{t("visual.editor.locked")}</p> : null}
             {error ? (
-              <p role="alert" className="font-ui text-[13px] text-ink">
+              <p role="alert" className="font-ui text-[0.8125rem] text-ink">
                 {error}
               </p>
             ) : null}

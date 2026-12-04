@@ -119,7 +119,7 @@ export function WindowMenu({
                   move(0, -1);
                 }
               }}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-3 text-left text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex min-h-11 min-h-(--clay-target) cursor-pointer items-center gap-2 rounded-control px-3 text-left text-[0.875rem] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
             >
               <span className="size-4 shrink-0" aria-hidden="true" />
               <span>{t(maximized ? "window.restore-size" : "window.maximize")}</span>
@@ -151,7 +151,7 @@ export function WindowMenu({
                     move(index, -1);
                   }
                 }}
-                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-3 text-left text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+                className="flex min-h-11 min-h-(--clay-target) cursor-pointer items-center gap-2 rounded-control px-3 text-left text-[0.875rem] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <svg
                   aria-hidden="true"

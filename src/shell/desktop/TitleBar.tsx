@@ -27,9 +27,9 @@ export function TitleBar({ title, generationLabel, t, actions, onClose, onMinimi
       }}
       className="flex h-12 shrink-0 touch-none select-none items-center gap-3 border-b border-border px-4"
     >
-      <span className="min-w-[6rem] flex-1 truncate font-display text-[17px] text-ink">{title}</span>
+      <span className="min-w-[6rem] flex-1 truncate font-display text-[1.0625rem] text-ink">{title}</span>
       {generationLabel ? (
-        <span className="min-w-0 shrink truncate font-mono text-[12px] text-muted">{generationLabel}</span>
+        <span className="min-w-0 shrink truncate font-mono text-[0.75rem] text-muted">{generationLabel}</span>
       ) : null}
       {actions}
       {onMinimize ? (
@@ -37,7 +37,7 @@ export function TitleBar({ title, generationLabel, t, actions, onClose, onMinimi
           type="button"
           aria-label={t("window.minimize", { title })}
           onClick={onMinimize}
-          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          className="flex size-11 min-h-(--clay-target) min-w-(--clay-target) shrink-0 cursor-pointer items-center justify-center rounded-control text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
         >
           <svg
             aria-hidden="true"
@@ -56,7 +56,7 @@ export function TitleBar({ title, generationLabel, t, actions, onClose, onMinimi
         type="button"
         aria-label={t("window.close", { title })}
         onClick={onClose}
-        className="-mr-3 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+        className="-mr-3 flex size-11 min-h-(--clay-target) min-w-(--clay-target) shrink-0 cursor-pointer items-center justify-center rounded-control text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
       >
         <svg
           aria-hidden="true"

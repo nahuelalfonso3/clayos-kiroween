@@ -35,9 +35,9 @@ export interface SettingsWindowProps {
 }
 
 const buttonClass =
-  "flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "flex min-h-(--clay-target) min-w-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[0.875rem] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const sectionClass = "flex flex-col gap-3 border-t border-border pt-4";
-const headingClass = "font-display text-[17px]";
+const headingClass = "font-display text-[1.0625rem]";
 
 /** The Settings_Window: system mode, calendar, profile, and the way to Memory and Share. */
 export function SettingsWindow(props: SettingsWindowProps) {
@@ -84,7 +84,7 @@ export function SettingsWindow(props: SettingsWindowProps) {
         {(["focused", "free"] as const).map((mode) => (
           <label
             key={mode}
-            className="flex min-h-11 cursor-pointer items-center gap-3 font-ui text-[14px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+            className="flex min-h-(--clay-target) cursor-pointer items-center gap-3 font-ui text-[0.875rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
           >
             <input
               type="radio"
@@ -104,7 +104,7 @@ export function SettingsWindow(props: SettingsWindowProps) {
         {(["system", "en", "es"] as const).map((choice) => (
           <label
             key={choice}
-            className="flex min-h-11 cursor-pointer items-center gap-3 font-ui text-[14px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+            className="flex min-h-(--clay-target) cursor-pointer items-center gap-3 font-ui text-[0.875rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
           >
             <input
               type="radio"
@@ -120,7 +120,7 @@ export function SettingsWindow(props: SettingsWindowProps) {
       </fieldset>
 
       <section aria-label={t("calendar.import")} className={sectionClass}>
-        <p className="font-ui text-[14px]">
+        <p className="font-ui text-[0.875rem]">
           {env.lastImport && importedOn
             ? t("calendar.status", { count: env.blocks.length, date: importedOn })
             : t("calendar.status.none")}
@@ -153,7 +153,7 @@ export function SettingsWindow(props: SettingsWindowProps) {
       <section aria-label={t("profile.start")} className={sectionClass}>
         {onDemo && !props.hasOwnProfile ? (
           <>
-            <p className="font-ui text-[14px] text-muted">{t("profile.start.line")}</p>
+            <p className="font-ui text-[0.875rem] text-muted">{t("profile.start.line")}</p>
             <button type="button" className={buttonClass} onClick={props.onStartOwn}>
               {t("profile.start")}
             </button>

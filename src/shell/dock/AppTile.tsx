@@ -15,7 +15,7 @@ export interface AppTileProps {
 }
 
 const TILE =
-  "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-control) text-[20px] leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--clay-color-accent)";
+  "flex h-11 w-11 min-h-(--clay-target) min-w-(--clay-target) shrink-0 cursor-pointer items-center justify-center rounded-(--radius-control) text-[20px] leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--clay-color-accent)";
 
 /** One App_Tile: serif monogram, with an accent dot under it while the app has an open window. */
 export function AppTile({

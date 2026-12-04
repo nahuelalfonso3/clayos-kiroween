@@ -18,7 +18,7 @@ export function FindField({ t, emit, onQuery, onInteract }: FindFieldProps): Rea
   const keystroke = useKeystrokeBurst(() => emit({ type: "search" }));
 
   return (
-    <label className="flex items-center gap-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent rounded-control border border-border bg-field px-3 min-h-11 text-muted">
+    <label className="flex items-center gap-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent rounded-control border border-border bg-field px-3 min-h-(--clay-target) text-muted">
       <Icon name="search" size={16} />
       <span className="sr-only">{t("kit.find")}</span>
       <input

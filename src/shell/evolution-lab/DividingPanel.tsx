@@ -11,7 +11,7 @@ export interface DividingPanelProps {
 }
 
 const BUTTON =
-  "flex min-h-11 cursor-pointer items-center justify-center rounded-control px-4 font-ui text-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "flex min-h-(--clay-target) cursor-pointer items-center justify-center rounded-control px-4 font-ui text-[0.875rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Two cells joined by a waist, drawn with the accent and border variables. */
 function Cells({ incumbent, candidate }: { incumbent: number; candidate: number }) {
@@ -42,12 +42,12 @@ export function DividingPanel({ t, dividing, versions, onStop }: DividingPanelPr
       <div className="flex flex-wrap items-center gap-6">
         {folded ? null : <Cells incumbent={versions.incumbent} candidate={versions.candidate} />}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="font-mono text-[12px] tracking-widest text-accent uppercase">
+          <p className="font-mono text-[0.75rem] tracking-widest text-accent uppercase">
             {dividing.label} · {dividing.progress}
           </p>
           <h2 className="font-display text-[32px] leading-tight text-ink">{dividing.title}</h2>
           {folded ? null : (
-            <p id="lab-dividing-details" className="font-ui text-[15px] text-muted">
+            <p id="lab-dividing-details" className="font-ui text-[0.9375rem] text-muted">
               {dividing.hypothesis}
             </p>
           )}

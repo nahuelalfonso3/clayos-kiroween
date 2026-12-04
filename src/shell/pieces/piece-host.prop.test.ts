@@ -109,7 +109,7 @@ describe("Piece cage properties", () => {
         (piece, theme, lang, ctx, events) => {
           const frame = buildPieceFrame(piece, theme, lang);
           expect(frame.sandbox).toBe(PIECE_SANDBOX);
-          expect(frame.sandbox).toBe("allow-scripts");
+          expect(frame.sandbox).toBe("allow-scripts allow-popups");
           expect(Object.keys(frame).sort()).toEqual(["referrerPolicy", "sandbox", "srcdoc", "title"]);
           const cspMeta = `<meta http-equiv="Content-Security-Policy" content="${PIECE_CSP}">`;
           expect(frame.srcdoc).toContain(`<meta charset="utf-8">${cspMeta}`);

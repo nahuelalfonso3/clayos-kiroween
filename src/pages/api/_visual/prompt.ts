@@ -60,6 +60,14 @@ const WALLPAPER_RULE = `Wallpaper rule: the wallpaper genes paint the desktop ba
 - A request about a wallpaper, background or scene (for example "a forest at night wallpaper") mostly changes wallpaper.* genes and a matching palette: set kind, from, to, angle and pattern, then move ground, surface, ink, muted, accent and the soft colors to the same mood, keeping every contrast pair above.
 - A locked wallpaper gene, or the lock "wallpaper", must not change.`;
 
+const ADAPTING_RULE = `Adapting to a person: a request can describe a need instead of a style (for example "everything is too small", "my hands shake", "I get dizzy with all the movement", "dyslexia", "I can't hear well"). Then the look is a tool for that person. What the genes do for them:
+- type.scale sizes the text and also the touch targets: a larger scale makes both bigger.
+- shape.density spaces the controls: "comfortable" and "spacious" give larger, further apart targets that are easier to hit.
+- motion.style and motion.durationMs calm movement: "reduced" or a duration of 0 removes the motion, shorter and gentler durations soften it.
+- type.ui can be a highly legible face, such as "Atkinson Hyperlegible" when it is in the Font_Catalog.
+- colors can go well past AA: stronger contrast between ink and ground helps people who see little.
+You decide which genes and values fit the need the person describes, and how far to go. There is no fixed recipe per condition; change only what that person would feel. Respect locked genes and the contrast rule. The reason names the need in the person's own words, warmly (for example "Larger text and roomier buttons, since small things are hard to read and tap").`;
+
 function json(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
@@ -69,7 +77,7 @@ ${[arcillaViva, dusk, library].map((genome, index) => `Example ${index + 1}:\n${
 
 /** Builds the Fixed_Prompt: instructions, genes and bounds, the AA rule, the wallpaper rule, the lock rule, examples. */
 export function buildVisualFixedPrompt(): string {
-  return [INSTRUCTIONS, GENES, CONTRAST_RULE, WALLPAPER_RULE, LOCK_RULE, EXAMPLES].join("\n\n---\n\n");
+  return [INSTRUCTIONS, GENES, CONTRAST_RULE, WALLPAPER_RULE, ADAPTING_RULE, LOCK_RULE, EXAMPLES].join("\n\n---\n\n");
 }
 
 /** Computed once at module load; byte-identical for every request of this build. */

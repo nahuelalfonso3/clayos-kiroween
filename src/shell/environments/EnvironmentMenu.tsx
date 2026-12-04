@@ -51,7 +51,7 @@ export function EnvironmentMenu({ t, reason, pin, onPin, onUnpin, onClose }: Env
   };
 
   const itemClass =
-    "flex min-h-11 min-w-11 w-full items-center gap-2 rounded-[10px] px-3 text-left font-ui text-[14px] text-ink hover:bg-ground focus-visible:bg-ground";
+    "flex min-h-(--clay-target) min-w-11 w-full items-center gap-2 rounded-[10px] px-3 text-left font-ui text-[0.875rem] text-ink hover:bg-ground focus-visible:bg-ground";
 
   return (
     <div
@@ -61,7 +61,7 @@ export function EnvironmentMenu({ t, reason, pin, onPin, onUnpin, onClose }: Env
       onKeyDown={onKeyDown}
       className="absolute left-0 top-full z-50 mt-2 w-72 rounded-[14px] border border-border bg-surface p-2 shadow-(--clay-shadow-window)"
     >
-      {reason ? <p className="px-3 py-2 font-ui text-[13px] text-muted">{reason}</p> : null}
+      {reason ? <p className="px-3 py-2 font-ui text-[0.8125rem] text-muted">{reason}</p> : null}
       {ENVIRONMENT_IDS.map((id) => (
         <button
           key={id}

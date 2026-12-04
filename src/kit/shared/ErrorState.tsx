@@ -20,7 +20,7 @@ export function ErrorState({ t, retry, minHeight }: ErrorStateProps): ReactEleme
       <button
         type="button"
         onClick={retry}
-        className="inline-flex items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm text-ink min-h-11"
+        className="inline-flex items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm text-ink min-h-(--clay-target)"
       >
         <Icon name="refresh" size={16} />
         {t("kit.retry")}

@@ -15,11 +15,11 @@ export const FossilRecord = forwardRef<HTMLElement, FossilRecordProps>(function 
 ) {
   return (
     <section ref={ref} id="fossils" aria-labelledby="lab-fossils-title" className="flex flex-col gap-3">
-      <h2 id="lab-fossils-title" className="font-mono text-[12px] tracking-widest text-muted uppercase">
+      <h2 id="lab-fossils-title" className="font-mono text-[0.75rem] tracking-widest text-muted uppercase">
         {t("lab.fossils.title")}
       </h2>
       {fossils.length === 0 ? (
-        <p className="font-ui text-[14px] text-muted">{t("lab.fossils.empty")}</p>
+        <p className="font-ui text-[0.875rem] text-muted">{t("lab.fossils.empty")}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {fossils.map((f) => (
@@ -28,18 +28,18 @@ export const FossilRecord = forwardRef<HTMLElement, FossilRecordProps>(function 
               data-testid={`fossil-${f.id}`}
               className="flex flex-col gap-2 rounded-[4px] border border-dashed border-fossil bg-ground p-4"
             >
-              <p className="font-ui text-[15px] font-semibold text-muted">
+              <p className="font-ui text-[0.9375rem] font-semibold text-muted">
                 {f.appTitle} · {f.title}
               </p>
-              {f.cause ? <p className="font-ui text-[14px] text-muted">{f.cause}</p> : null}
-              <p className="font-mono text-[12px] text-muted">
+              {f.cause ? <p className="font-ui text-[0.875rem] text-muted">{f.cause}</p> : null}
+              <p className="font-mono text-[0.75rem] text-muted">
                 <time dateTime={f.diedAt}>{f.diedAtLabel}</time>
               </p>
               <button
                 type="button"
                 aria-label={t("lab.fossils.revive", { title: `${f.appTitle} ${f.title}` })}
                 onClick={() => onRevive(f.id)}
-                className="flex min-h-11 cursor-pointer items-center self-start rounded-[4px] border border-border bg-surface px-4 font-ui text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="flex min-h-(--clay-target) cursor-pointer items-center self-start rounded-[4px] border border-border bg-surface px-4 font-ui text-[0.875rem] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {t("lab.card.revive")}
               </button>

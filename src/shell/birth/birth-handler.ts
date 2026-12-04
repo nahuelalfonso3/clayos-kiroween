@@ -22,6 +22,8 @@ export const UNBORN_COLLECTION = "unborn";
 /** What the Desktop draws inside a Birth_Window, plus the actions its buttons run. */
 export interface BirthView {
   readonly state: BirthWindowState;
+  /** Set while a model-written piece is growing for this request: the request, shown as the window title. */
+  readonly growing?: string;
   /** Not-yet panel: send the Closest_Request as a `suggestion` Request_Event. */
   readonly onClosest?: () => void;
   /** Not-yet panel: remove the saved Unborn_Species. */
@@ -58,6 +60,11 @@ export interface BirthHandlerDeps {
   readonly addApp: (app: InstalledBirth) => void;
   readonly removeApp: (id: string) => void;
   readonly notify: (notification: ShellNotification) => void;
+  /**
+   * Grows a model-written piece for a saved-shape Unborn_Species record (the "Try growing it" path).
+   * Resolves to a failure reason key or null. Absent: a "not yet" answer shows its card straight away.
+   */
+  readonly grow?: (record: StoreRecord) => Promise<string | null>;
 }
 
 /** The Request_Handler the Desktop uses by default (Requirement 19.1). */
@@ -123,7 +130,6 @@ export function createBirthHandler(deps: BirthHandlerDeps): (event: RequestEvent
     await showBorn(answer);
 
     async function showNotYet(not: NotYetAnswer): Promise<void> {
-      apply({ type: "not-yet", answer: not }, notYetActions(not));
       const id = `unborn-${deps.clock.now().getTime()}-${n}`;
       const record: StoreRecord = {
         id,
@@ -132,6 +138,23 @@ export function createBirthHandler(deps: BirthHandlerDeps): (event: RequestEvent
         closest: not.closest,
         savedAt: deps.clock.now().toISOString(),
       };
+      if (deps.grow && event.source === "typed") {
+        // Grow a model-written piece right away; the not-yet card only shows if that fails.
+        publish({ state, growing: event.text });
+        let reasonKey: string | null;
+        try {
+          reasonKey = await deps.grow(record);
+        } catch {
+          reasonKey = "piece.grow.failed.offline";
+        }
+        if (reasonKey === null) {
+          // growUnborn already closed this window and opened the new app.
+          state = birthWindowReducer(state, { type: "close" });
+          deps.setView(windowId, null);
+          return;
+        }
+      }
+      apply({ type: "not-yet", answer: not }, notYetActions(not));
       try {
         await deps.store.put(deps.profileId, UNBORN_COLLECTION, record);
       } catch {

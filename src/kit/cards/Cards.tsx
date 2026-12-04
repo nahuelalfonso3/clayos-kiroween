@@ -129,7 +129,7 @@ export const Cards: KitPieceComponent = (props: KitPieceProps): ReactElement => 
                 ) : null}
                 <h3 className="text-base font-medium text-ink">
                   {url ? (
-                    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-(--clay-target) items-center underline">
                       {title}
                     </a>
                   ) : (
@@ -150,7 +150,7 @@ export const Cards: KitPieceComponent = (props: KitPieceProps): ReactElement => 
                     disabled={isRead}
                     aria-pressed={isRead}
                     onClick={() => markRead(record.id)}
-                    className="inline-flex items-center gap-2 self-start rounded-control border border-border bg-surface px-3 text-sm text-ink min-h-11"
+                    className="inline-flex items-center gap-2 self-start rounded-control border border-border bg-surface px-3 text-sm text-ink min-h-(--clay-target)"
                   >
                     <Icon name="check" size={16} />
                     {isRead ? t("kit.read") : t("kit.mark-as-read")}

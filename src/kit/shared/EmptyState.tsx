@@ -19,7 +19,7 @@ export function EmptyState({ message, action, minHeight }: EmptyStateProps): Rea
         <button
           type="button"
           onClick={action.onPress}
-          className="rounded-control border border-border bg-surface px-3 text-sm text-ink min-h-11"
+          className="rounded-control border border-border bg-surface px-3 text-sm text-ink min-h-(--clay-target)"
         >
           {action.label}
         </button>

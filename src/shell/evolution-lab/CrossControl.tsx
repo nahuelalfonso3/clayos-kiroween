@@ -23,7 +23,7 @@ export interface CrossControlProps {
 }
 
 const BUTTON =
-  "flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border border-ink bg-surface px-4 font-mono text-[12px] tracking-widest text-ink uppercase hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "flex min-h-(--clay-target) cursor-pointer items-center justify-center rounded-[4px] border border-ink bg-surface px-4 font-mono text-[0.75rem] tracking-widest text-ink uppercase hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 function boundSchemas(
   genome: CrossControlProps["current"]["genome"],
@@ -88,7 +88,7 @@ export function CrossControl({ t, current, population, schemas, drawSeed, now, o
       data-testid="cross-control"
       className="flex w-full flex-col gap-3 rounded-[4px] border border-ink bg-surface p-4"
     >
-      <p className="font-mono text-[12px] tracking-widest text-muted uppercase">{t("lab.cross.pick")}</p>
+      <p className="font-mono text-[0.75rem] tracking-widest text-muted uppercase">{t("lab.cross.pick")}</p>
       <ul className="flex flex-wrap gap-2">
         {partners.map((p) => (
           <li key={p.id}>
@@ -110,16 +110,16 @@ export function CrossControl({ t, current, population, schemas, drawSeed, now, o
               const from = result.proposal.origins[k] === "a" ? current.species : (partner?.species ?? "");
               const key = result.proposal.origins[k] === "a" ? "lab.cross.from-a" : "lab.cross.from-b";
               return (
-                <li key={`${block.id}-${k}`} className="flex min-h-11 items-center justify-between gap-4 border-b border-border font-ui text-[14px] text-ink">
+                <li key={`${block.id}-${k}`} className="flex min-h-(--clay-target) items-center justify-between gap-4 border-b border-border font-ui text-[0.875rem] text-ink">
                   <span>{t(`hybrid.type.${block.type}`)}</span>
-                  <span className="font-mono text-[12px] tracking-widest text-muted uppercase">
+                  <span className="font-mono text-[0.75rem] tracking-widest text-muted uppercase">
                     {t(key, { name: appTitle(from) })}
                   </span>
                 </li>
               );
             })}
           </ul>
-          <p className="font-ui text-[14px] text-ink">{t(result.proposal.reason.key, { ...result.proposal.reason.values })}</p>
+          <p className="font-ui text-[0.875rem] text-ink">{t(result.proposal.reason.key, { ...result.proposal.reason.values })}</p>
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
@@ -138,7 +138,7 @@ export function CrossControl({ t, current, population, schemas, drawSeed, now, o
         </div>
       ) : result?.kind === "none" ? (
         <div className="flex flex-col gap-3">
-          <p role="status" className="font-ui text-[14px] text-ink">
+          <p role="status" className="font-ui text-[0.875rem] text-ink">
             {t(`lab.cross.none.${result.code}`)}
           </p>
           <button type="button" onClick={close} className={BUTTON}>

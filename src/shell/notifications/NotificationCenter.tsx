@@ -19,7 +19,7 @@ export interface NotificationCenterProps {
 
 
 const BUTTON =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] px-3 font-ui text-[13px] text-ink hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex min-h-(--clay-target) min-w-11 items-center justify-center rounded-[10px] px-3 font-ui text-[0.8125rem] text-ink hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 function NotificationCard({
   notification,
@@ -39,8 +39,8 @@ function NotificationCard({
     <li className="pointer-events-auto rounded-[14px] border border-border bg-surface p-3 shadow-(--clay-shadow-window)">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1 py-2 pl-1">
-          <p className="font-display text-[17px] leading-tight text-ink">{title}</p>
-          <p className="mt-1 font-ui text-[13px] text-muted">{reason}</p>
+          <p className="font-display text-[1.0625rem] leading-tight text-ink">{title}</p>
+          <p className="mt-1 font-ui text-[0.8125rem] text-muted">{reason}</p>
         </div>
         <button
           type="button"
@@ -83,7 +83,7 @@ function NotificationCard({
         </div>
       )}
       {explanation && explained && (
-        <p id={explanationId} className="mt-1 px-1 font-ui text-[13px] text-ink">
+        <p id={explanationId} className="mt-1 px-1 font-ui text-[0.8125rem] text-ink">
           {explanation}
         </p>
       )}

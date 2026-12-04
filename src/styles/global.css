@@ -57,8 +57,21 @@
   --clay-dot-honey: color-mix(in oklab, var(--clay-color-accent-soft) 72%, var(--clay-color-accent));
   --clay-dot-sage: color-mix(in oklab, var(--clay-color-life) 52%, var(--clay-color-surface));
   --clay-dock-reserve: 84px;
-  --clay-shadow-window: 0 24px 48px -24px color-mix(in srgb, var(--clay-color-ink) 28%, transparent);
+  --clay-target: 44px;
+  --clay-shadow-color: color-mix(in oklab, var(--clay-color-ground) 25%, black);
+  --clay-shadow-window:
+    0 24px 48px -24px color-mix(in srgb, var(--clay-shadow-color) 40%, transparent),
+    0 2px 6px color-mix(in srgb, var(--clay-shadow-color) 12%, transparent);
   --clay-surface-translucent: color-mix(in srgb, var(--clay-color-surface) 82%, transparent);
+}
+
+/* Dark tone (set by the theme applier): deeper shadows and a 1px inner top highlight. */
+:root[data-tone="dark"],
+[data-clay-theme-scope][data-tone="dark"] {
+  --clay-shadow-window:
+    inset 0 1px 0 color-mix(in srgb, white 7%, transparent),
+    0 24px 48px -24px color-mix(in srgb, var(--clay-shadow-color) 60%, transparent),
+    0 2px 6px color-mix(in srgb, var(--clay-shadow-color) 30%, transparent);
 }
 
 /*
@@ -66,15 +79,15 @@
  * Tailwind's default names map onto it so no utility lands off the scale.
  */
 @theme {
-  --text-xs: 12px;
-  --text-sm: 14px;
-  --text-base: 15px;
-  --text-lg: 17px;
-  --text-xl: 20px;
-  --text-2xl: 26px;
-  --text-3xl: 32px;
-  --text-4xl: 46px;
-  --text-5xl: 60px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.875rem;
+  --text-5xl: 3.75rem;
 }
 
 /*
@@ -91,4 +104,9 @@
 /* The desktop wallpaper: plain ground until the genome declares one. */
 .clay-wallpaper {
   background: var(--clay-wallpaper, var(--clay-color-ground));
+}
+
+/* Reduced motion (the motion genes): window and Launcher transitions become fades only. */
+[data-motion="reduced"] .clay-fade-only {
+  transform: none !important;
 }

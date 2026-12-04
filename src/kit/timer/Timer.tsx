@@ -257,7 +257,7 @@ export const Timer: KitPieceComponent = (
         ? { label: t("kit.resume"), icon: "play" as const, onPress: start }
         : { label: t("kit.start"), icon: "play" as const, onPress: start };
   const button =
-    "inline-flex items-center gap-2 rounded-control border border-border bg-surface px-4 text-sm text-ink min-h-11";
+    "inline-flex items-center gap-2 rounded-control border border-border bg-surface px-4 text-sm text-ink min-h-(--clay-target)";
 
   return (
     <div className="flex flex-col gap-3">

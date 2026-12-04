@@ -47,7 +47,7 @@ function useUnborn(store: DataStore, profileId: string): readonly StoreRecord[] 
 }
 
 const buttonClass =
-  "flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "flex min-h-(--clay-target) cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[0.875rem] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** The Share_Window: the Share_Text and Share_JSON with a copy control each. It reads only and writes only to the clipboard (Requirement 17). */
 export function ShareWindow({ t, locale, state, store, profileId, now, timeZone }: ShareWindowProps) {
@@ -118,13 +118,13 @@ export function ShareWindow({ t, locale, state, store, profileId, now, timeZone 
     <div ref={rootRef} className="flex flex-col gap-4 p-4 text-ink">
       <h2 className="font-display text-[20px]">{t("share.title")}</h2>
       {simulated ? (
-        <p data-testid="simulated-share" className="font-mono text-[12px] text-muted">
+        <p data-testid="simulated-share" className="font-mono text-[0.75rem] text-muted">
           {t("simulated.share")}
         </p>
       ) : null}
-      <p className="font-ui text-[15px]">{text}</p>
+      <p className="font-ui text-[0.9375rem]">{text}</p>
       <pre
-        className={`rounded-[4px] border border-border bg-field p-4 font-mono text-[13px] text-ink ${
+        className={`rounded-[4px] border border-border bg-field p-4 font-mono text-[0.8125rem] text-ink ${
           narrow ? "break-words whitespace-pre-wrap" : "overflow-x-auto"
         }`}
       >
@@ -139,10 +139,10 @@ export function ShareWindow({ t, locale, state, store, profileId, now, timeZone 
         </button>
       </div>
       <div role="status" aria-live="polite" className="flex flex-col gap-2">
-        {copied ? <p className="font-ui text-[14px] text-muted">{t("share.copied")}</p> : null}
+        {copied ? <p className="font-ui text-[0.875rem] text-muted">{t("share.copied")}</p> : null}
         {manual ? (
           <>
-            <p className="font-ui text-[14px] text-muted">{t("share.copy-manual")}</p>
+            <p className="font-ui text-[0.875rem] text-muted">{t("share.copy-manual")}</p>
             <textarea
               ref={fieldRef}
               readOnly
@@ -150,12 +150,12 @@ export function ShareWindow({ t, locale, state, store, profileId, now, timeZone 
               rows={manual === "json" ? 8 : 4}
               value={manual === "text" ? text : json}
               onFocus={(e) => e.currentTarget.select()}
-              className="w-full rounded-[4px] border border-border bg-field p-3 font-mono text-[13px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="w-full rounded-[4px] border border-border bg-field p-3 font-mono text-[0.8125rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
           </>
         ) : null}
       </div>
-      <p className="font-ui text-[13px] text-muted">{t("share.never-sent")}</p>
+      <p className="font-ui text-[0.8125rem] text-muted">{t("share.never-sent")}</p>
     </div>
   );
 }

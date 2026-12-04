@@ -855,6 +855,7 @@ export function ProfileDesktop({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const growRef = useRef<(record: StoreRecord) => Promise<string | null>>(async () => "piece.grow.failed.offline");
   const birthHandler = useMemo(() => {
     if (!store) return null;
     const notify = (n: list.ShellNotification): void => setNotifications((c) => list.add(c, n));
@@ -900,6 +901,7 @@ export function ProfileDesktop({
         recorderRef.current?.dispatch({ kind: "removeNewborn", genomeId: id });
       },
       notify,
+      grow: (record) => growRef.current(record),
     });
   }, [store, profileId, clock, dispatch, currentEvo]);
 
@@ -1025,6 +1027,7 @@ export function ProfileDesktop({
     },
     [store, profileId, clock, pieceClient, currentEvo, dispatch],
   );
+  growRef.current = onGrow;
   // The Undo of a Hybrid is withdrawn once it can no longer be taken back whole.
   useEffect(() => {
     const spent = hybridHandles.current.filter((h) => !h.handle.canUndo());
@@ -1339,7 +1342,7 @@ export function ProfileDesktop({
           const title = view
             ? view.state.phase === "born"
               ? appTitle(view.state.genome.species)
-              : t("birth.forming.title")
+              : (view.growing ?? t("birth.forming.title"))
             : isApp
               ? appTitle(app?.species ?? win.id)
               : win.id === "visual-dna"
@@ -1404,7 +1407,7 @@ export function ProfileDesktop({
                 liveTrial ? (
                   <>
                     <TrialMeter t={t} locale={locale()} state={evo} trial={liveTrial} genomeId={win.id} />
-                    {isTurn ? null : <p className="font-ui text-[13px] text-muted">{t("evolution.live.next-turn")}</p>}
+                    {isTurn ? null : <p className="font-ui text-[0.8125rem] text-muted">{t("evolution.live.next-turn")}</p>}
                   </>
                 ) : undefined
               }
@@ -1491,7 +1494,7 @@ export function ProfileDesktop({
                   timeZone={timeZone}
                 />
               ) : !isApp ? (
-                <p className="p-6 text-[15px] text-muted">{t("placeholder.body")}</p>
+                <p className="p-6 text-[0.9375rem] text-muted">{t("placeholder.body")}</p>
               ) : view && genomeInput === undefined ? (
                 <BirthPanel view={view} t={t} />
               ) : genomeInput !== undefined && store ? (

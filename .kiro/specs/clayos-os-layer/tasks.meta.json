@@ -1479,6 +1479,169 @@
         "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
         "timestamp": 1796415820248
       }
+    ],
+    "26.1 Shadows and veils from a dark base, and a dark tone flag": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416672761
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416676232
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416867632
+      }
+    ],
+    "26.2 Checkpoint - dark looks": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416672819
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416904463
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416962177
+      }
+    ],
+    "27.1 Add the `browser` kit piece and teach the birth prompt": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416672859
+      }
+    ],
+    "27.2 Tests": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416672893
+      }
+    ],
+    "27.3 Checkpoint - browser": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416672929
+      }
+    ],
+    "28.1 Apply the size, density and motion genes": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416672977
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417014574
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417147599
+      }
+    ],
+    "28.2 Route needs to Visual DNA and teach the visual prompt": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416673064
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417183740
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417253447
+      }
+    ],
+    "28.3 Checkpoint - adaptation": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416673104
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417304664
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417380223
+      }
+    ],
+    "26. Make the dark looks real (a user test found dark mode reuses the light shadows)": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796416962259
+      }
+    ],
+    "28. Adapt the OS to a person's needs from words (a user test asked for an accessibility demo)": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417380326
+      }
+    ],
+    "27.1 Grow straight from a request": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417431509
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417592157
+      }
+    ],
+    "27.2 Let pieces embed web pages and design freely": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417592925
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417741558
+      }
+    ],
+    "27.3 Checkpoint - grow by itself": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417742187
+      },
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417861629
+      }
+    ],
+    "27. Let the AI build any app by itself (a user test asked for a browser and a code editor, and wants the AI to make them, not predefined pieces)": [
+      {
+        "executionId": "9ae7a4ca-0e98-412a-805c-c6bcefb69ce8",
+        "chatSessionId": "sess_8151ec19-2a3f-4658-b4e5-d8f374c9f0b9",
+        "timestamp": 1796417861707
+      }
     ]
   }
 }

@@ -23,7 +23,7 @@ export interface JudgeTourCardProps {
 
 
 const STEP =
-  "flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left font-ui text-[14px] text-ink hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "flex min-h-(--clay-target) w-full items-center gap-3 rounded-[10px] px-3 text-left font-ui text-[0.875rem] text-ink hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 function Icon({ children }: { readonly children: ReactNode }) {
   return (
@@ -65,7 +65,7 @@ export function JudgeTourCard({ onAsk, onMutate, onVisual, onDismiss, needsApp =
         </h2>
         <button
           type="button"
-          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[10px] text-ink hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-(--clay-target) min-w-11 shrink-0 items-center justify-center rounded-[10px] text-ink hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           aria-label={t("tour.dismiss")}
           onClick={onDismiss}
         >
@@ -111,7 +111,7 @@ export function JudgeTourCard({ onAsk, onMutate, onVisual, onDismiss, needsApp =
         </li>
       </ul>
       {needsApp && (
-        <p role="status" className="mt-2 px-3 font-ui text-[13px] text-muted">
+        <p role="status" className="mt-2 px-3 font-ui text-[0.8125rem] text-muted">
           {t("tour.needs-app")}
         </p>
       )}

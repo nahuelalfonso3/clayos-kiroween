@@ -43,7 +43,7 @@ const notYet: NotYetAnswer = {
 
 type Answer = Awaited<ReturnType<BirthClient["requestBirth"]>>;
 
-function harness() {
+function harness(grow?: (record: import("../../core/store").StoreRecord) => Promise<string | null>) {
   const base = createInMemoryStore().store;
   const log: string[] = [];
   const store: DataStore = {
@@ -101,6 +101,7 @@ function harness() {
     addApp: (app) => apps.push(app),
     removeApp: (id) => apps.splice(apps.findIndex((a) => a.id === id), 1),
     notify: (n) => notes.push(n),
+    ...(grow ? { grow } : {}),
   });
   log.length = 0;
   const phase = (id: string) => views.get(id)?.state.phase;
@@ -112,6 +113,38 @@ async function finishReveal(h: ReturnType<typeof harness>): Promise<void> {
   for (let i = 0; i < genome.blocks.length; i += 1) h.ticks.at(-1)!.fn();
   await vi.waitFor(() => expect(h.notes.length).toBeGreaterThan(0));
 }
+
+describe("createBirthHandler growing on not yet", () => {
+  it("grows right away for a typed request and never shows the card when it succeeds", async () => {
+    const grow = vi.fn(async (_record: import("../../core/store").StoreRecord): Promise<string | null> => null);
+    const h = harness(grow);
+    h.handler(EVENT);
+    h.pending[0]!.resolve(notYet);
+    await vi.waitFor(() => expect(grow).toHaveBeenCalledTimes(1));
+    expect(grow.mock.calls[0]![0]).toMatchObject({ request: EVENT.text, needs: notYet.needs });
+    await vi.waitFor(() => expect(h.views.has("birth-1")).toBe(false));
+    expect(h.viewLog.some((v) => v.view?.state.phase === "not-yet")).toBe(false);
+    expect(h.viewLog.some((v) => v.view?.growing === EVENT.text)).toBe(true);
+    expect(await h.store.read(PROFILE, UNBORN_COLLECTION)).toEqual([]);
+  });
+
+  it("falls back to the not-yet card and saves the idea when growing fails", async () => {
+    const h = harness(async () => "piece.grow.failed.daily-cap-reached");
+    h.handler(EVENT);
+    h.pending[0]!.resolve(notYet);
+    await vi.waitFor(() => expect(h.phase("birth-1")).toBe("not-yet"));
+    await vi.waitFor(async () => expect(await h.store.read(PROFILE, UNBORN_COLLECTION)).toHaveLength(1));
+  });
+
+  it("does not grow for a suggestion", async () => {
+    const grow = vi.fn(async (_record: import("../../core/store").StoreRecord): Promise<string | null> => null);
+    const h = harness(grow);
+    h.handler({ ...EVENT, source: "suggestion" });
+    h.pending[0]!.resolve(notYet);
+    await vi.waitFor(() => expect(h.phase("birth-1")).toBe("not-yet"));
+    expect(grow).not.toHaveBeenCalled();
+  });
+});
 
 describe("createBirthHandler", () => {
   it("opens a forming window at once, before any answer", () => {

@@ -104,6 +104,8 @@ describe("boot page and token sources (Requirements 9.1, 10.2, 10.4)", () => {
     expect(references.length).toBeGreaterThanOrEqual(16);
     for (const reference of references) {
       expect(reference).toMatch(/^--clay-[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      // --clay-shadow-color is derived in global.css from the ground, not produced by the genome.
+      if (reference === "--clay-shadow-color") continue;
       expect(Object.keys(EXPECTED)).toContain(reference);
     }
   });

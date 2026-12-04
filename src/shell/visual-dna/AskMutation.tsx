@@ -48,7 +48,7 @@ export function AskMutation({ t, locale, host }: AskMutationProps) {
 
   return (
     <section aria-labelledby="visual-ask-label" className="flex flex-col gap-3">
-      <h2 id="visual-ask-label" className="font-ui text-[17px] font-semibold text-ink">
+      <h2 id="visual-ask-label" className="font-ui text-[1.0625rem] font-semibold text-ink">
         {t("visual.ask.label")}
       </h2>
       <form onSubmit={(e) => void submit(e)} className="flex gap-3">
@@ -59,25 +59,25 @@ export function AskMutation({ t, locale, host }: AskMutationProps) {
           placeholder={t("visual.ask.placeholder")}
           aria-label={t("visual.ask.field")}
           onChange={(e) => setText(e.target.value)}
-          className={`min-h-12 min-w-0 flex-1 rounded-control border border-border bg-field px-4 font-ui text-[15px] text-ink placeholder:text-muted ${FOCUS}`}
+          className={`min-h-12 min-w-0 flex-1 rounded-control border border-border bg-field px-4 font-ui text-[0.9375rem] text-ink placeholder:text-muted ${FOCUS}`}
         />
         <button
           type="submit"
           disabled={waiting}
-          className={`min-h-12 cursor-pointer rounded-control bg-accent px-5 font-ui text-[15px] text-on-accent disabled:cursor-default disabled:opacity-80 ${FOCUS}`}
+          className={`min-h-12 cursor-pointer rounded-control bg-accent px-5 font-ui text-[0.9375rem] text-on-accent disabled:cursor-default disabled:opacity-80 ${FOCUS}`}
         >
           {t("visual.ask.submit")}
         </button>
       </form>
-      <p className="font-ui text-[13px] text-muted">{t("visual.ask.safety")}</p>
+      <p className="font-ui text-[0.8125rem] text-muted">{t("visual.ask.safety")}</p>
       <div aria-live="polite" className="flex flex-col gap-1">
-        {waiting ? <p className="font-ui text-[14px] text-ink">{t("visual.ask.waiting")}</p> : null}
+        {waiting ? <p className="font-ui text-[0.875rem] text-ink">{t("visual.ask.waiting")}</p> : null}
         {outcome ? (
           <>
-            <p className="font-ui text-[14px] font-semibold text-ink">{outcome.title}</p>
-            <p className="font-ui text-[14px] text-muted">{outcome.reason}</p>
+            <p className="font-ui text-[0.875rem] font-semibold text-ink">{outcome.title}</p>
+            <p className="font-ui text-[0.875rem] text-muted">{outcome.reason}</p>
             {outcome.stillWorks ? (
-              <p className="font-ui text-[14px] text-muted">{t("visual.ask.still-works")}</p>
+              <p className="font-ui text-[0.875rem] text-muted">{t("visual.ask.still-works")}</p>
             ) : null}
           </>
         ) : null}

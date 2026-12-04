@@ -126,7 +126,7 @@ export const Table: KitPieceComponent = ({ block, records, state, endMessage, t,
                     <button
                       type="button"
                       onClick={() => press(column)}
-                      className="flex w-full items-center gap-1 px-3 text-left min-h-11"
+                      className="flex w-full items-center gap-1 px-3 text-left min-h-(--clay-target)"
                     >
                       <span>{column}</span>
                       {active ? <SortArrow direction={active} /> : null}

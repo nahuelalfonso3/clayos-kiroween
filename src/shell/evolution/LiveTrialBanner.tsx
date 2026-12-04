@@ -14,8 +14,8 @@ export function LiveTrialBanner({ t, hypothesis }: LiveTrialBannerProps) {
       data-testid="live-trial-banner"
       className="flex flex-col gap-1 rounded-control border border-border bg-surface px-4 py-3"
     >
-      <p className="font-display text-[17px] text-ink">{t("evolution.live.banner")}</p>
-      <p className="font-ui text-[13px] text-muted">{hypothesis}</p>
+      <p className="font-display text-[1.0625rem] text-ink">{t("evolution.live.banner")}</p>
+      <p className="font-ui text-[0.8125rem] text-muted">{hypothesis}</p>
     </div>
   );
 }

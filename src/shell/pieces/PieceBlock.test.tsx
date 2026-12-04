@@ -28,7 +28,7 @@ describe("PieceBlock (Requirements 9.2, 9.4, 9.6, 9.8)", () => {
   it("renders an iframe with only sandbox, srcdoc, title and referrerpolicy", async () => {
     const { container } = await setup();
     const frame = container.querySelector("iframe")!;
-    expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
+    expect(frame.getAttribute("sandbox")).toBe("allow-scripts allow-popups");
     expect(frame.getAttribute("referrerpolicy")).toBe("no-referrer");
     expect(frame.getAttribute("title")).toBe(PASSING_PIECE.name);
     expect(frame.getAttribute("srcdoc")).toContain(PASSING_PIECE.html.slice(0, 20));

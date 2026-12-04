@@ -38,10 +38,10 @@ export interface LauncherProps {
 }
 
 const OPTION_CLASS =
-  "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left font-ui text-[15px] text-ink";
+  "flex min-h-11 min-h-(--clay-target) w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left font-ui text-[0.9375rem] text-ink";
 const SECTION_CLASS =
-  "px-3 pt-2 pb-1 font-mono text-[12px] uppercase tracking-[0.06em] text-muted";
-const BADGE_CLASS = "grid size-7 shrink-0 place-items-center rounded-control text-[13px]";
+  "px-3 pt-2 pb-1 font-mono text-[0.75rem] uppercase tracking-[0.06em] text-muted";
+const BADGE_CLASS = "grid size-7 shrink-0 place-items-center rounded-control text-[0.8125rem]";
 const MAX_EMPTY_APPS = 6;
 const MAX_CHAT_MESSAGES = 8;
 const MAX_CHAT_CONTENT = 1000;
@@ -300,7 +300,7 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
-      className={`fixed inset-0 z-[20000] flex items-start justify-center bg-[color-mix(in_srgb,var(--clay-color-ink)_32%,transparent)] pt-[18vh] backdrop-blur-sm transition-opacity duration-[160ms] max-[639px]:items-end max-[639px]:pt-0 ${shown ? "opacity-100" : "opacity-0"}`}
+      className={`fixed inset-0 z-[20000] flex items-start justify-center bg-[color-mix(in_srgb,var(--clay-shadow-color)_45%,transparent)] pt-[18vh] backdrop-blur-sm transition-opacity duration-[160ms] max-[639px]:items-end max-[639px]:pt-0 ${shown ? "opacity-100" : "opacity-0"}`}
     >
       <div
         role="dialog"
@@ -312,7 +312,7 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
             close();
           }
         }}
-        className={`flex w-[min(640px,calc(100vw-32px))] flex-col overflow-hidden rounded-window border border-border bg-surface font-ui text-ink shadow-(--clay-shadow-window) transition-[opacity,transform] duration-[160ms] motion-reduce:scale-100 max-[639px]:w-full max-[639px]:rounded-b-none max-[639px]:pb-[env(safe-area-inset-bottom)] ${shown ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"}`}
+        className={`clay-fade-only flex w-[min(640px,calc(100vw-32px))] flex-col overflow-hidden rounded-window border border-border bg-surface font-ui text-ink shadow-(--clay-shadow-window) transition-[opacity,transform] duration-[160ms] motion-reduce:scale-100 max-[639px]:w-full max-[639px]:rounded-b-none max-[639px]:pb-[env(safe-area-inset-bottom)] ${shown ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"}`}
       >
         <RequestBar
           key={fieldKey}
@@ -327,9 +327,9 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
         {pending || looking || outcome || hasList || thread ? (
           <div className="flex max-h-[min(60vh,480px)] flex-col gap-1 overflow-y-auto p-2">
             {pending ? (
-              <div role="status" className="flex min-h-11 flex-col justify-center rounded-control px-3 py-2">
-                <p className="truncate text-[15px] text-ink">{pending.text}</p>
-                <p className="text-[14px] text-muted">
+              <div role="status" className="flex min-h-(--clay-target) flex-col justify-center rounded-control px-3 py-2">
+                <p className="truncate text-[0.9375rem] text-ink">{pending.text}</p>
+                <p className="text-[0.875rem] text-muted">
                   {pending.route === "look" ? t("launcher.looking") : t("launcher.growing")}
                 </p>
               </div>
@@ -348,19 +348,19 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
                   m.role === "user" ? (
                     <p
                       key={i}
-                      className="max-w-[85%] self-end whitespace-pre-wrap rounded-control bg-accent-soft px-3 py-2 text-[15px] text-ink"
+                      className="max-w-[85%] self-end whitespace-pre-wrap rounded-control bg-accent-soft px-3 py-2 text-[0.9375rem] text-ink"
                     >
                       {m.content}
                     </p>
                   ) : (
                     <div key={i} className="flex max-w-[85%] flex-col items-start gap-1 self-start">
-                      <p className="whitespace-pre-wrap rounded-control bg-field px-3 py-2 text-[15px] text-ink">
+                      <p className="whitespace-pre-wrap rounded-control bg-field px-3 py-2 text-[0.9375rem] text-ink">
                         {m.content}
                       </p>
                       <button
                         type="button"
                         onClick={makeApp}
-                        className="min-h-11 rounded-control border border-border px-3 text-[13px] text-ink"
+                        className="min-h-(--clay-target) rounded-control border border-border px-3 text-[0.8125rem] text-ink"
                       >
                         {t("launcher.make-app")}
                       </button>
@@ -368,17 +368,17 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
                   ),
                 )}
                 {chatState === "thinking" ? (
-                  <p role="status" className="self-start px-3 py-2 text-[15px] text-muted">
+                  <p role="status" className="self-start px-3 py-2 text-[0.9375rem] text-muted">
                     {t("launcher.thinking")}
                   </p>
                 ) : null}
                 {chatState === "error" ? (
                   <div role="alert" className="flex max-w-[85%] flex-col items-start gap-1 self-start">
-                    <p className="rounded-control bg-field px-3 py-2 text-[15px] text-ink">{t("launcher.chat.error")}</p>
+                    <p className="rounded-control bg-field px-3 py-2 text-[0.9375rem] text-ink">{t("launcher.chat.error")}</p>
                     <button
                       type="button"
                       onClick={() => threadRef.current && void runChat(threadRef.current)}
-                      className="min-h-11 rounded-control border border-border px-3 text-[13px] text-ink"
+                      className="min-h-(--clay-target) rounded-control border border-border px-3 text-[0.8125rem] text-ink"
                     >
                       {t("launcher.chat.retry")}
                     </button>
@@ -387,9 +387,9 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
               </div>
             ) : null}
             {outcome ? (
-              <div role="alert" className="flex min-h-11 flex-col justify-center rounded-control px-3 py-2">
-                <p className="text-[15px] text-ink">{outcome.title}</p>
-                <p className="text-[14px] text-muted">{outcome.reason}</p>
+              <div role="alert" className="flex min-h-(--clay-target) flex-col justify-center rounded-control px-3 py-2">
+                <p className="text-[0.9375rem] text-ink">{outcome.title}</p>
+                <p className="text-[0.875rem] text-muted">{outcome.reason}</p>
               </div>
             ) : null}
             {hasList ? (
@@ -453,7 +453,7 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
         ) : null}
         <div
           aria-hidden="true"
-          className="flex h-9 items-center justify-end gap-3 border-t border-border px-4 font-mono text-[12px] text-muted max-[639px]:hidden [@media(pointer:coarse)]:hidden"
+          className="flex h-9 items-center justify-end gap-3 border-t border-border px-4 font-mono text-[0.75rem] text-muted max-[639px]:hidden [@media(pointer:coarse)]:hidden"
         >
           <span><kbd className={kbd}>↑↓</kbd> {t("launcher.hint.move")}</span>
           <span><kbd className={kbd}>↵</kbd> {t("launcher.hint.open")}</span>

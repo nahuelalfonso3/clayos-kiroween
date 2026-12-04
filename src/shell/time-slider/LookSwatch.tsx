@@ -24,7 +24,7 @@ export function LookSwatch({ genome, label }: LookSwatchProps) {
       style={style}
       className="flex h-11 w-20 shrink-0 items-center gap-2 overflow-hidden rounded-control border border-border bg-ground px-2 text-ink"
     >
-      <span className="flex h-7 flex-1 items-center justify-center rounded-control border border-border bg-surface font-display text-[17px] leading-none">
+      <span className="flex h-7 flex-1 items-center justify-center rounded-control border border-border bg-surface font-display text-[1.0625rem] leading-none">
         Aa
       </span>
       <span className="size-3 rounded-full bg-accent" />

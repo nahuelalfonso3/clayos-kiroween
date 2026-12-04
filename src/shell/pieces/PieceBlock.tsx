@@ -175,13 +175,13 @@ export function PieceBlock(props: PieceBlockProps): ReactElement {
   return (
     <div data-piece-block={piece.id} className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px]" style={{ color: "var(--clay-color-muted)", fontFamily: "var(--clay-font-mono)" }}>
+        <span className="text-[0.75rem]" style={{ color: "var(--clay-color-muted)", fontFamily: "var(--clay-font-mono)" }}>
           {piece.name}
         </span>
         <button
           type="button"
           onClick={() => void removePiece("removed")}
-          className="text-[13px]"
+          className="text-[0.8125rem]"
           style={{
             minHeight: 44,
             minWidth: 44,

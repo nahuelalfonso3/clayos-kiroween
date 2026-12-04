@@ -42,7 +42,7 @@ export function LockIcon({ state, name }: { state: LockState; name: string }) {
 export function GenesGrid({ t, tiles, openTile, onOpen }: GenesGridProps) {
   return (
     <section aria-labelledby="visual-genes-label" className="flex flex-col gap-3">
-      <h2 id="visual-genes-label" className="font-mono text-[13px] tracking-widest text-muted uppercase">
+      <h2 id="visual-genes-label" className="font-mono text-[0.8125rem] tracking-widest text-muted uppercase">
         {t("visual.genes.label")}
       </h2>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(176px,1fr))] gap-3">
@@ -72,8 +72,8 @@ export function GenesGrid({ t, tiles, openTile, onOpen }: GenesGridProps) {
                 />
               ) : null}
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-ui text-[15px] font-semibold">{tile.label}</span>
-                <span className="font-mono text-[12px] break-words text-muted">
+                <span className="font-ui text-[0.9375rem] font-semibold">{tile.label}</span>
+                <span className="font-mono text-[0.75rem] break-words text-muted">
                   {tile.values.join(" · ")}
                 </span>
               </span>

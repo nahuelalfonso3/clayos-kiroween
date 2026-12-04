@@ -150,7 +150,7 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
             }}
             placeholder={t("request-bar.placeholder")}
             aria-label={t("request-bar.label")}
-            className="h-11 min-w-0 flex-1 bg-transparent text-[17px] text-ink placeholder:text-muted focus:outline-none focus-visible:outline-none"
+            className="h-11 min-w-0 flex-1 bg-transparent text-[1.0625rem] text-ink placeholder:text-muted focus:outline-none focus-visible:outline-none"
           />
           {adapter ? (
             <VoiceButton
@@ -162,14 +162,14 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
           {value.trim() !== "" ? (
             <button
               type="submit"
-              className="h-8 shrink-0 rounded-control bg-accent px-3 text-[13px] text-on-accent"
+              className="h-8 shrink-0 rounded-control bg-accent px-3 text-[0.8125rem] text-on-accent"
             >
               {t("request-bar.submit")}
             </button>
           ) : null}
         </form>
         {voice.phase === "idle" && voice.error ? (
-          <p role="status" className="truncate px-4 py-2 text-[13px] text-muted">
+          <p role="status" className="truncate px-4 py-2 text-[0.8125rem] text-muted">
             {t(`voice.error.${voice.error}`)}
           </p>
         ) : null}
@@ -195,7 +195,7 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
           }}
           placeholder={t("request-bar.placeholder")}
           aria-label={t("request-bar.label")}
-          className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted "
+          className="h-11 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink placeholder:text-muted "
         />
         {adapter ? (
           <VoiceButton
@@ -205,13 +205,13 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
         ) : null}
         <button
           type="submit"
-          className="h-11 shrink-0 rounded-full bg-accent px-5 text-[14px] text-on-accent"
+          className="h-11 shrink-0 rounded-full bg-accent px-5 text-[0.875rem] text-on-accent"
         >
           {t("request-bar.submit")}
         </button>
       </form>
       {voice.phase === "idle" && voice.error ? (
-        <p role="status" className="truncate text-center text-[13px] text-muted">
+        <p role="status" className="truncate text-center text-[0.8125rem] text-muted">
           {t(`voice.error.${voice.error}`)}
         </p>
       ) : null}
@@ -226,7 +226,7 @@ export const RequestBar = forwardRef<RequestBarHandle, RequestBarProps>(function
               <button
                 type="button"
                 onClick={() => onRequest({ text, source: "suggestion", at: clock.now() })}
-                className="min-h-11 rounded-full border border-border bg-surface px-4 text-[13px] text-ink"
+                className="min-h-(--clay-target) rounded-full border border-border bg-surface px-4 text-[0.8125rem] text-ink"
               >
                 {label}
               </button>

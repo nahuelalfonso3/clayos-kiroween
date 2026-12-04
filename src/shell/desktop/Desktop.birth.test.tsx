@@ -29,15 +29,19 @@ const notYetBody = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 let birthBodies: unknown[];
 let birthFetches: Array<{ text: string; release: () => void }>;
+let pieceFails: boolean;
 
 beforeEach(() => {
+  pieceFails = false;
   birthBodies = [];
   birthFetches = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
       if (url === "/api/news") return json({}, 503);
-      if (url === "/api/piece") return json({ piece: PASSING_PIECE, origin: "model" });
+      if (url === "/api/piece") {
+        return pieceFails ? json({ error: "x" }, 503) : json({ piece: PASSING_PIECE, origin: "model" });
+      }
       const text = (JSON.parse(String(init?.body)) as { text: string }).text;
       const body = birthBodies.shift();
       return new Promise<Response>((resolve) => {
@@ -92,7 +96,8 @@ describe("Desktop birth", () => {
     await waitFor(() => expect(document.querySelector('[data-window-id="reading-log-v1"]')).toBeNull());
   });
 
-  it("shows the not-yet panel and the Closest_Request button asks for the closest app", async () => {
+  it("when growing fails, shows the not-yet panel and the Closest_Request button asks for the closest app", async () => {
+    pieceFails = true;
     birthBodies.push(notYetBody, bornBody);
     render(<Desktop week={null} clock={clock} />);
     await ask("a chat app");
@@ -108,26 +113,23 @@ describe("Desktop birth", () => {
     expect(birthFetches[1]!.text).toBe(notYetBody.closest);
   });
 
-  it("growing the unborn species opens an app with a Piece_Frame and posts the Notification; Undo returns the species (11.3, 11.4)", async () => {
+  it("a not-yet request grows a piece right away, with a Growing it… window titled by the request; Undo returns the species (4.3, 11.3, 11.4)", async () => {
     birthBodies.push(notYetBody);
     render(<Desktop week={null} clock={clock} />);
     await ask("a sketch pad");
     await waitFor(() => expect(birthFetches).toHaveLength(1));
     birthFetches[0]!.release();
-    await screen.findByText(t("birth.unborn-saved"));
-
-    fireEvent.click(screen.getByRole("button", { name: t("dock.evolution-lab") }));
-    fireEvent.click(await screen.findByRole("button", { name: t("piece.grow") }));
 
     await screen.findByText(t("piece.grown.title"), {}, { timeout: 3000 });
+    expect(screen.queryByText(t("birth.not-yet.title"))).toBeNull();
     await waitFor(() => expect(document.querySelector("iframe")).not.toBeNull());
-    expect(document.querySelector("iframe")!.getAttribute("sandbox")).toBe("allow-scripts");
-    expect(screen.queryByRole("button", { name: t("piece.grow") })).toBeNull();
+    expect(document.querySelector("iframe")!.getAttribute("sandbox")).toBe("allow-scripts allow-popups");
 
     let scope: HTMLElement | null = screen.getByText(t("piece.grown.title"));
     while (scope && !within(scope).queryByRole("button", { name: t("notification.undo") })) scope = scope.parentElement;
     fireEvent.click(within(scope!).getByRole("button", { name: t("notification.undo") }));
     await waitFor(() => expect(document.querySelector("iframe")).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: t("dock.evolution-lab") }));
     await screen.findByRole("button", { name: t("piece.grow") });
   });
 });

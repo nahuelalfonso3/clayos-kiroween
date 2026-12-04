@@ -33,10 +33,10 @@ export interface MemoryWindowProps {
 }
 
 const buttonClass =
-  "flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[14px] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-60";
+  "flex min-h-(--clay-target) min-w-11 cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-4 font-ui text-[0.875rem] text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-60";
 
 const primaryClass =
-  "flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[4px] border border-accent bg-accent px-4 font-ui text-[14px] text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-60";
+  "flex min-h-(--clay-target) min-w-11 cursor-pointer items-center justify-center rounded-[4px] border border-accent bg-accent px-4 font-ui text-[0.875rem] text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-60";
 
 interface Choice {
   value: string;
@@ -127,8 +127,8 @@ function FactRow({ view, t, narrow, lineage, setByYou, onDelete, onEdit }: FactR
     <li className="flex flex-col gap-3 rounded-[4px] border border-border bg-surface p-4">
       <div className={`flex gap-3 ${narrow ? "flex-col" : "flex-row items-start justify-between"}`}>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="font-ui text-[15px] text-ink">{view.sentence}</p>
-          <p className="font-mono text-[12px] text-muted">
+          <p className="font-ui text-[0.9375rem] text-ink">{view.sentence}</p>
+          <p className="font-mono text-[0.75rem] text-muted">
             <span>{sourceText}</span>
             <span aria-hidden="true"> · </span>
             <span>{view.date}</span>
@@ -174,7 +174,7 @@ function FactRow({ view, t, narrow, lineage, setByYou, onDelete, onEdit }: FactR
             {choices.map((choice) => (
               <label
                 key={choice.value}
-                className="flex min-h-11 cursor-pointer items-center gap-3 font-ui text-[14px] text-ink"
+                className="flex min-h-(--clay-target) cursor-pointer items-center gap-3 font-ui text-[0.875rem] text-ink"
               >
                 <input
                   type="radio"
@@ -208,7 +208,7 @@ function FactRow({ view, t, narrow, lineage, setByYou, onDelete, onEdit }: FactR
             if (e.key === "Escape") close("delete");
           }}
         >
-          <p className="font-ui text-[14px] text-ink">{view.confirm}</p>
+          <p className="font-ui text-[0.875rem] text-ink">{view.confirm}</p>
           <div className="flex gap-2">
             <button type="button" className={primaryClass} disabled={busy} onClick={() => void forget()}>
               {t("memory.confirm.yes")}
@@ -334,25 +334,25 @@ export function MemoryWindow({
   return (
     <div ref={rootRef} className="flex flex-col gap-4 p-4 text-ink">
       <h2 className="font-display text-[20px]">{t("memory.title")}</h2>
-      <p className="font-ui text-[15px] text-muted">{t("memory.intro")}</p>
+      <p className="font-ui text-[0.9375rem] text-muted">{t("memory.intro")}</p>
       {demoWeek.active ? (
-        <p data-testid="simulated-memory" className="font-mono text-[12px] text-muted">
+        <p data-testid="simulated-memory" className="font-mono text-[0.75rem] text-muted">
           {t("simulated.memory")}
         </p>
       ) : null}
-      {showEmpty ? <p className="font-ui text-[15px]">{t("memory.empty")}</p> : null}
+      {showEmpty ? <p className="font-ui text-[0.9375rem]">{t("memory.empty")}</p> : null}
       {kinds.map((kind) => {
         const group = model.groups.find((g) => g.kind === kind);
         return (
           <section key={kind} aria-label={t(`memory.group.${kind}`)} className="flex flex-col gap-3">
-            <h3 className="font-mono text-[12px] uppercase text-muted">{t(`memory.group.${kind}`)}</h3>
+            <h3 className="font-mono text-[0.75rem] uppercase text-muted">{t(`memory.group.${kind}`)}</h3>
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
               {gone
                 .filter((g) => g.kind === kind)
                 .map((g) => (
                   <li
                     key={g.id}
-                    className="rounded-[4px] border border-dashed border-fossil p-4 font-ui text-[14px] text-muted"
+                    className="rounded-[4px] border border-dashed border-fossil p-4 font-ui text-[0.875rem] text-muted"
                   >
                     <span role="status">{t("memory.gone")}</span>
                   </li>

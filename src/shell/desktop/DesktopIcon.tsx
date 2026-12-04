@@ -177,7 +177,7 @@ export function DesktopIcon({
           borderColor: colors ? colors.strong : "var(--clay-color-border)",
           boxShadow: selected ? "0 0 0 3px var(--clay-color-accent-soft), 0 0 0 4px var(--clay-color-accent)" : undefined,
         }}
-        className="relative flex size-14 shrink-0 items-center justify-center rounded-window border font-display text-[22px] leading-none text-ink"
+        className="relative flex size-14 min-h-(--clay-target) min-w-(--clay-target) shrink-0 items-center justify-center rounded-window border font-display text-[22px] leading-none text-ink"
       >
         {appMonogram(title)}
         {featured ? (
@@ -190,7 +190,7 @@ export function DesktopIcon({
       <span
         aria-hidden="true"
         style={{ background: "var(--clay-wallpaper-plate, var(--clay-surface-translucent))" }}
-        className="line-clamp-2 max-w-full rounded-full px-2 py-0.5 text-center font-ui text-[13px] leading-4 text-ink"
+        className="line-clamp-2 max-w-full rounded-full px-2 py-0.5 text-center font-ui text-[0.8125rem] leading-4 text-ink"
       >
         {title}
       </span>

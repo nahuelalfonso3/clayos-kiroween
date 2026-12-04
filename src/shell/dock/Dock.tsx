@@ -69,7 +69,7 @@ function FossilIcon(): ReactNode {
 }
 
 const TILE =
-  "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-control) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--clay-color-accent)";
+  "flex h-11 w-11 min-h-(--clay-target) min-w-(--clay-target) shrink-0 cursor-pointer items-center justify-center rounded-(--radius-control) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--clay-color-accent)";
 
 /** The Dock: App_Tiles, then New_App_Tile, Evolution_Lab_Tile and Fossil_Record_Tile. */
 export function Dock({

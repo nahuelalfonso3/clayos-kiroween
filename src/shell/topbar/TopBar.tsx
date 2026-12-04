@@ -70,7 +70,7 @@ export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZ
   }, [clock]);
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between bg-(--clay-wallpaper-plate) px-4 font-ui text-[14px] text-ink">
+    <header className="flex h-12 shrink-0 items-center justify-between bg-(--clay-wallpaper-plate) px-4 font-ui text-[0.875rem] text-ink">
       <div className="flex items-center gap-3">
         <span className="font-display text-[20px]">{t("topbar.wordmark")}</span>
         <div ref={wrapRef} className="relative">
@@ -100,9 +100,9 @@ export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZ
           ) : null}
         </div>
       </div>
-      <div className="flex items-center gap-3 text-[13px]">
+      <div className="flex items-center gap-3 text-[0.8125rem]">
         {timeRecovered ? (
-          <span data-testid="time-recovered" className="font-mono text-[12px] text-ink">
+          <span data-testid="time-recovered" className="font-mono text-[0.75rem] text-ink">
             {demoWeek.active ? `${t("simulated.label")} · ${timeRecovered}` : timeRecovered}
           </span>
         ) : null}
