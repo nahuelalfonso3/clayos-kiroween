@@ -415,6 +415,91 @@ A few points fixed here because the existing code and the build order need them:
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 8.3_
 
+- [x] 23. Fix what a full QA pass of the live site found in the demo-video path
+  - A QA pass on submission day walked every demo-video shot on the live site (Playwright, 1440x900, 1280x800 and 390x844, English and Spanish, day and night). No page errors and no failed API calls; the findings below are layout and wording problems a judge would see. Keep every change small and local; do not refactor
+  - [x] 23.1 Keep the title bar's title and buttons inside the window
+    - Seen: at the default 560px width the generation label "Gen 1 · born 7 days ago · Simulated week" is `shrink-0`, so the title `<span>` shrinks to 0px and the Close button lands at x 571–615 inside a 560px window with `overflow-hidden` (invisible, not clickable); in Spanish Minimize is half clipped too
+    - `src/shell/desktop/TitleBar.tsx`: the title gets `min-w-[6rem] flex-1 truncate`; the generation label goes from `shrink-0` to `min-w-0 shrink truncate` (font classes unchanged); `src/shell/evolution/MutateNowButton.tsx`: `shrink-0` becomes `shrink-0 max-w-[9rem]`, and its text span hides under 700px of window width so it becomes icon-only
+    - Expected: the title is always readable and Minimize and Close always sit inside the window, in English and Spanish
+    - _Requirements: 3.1, 7.3_
+  - [x] 23.2 Stop the judge tour card covering icons and new windows
+    - Seen: `JudgeTourCard` is `absolute top-3 left-3 w-[340px] z-[9000]`, exactly over the Desktop_Icon column and where windows spawn, so on first load the icons are hidden and Settings, the Lab or a new app open with their title bar under the card
+    - `src/shell/judge-tour/JudgeTourCard.tsx`: from 640px up, anchor it bottom-right above the Dock (`min-[640px]:top-auto min-[640px]:bottom-[104px] min-[640px]:left-auto min-[640px]:right-4`); the phone placement is unchanged
+    - _Requirements: 2.1, 4.6_
+  - [x] 23.3 Open new windows to the right of the icon column
+    - Seen: the cascade origin is x=32 (`src/shell/desktop/window-manager.ts`, `const x = latest ? latest.x + CASCADE : CASCADE;`) while Desktop_Icons sit at x≈16–112, so a newborn app hides its own new icon and icons behind a window can't be double-clicked
+    - Add `export const ICON_COLUMN = 120;` and start the cascade at `ICON_COLUMN` on wide work areas (keep 0 under the existing narrow breakpoint); update `src/shell/desktop/window-manager.test.ts` and any property bounds that assumed x=32
+    - _Requirements: 2.1, 3.1_
+  - [x] 23.4 Make the simulated week show its extinction where the presenter looks
+    - Seen: in the Evolution lab's "Simulated week" panel, Play keeps the family picker on 7-Minute Workout (no extinction), so "Dev News went extinct" only shows in the event log further down
+    - `src/shell/evolution-lab/EvolutionLab.tsx` (and `src/shell/time-slider/TimeSlider.tsx` if the panel owns Play): when Play is pressed, select the family that has the extinction event in `src/demo/week/simulated-week.json` (Dev News) and scroll the panel into view; do not change the desktop or Dock during playback
+    - _Requirements: 1.3_
+  - [x] 23.5 Spanish fixes that a judge sees in the language shot
+    - `src/i18n/es.json` `lab.counts`: `"{alive} {alive:viva|vivas} · {fossils} {fossils:fósil|fósiles} · {unborn} {unborn:no nacida|no nacidas}"` (it reads "1 vivas" today)
+    - `evolution.survived.steps` in both catalogs: `"This version survived: {survivor} {survivor:step|steps} instead of {other}."` / `"… {survivor} {survivor:paso|pasos} …"` (it reads "1 steps" today)
+    - The three shipped looks (arcilla-viva, dusk, library) show their English `name` and `reason` in Visual DNA under Español: add `visual.shipped.<id>.name` and `visual.shipped.<id>.reason` to both catalogs and have `src/shell/visual-dna/visual-dna-model.ts` use them for those ids
+    - Leave recorded demo data (app titles, stored verdicts) as it is
+    - _Requirements: 7.1_
+  - [x] 23.6 Checkpoint - demo path fixes
+    - `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set.
+    - Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 8.3_
+
+- [x] 24. Polish what the QA pass found around the demo path
+  - [x] 24.1 Windows and their menu
+    - `src/shell/desktop/ProfileDesktop.tsx` (the `<WindowMenu …>` around line 1380): pass `windowState={win.state}` and `onToggleMaximize={() => dispatch({ type: "toggleMaximize", id: win.id })}` so the "…" menu shows Maximize / Restore (WindowMenu already draws the item)
+    - `src/shell/desktop/window-manager.ts`: the default height becomes `Math.min(640, workArea.height - 2 * EDGE_MARGIN)` computed when a window opens (newborn apps cut their list, the sketch pad's buttons and the timer chart at 480px); on narrow work areas open every window full height; open the Evolution lab with `fullHeight: true` like Visual DNA; update the geometry tests and property bounds that assumed 480
+    - `src/shell/notifications/NotificationCenter.tsx`: start the notice column at `top-[60px]` so it never covers a maximized window's Minimize and Close
+    - _Requirements: 3.1, 3.2_
+  - [x] 24.2 Evolution lab wording and selection
+    - `src/shell/evolution-lab/lab-model.ts`: when either side of the selected trial has `taskCount === 0`, show only the "Why it survived" sentence, without the "Steps to finish 2 → 0", "4.6 sec → 0 sec" and "Measured over 0 uses" rows
+    - A hybrid's card lists both parents (look them up in all specimens, not only the same family) with `lab.card.parents`; `hybrid.request` becomes `"A mix of “{a}” and “{b}”"` / `"Una mezcla de “{a}” y “{b}”"`; the hybrid notice joins its last list item with " and " / " y " (`src/core/evolution/hybrid-text.ts`)
+    - After "Let it be born" in Cross two species, the Lab selects the hybrid's family and the hybrid
+    - `src/shell/evolution/TrialMeter.tsx`: show medians under 10 seconds with one decimal; dismiss the Early Result card when the Evolution lab, Visual DNA or Settings opens
+    - _Requirements: 1.3, 7.1_
+  - [x] 24.3 Visual DNA, Launcher and sketch pad
+    - `src/shell/visual-dna/VisualDnaWindow.tsx`: render "Ask for a mutation" above the generations list in both layouts; `src/shell/visual-dna/AskMutation.tsx`: the input gets `min-w-0 flex-1` so its placeholder isn't clipped
+    - `src/shell/launcher/Launcher.tsx`: while a birth or look request is pending, hide the Suggestions and Apps sections and show the request text with a "Growing…" / "Looking for a new look…" row, so an 8–15 s live answer doesn't look stuck
+    - `src/shell/pieces/grow-piece.ts`: when "Try growing it" succeeds, also close the window that holds the "I can't grow that one yet" card; `src/shell/pieces/piece-bootstrap.ts`: inject a style so pieces use the theme's UI and display stacks (`:root{font-family:var(--clay-font-ui, system-ui)} h1,h2,h3{font-family:var(--clay-font-display, Georgia, serif);font-weight:400}`), never loading fonts from the network
+    - `src/shell/topbar/TopBar.tsx`: when the environment's `since` is more than 24 hours old (the demo seed says "Night since 9:00" at 0:46), show the session start instead
+    - _Requirements: 4.4, 5.6, 7.1_
+  - [x] 24.4 Phone width and small fixes
+    - Under 480px: Dock tiles 44px with a 6px gap so the Settings tile isn't cut off (`src/shell/dock/Dock.tsx`, `AppTile.tsx`); the environment chip hides its "since" text and the Top_Bar hides the date, so nothing wraps
+    - `src/pages/index.astro`: `.foot` gets `align-items: center` ("MIT licensed" sits 10px above "Source on GitHub")
+    - `/os/kit` gets `<link rel="icon" href="/icon.svg" type="image/svg+xml">` (it 404s on /favicon.ico today)
+    - The Visual DNA live preview `div` with `aria-label` gets `role="group"` (axe `aria-prohibited-attr`)
+    - _Requirements: 4.7, 7.2_
+  - [x] 24.5 Checkpoint - polish
+    - `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set.
+    - Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 8.3_
+
+- [ ] 25. Talk with ClayOS in the Launcher (a user test asked to talk with the AI, not only ask for apps)
+  - Today the Launcher only grows apps and changes looks. Add a small conversation mode: a question gets a short answer right in the Launcher card, and any answer can become an app. Keep it small; no new window, no persistence
+  - [ ] 25.1 Add the `/api/chat` route
+    - `src/pages/api/chat.ts` + `src/pages/api/_chat/handle-chat.ts`, wired exactly like `src/pages/api/visual.ts` / `_visual/handle-visual.ts` (same `readServerEnv`, `createAnthropicAdapter`, `instanceUsage` rate limits and daily caps, demo ceiling, `consoleSink`, method-not-allowed `ALL`)
+    - Request (Zod): `{ profileId, lang: "en" | "es", messages: [{ role: "user" | "assistant", content }] }`, 1 to 8 messages, each content trimmed 1 to 1,000 characters, the last one from the user
+    - Model call: per-call `timeoutMs: 20_000`, `maxTokens: 700`; system prompt: ClayOS is an operating system made of clay that molds itself to the person; answer in the person's language (`lang`), warmly and briefly (at most about 120 words), plain text with no markdown headings; when the person describes a need an app could serve, end with one short sentence suggesting they make it an app; never claim to have done something on the device
+    - Response: `{ reply: string, suggestApp: boolean }` (`suggestApp` true when the reply suggests an app); typed errors reuse the existing `TypedError` shape and codes (no key or cache-only mode → a friendly "can't talk right now" code; caps reached → the existing cap codes)
+    - Never log message content, only lengths
+    - _Requirements: 4.3_
+  - [ ] 25.2 Add the client and the Launcher conversation
+    - `src/ai/chat-client.ts` like `visual-client.ts` (POST `/api/chat`, 30 s timeout, returns reply or typed error)
+    - `src/shell/launcher/launcher-model.ts`: when the field holds text, the action rows are "Ask ClayOS: “{text}”" and "Grow “{text}” as a new app" (or the look action when look intent wins). A pure `detectChatIntent(text, lang)` puts "Ask" first when the text ends with "?" or starts with a question or conversation word (en: what, why, how, who, when, where, which, can, could, should, is, are, do, does, explain, tell me, help me; es: qué, por qué, cómo, quién, cuándo, dónde, cuál, puedo, podés, deberías, es, son, explicame, contame, ayudame, hola), otherwise "Grow" stays first. Enter activates the first action row when no row is active. Suggestion rows keep going to birth
+    - `src/shell/launcher/Launcher.tsx`: choosing Ask switches the card body to a conversation: the person's message (right-aligned, `bg-accent-soft`), then "Thinking…" and the reply (left-aligned, `bg-field`, 15px, `whitespace-pre-wrap`), up to the last 8 messages, scrolled to the newest; the field stays focused for a follow-up, which continues the same conversation (kept only in component state, gone when the Launcher closes). Under each reply, a small "Make it an app" button sends the person's last message to the existing birth handler (`source: "typed"`) and closes the Launcher. Errors show as a reply-sized line in ClayOS's voice with Retry. Same row styles, tokens and focus rules as the rest of the card
+    - New strings in both catalogs: `launcher.ask` ("Ask ClayOS: “{text}”" / "Preguntarle a ClayOS: “{text}”"), `launcher.thinking` ("Thinking…" / "Pensando…"), `launcher.make-app` ("Make it an app" / "Hacelo una app"), `launcher.chat.error` ("I can't talk right now. Try again in a moment." / "Ahora no puedo conversar. Probá de nuevo en un momento."), `launcher.chat.retry` ("Retry" / "Reintentar"), `launcher.section.conversation` ("Conversation" / "Conversación")
+    - _Requirements: 4.3, 4.4, 7.1_
+  - [ ] 25.3 Tests and README
+    - `handle-chat.test.ts` with the existing `FakeAiProvider`: valid request → reply; invalid body → 400; no key → typed error; caps respected; message content never logged
+    - `launcher-model.test.ts`: `detectChatIntent` for the listed words in both languages and for plain app requests ("a tracker for my daily water" stays Grow)
+    - `Launcher.test.tsx`: Ask shows the person's message and the reply from a stubbed client, a follow-up keeps the thread, "Make it an app" calls the birth handler with the last message
+    - README "The Launcher": one sentence that you can also ask ClayOS a question and turn an answer into an app
+    - _Requirements: 4.3, 8.1_
+  - [ ] 25.4 Checkpoint - conversation
+    - `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set.
+    - Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 8.3_
+
 ## Notes
 
 - Every task is required, tests included, matching Specs 4 to 8: no task carries the optional `*` marker.
@@ -474,7 +559,22 @@ A few points fixed here because the existing code and the build order need them:
     { "id": 42, "tasks": ["21.2"] },
     { "id": 43, "tasks": ["21.3"] },
     { "id": 44, "tasks": ["22.1"] },
-    { "id": 45, "tasks": ["22.2"] }
+    { "id": 45, "tasks": ["22.2"] },
+    { "id": 46, "tasks": ["23.1"] },
+    { "id": 47, "tasks": ["23.2"] },
+    { "id": 48, "tasks": ["23.3"] },
+    { "id": 49, "tasks": ["23.4"] },
+    { "id": 50, "tasks": ["23.5"] },
+    { "id": 51, "tasks": ["23.6"] },
+    { "id": 52, "tasks": ["24.1"] },
+    { "id": 53, "tasks": ["24.2"] },
+    { "id": 54, "tasks": ["24.3"] },
+    { "id": 55, "tasks": ["24.4"] },
+    { "id": 56, "tasks": ["24.5"] },
+    { "id": 57, "tasks": ["25.1"] },
+    { "id": 58, "tasks": ["25.2"] },
+    { "id": 59, "tasks": ["25.3"] },
+    { "id": 60, "tasks": ["25.4"] }
   ]
 }
 ```

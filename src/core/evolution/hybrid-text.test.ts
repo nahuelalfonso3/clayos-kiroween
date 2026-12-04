@@ -50,12 +50,12 @@ describe("hybrid title and reason (English catalog)", () => {
     expect(t("hybrid.title", { a: values.a, b: values.b })).toBe("Spending × Dev News");
   });
 
-  it("lists the block types taken from each parent, joined with a comma and a space", () => {
+  it('lists the block types taken from each parent, joined with "and" before the last one', () => {
     const blocks = [block("a1", "form"), block("a2", "list"), block("b1", "cards"), block("b2", "text")];
     const values = hybridReasonValues(genome("spending"), genome("dev-news"), ["a", "a", "b", "b"], blocks, t);
-    expect(values).toEqual({ a: "Spending", b: "Dev News", aTypes: "form, list", bTypes: "cards, text" });
+    expect(values).toEqual({ a: "Spending", b: "Dev News", aTypes: "form and list", bTypes: "cards and text" });
     expect(t("hybrid.reason", { ...values })).toBe(
-      "It took the form, list from Spending, and the cards, text from Dev News.",
+      "It took the form and list from Spending, and the cards and text from Dev News.",
     );
   });
 

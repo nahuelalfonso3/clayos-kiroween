@@ -27,9 +27,9 @@ export function TitleBar({ title, generationLabel, t, actions, onClose, onMinimi
       }}
       className="flex h-12 shrink-0 touch-none select-none items-center gap-3 border-b border-border px-4"
     >
-      <span className="min-w-0 flex-1 truncate font-display text-[17px] text-ink">{title}</span>
+      <span className="min-w-[6rem] flex-1 truncate font-display text-[17px] text-ink">{title}</span>
       {generationLabel ? (
-        <span className="shrink-0 font-mono text-[12px] text-muted">{generationLabel}</span>
+        <span className="min-w-0 shrink truncate font-mono text-[12px] text-muted">{generationLabel}</span>
       ) : null}
       {actions}
       {onMinimize ? (

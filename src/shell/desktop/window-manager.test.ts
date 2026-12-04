@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CASCADE,
+  ICON_COLUMN,
   initDesktop,
   windowReducer,
   type DesktopState,
@@ -38,9 +39,9 @@ describe("rename", () => {
 });
 
 describe("open placement", () => {
-  it("places the first window 32px from the top-left at 560x480 (2.8)", () => {
+  it("places the first window at the icon column, 32px from the top, at 560x640 (2.8)", () => {
     const s = run(wide(), open("a"));
-    expect(win(s, "a")).toMatchObject({ x: CASCADE, y: CASCADE, width: 560, height: 480 });
+    expect(win(s, "a")).toMatchObject({ x: ICON_COLUMN, y: CASCADE, width: 560, height: 640 });
   });
 
   it("opens at the full Work_Area height minus the margins when asked", () => {
@@ -55,13 +56,13 @@ describe("open placement", () => {
   });
   it("clamps the first window to a small Work_Area (2.8)", () => {
     const s = run(initDesktop({ width: 700, height: 400 }), open("a"));
-    expect(win(s, "a")).toMatchObject({ width: 560, height: 400, y: 0 });
+    expect(win(s, "a")).toMatchObject({ width: 560, height: 368, y: 32 });
   });
 
   it("cascades 32px right and below the most recently opened window (2.7)", () => {
     const s = run(wide(), open("a"), open("b"), open("c"));
-    expect(win(s, "b")).toMatchObject({ x: 64, y: 64 });
-    expect(win(s, "c")).toMatchObject({ x: 96, y: 96 });
+    expect(win(s, "b")).toMatchObject({ x: ICON_COLUMN + CASCADE, y: 64 });
+    expect(win(s, "c")).toMatchObject({ x: ICON_COLUMN + 2 * CASCADE, y: 96 });
   });
 
   it("clamps a cascaded window into the Work_Area (2.7)", () => {
@@ -253,7 +254,7 @@ describe("minimize, maximize and restore (3.3, 3.5, 3.7, 3.8)", () => {
 
   it("maximize fills the Work_Area and remembers the Restore_Rect; toggling again restores it", () => {
     const before = run(wide(), open("a"), { type: "moveTo", id: "a", x: 100, y: 60 });
-    const rect = { x: 100, y: 60, width: 560, height: 480 };
+    const rect = { x: 100, y: 60, width: 560, height: 640 };
     const max = run(before, { type: "toggleMaximize", id: "a" });
     expect(win(max, "a")).toMatchObject({ x: 0, y: 0, width: 1280, height: 800, state: "maximized", restoreRect: rect });
     const back = run(max, { type: "toggleMaximize", id: "a" });
@@ -265,12 +266,12 @@ describe("minimize, maximize and restore (3.3, 3.5, 3.7, 3.8)", () => {
       wide(),
       open("a"),
       { type: "toggleMaximize", id: "a" },
-      { type: "restoreUnder", id: "a", px: 600, py: 300, ratio: 0.5 },
+      { type: "restoreUnder", id: "a", px: 600, py: 150, ratio: 0.5 },
     );
     const a = win(s, "a");
-    expect(a).toMatchObject({ state: "normal", restoreRect: null, width: 560, height: 480 });
+    expect(a).toMatchObject({ state: "normal", restoreRect: null, width: 560, height: 640 });
     expect(a.x + 0.5 * a.width).toBe(600);
-    expect(a.y + 24).toBe(300);
+    expect(a.y + 24).toBe(150);
   });
 
   it("snap from maximized drops the Restore_Rect", () => {

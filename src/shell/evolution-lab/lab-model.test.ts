@@ -244,7 +244,7 @@ describe("buildLabModel: a Hybrid's Family", () => {
   it("names both parents in the card and shows the reason", () => {
     expect(model.card?.parents).toBe("Parents: Spending v1 and Dev News v1");
     expect(model.card?.hybridReason).toBe(
-      "Why this hybrid: It took the form, text from Spending, and the cards from Dev News.",
+      "Why this hybrid: It took the form and text from Spending, and the cards from Dev News.",
     );
   });
 });

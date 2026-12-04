@@ -105,6 +105,7 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const [looking, setLooking] = useState(false);
+  const [pending, setPending] = useState<{ text: string; route: "birth" | "look" } | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [shown, setShown] = useState(false);
   const [opener] = useState<Element | null>(() =>
@@ -191,26 +192,30 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
 
   const handleRequest = (event: RequestEvent) => {
     if (routeRequest(event, lang) === "birth") {
+      setPending({ text: event.text, route: "birth" });
       onRequest(event);
       close();
       return;
     }
+    setPending({ text: event.text, route: "look" });
     setLooking(true);
     setOutcome(null);
     lookHost
       .ask(event.text)
       .then((result) => {
         setLooking(false);
+        setPending(null);
         if (result.kind === "born") close();
         else setOutcome(askOutcomeText(result, t, locale()));
       })
       .catch(() => {
         setLooking(false);
+        setPending(null);
         setOutcome(askOutcomeText({ kind: "error", code: "failed" }, t, locale()));
       });
   };
 
-  const hasList = rows.length > 0;
+  const hasList = rows.length > 0 && pending === null;
   const kbd = "rounded-[4px] border border-border px-1";
 
   return (
@@ -241,12 +246,15 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
           onKeyNav={handleKeyNav}
           {...(speech !== undefined ? { speech } : {})}
         />
-        {looking || outcome || hasList ? (
+        {pending || looking || outcome || hasList ? (
           <div className="flex max-h-[min(60vh,480px)] flex-col gap-1 overflow-y-auto p-2">
-            {looking ? (
-              <p role="status" className="flex min-h-11 items-center rounded-control px-3 text-[15px] text-muted">
-                {t("launcher.looking")}
-              </p>
+            {pending ? (
+              <div role="status" className="flex min-h-11 flex-col justify-center rounded-control px-3 py-2">
+                <p className="truncate text-[15px] text-ink">{pending.text}</p>
+                <p className="text-[14px] text-muted">
+                  {pending.route === "look" ? t("launcher.looking") : t("launcher.growing")}
+                </p>
+              </div>
             ) : null}
             {outcome ? (
               <div role="alert" className="flex min-h-11 flex-col justify-center rounded-control px-3 py-2">

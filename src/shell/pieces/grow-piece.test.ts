@@ -83,6 +83,14 @@ describe("growUnborn", () => {
     expect(offered.map((c) => c.name)).toContain("a-sketch-pad");
   });
 
+  it("closes the birth window that holds the not-yet card", async () => {
+    const record = { ...UNBORN, id: "unborn-1764000000000-3" };
+    const h = await harness(ok());
+    await h.store.put(P, UNBORN_COLLECTION, record);
+    const closed: string[] = [];
+    await growUnborn(record, { ...h.deps, closeWindow: (id: string) => void closed.push(id) });
+    expect(closed).toEqual(["birth-3"]);
+  });
   it("defines the Piece_Collection only when the Piece binds to it", async () => {
     const bound = await harness(ok({ ...PASSING_PIECE, writes: "a-sketch-pad" }));
     await growUnborn(UNBORN, bound.deps);

@@ -30,7 +30,8 @@ These numbers also feed the "How Kiro built ClayOS" section of the write-up.
 | 9 · os-layer | requirements, design and tasks (requirements drafted outside Kiro, after a user test said ClayOS didn't feel like an operating system; design and tasks by Kiro) | Claude Opus 5.5 (High effort) | 88 | 2,575 |
 | 9 · os-layer | 20 tasks in one pass (1 h 45 min): desktop icons, minimize and maximize, the Launcher (Cmd+K) in place of the request bar, CSS wallpapers in the visual genome, the clock piece, strings and accessibility, README and a demo-keeper run: 284 test files | Claude Sonnet 5.5 (Medium effort) | 188 | 2,763 |
 | 9 · os-layer | task 21: the Launcher redesigned as one Spotlight-style card, after a user test found it ugly: 284 test files, 3,077 tests passing | Claude Sonnet 5.5 (Medium effort) | 9 | 2,773 |
+| 9 · os-layer | task 22: one focus indicator in the Launcher field (the global focus ring moved into a cascade layer so the field can drop it): 285 test files, 3,078 tests passing | Claude Sonnet 5.5 (Medium effort) | 4 | 2,777 |
 
 Spec 8's first run (tasks 1 to 12, 1 h 31 min) ended when Kiro closed and showed no credit estimate, so the totals above leave it out.
 
-Remaining: about 1,227, less whatever that first run used.
+Remaining: about 1,223, less whatever that first run used.

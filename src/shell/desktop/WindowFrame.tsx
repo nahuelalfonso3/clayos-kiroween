@@ -101,7 +101,7 @@ export function WindowFrame({
         if (!focused) onFocus();
       }}
       style={{ left: win.x, top: win.y, width: win.width, height: win.height, zIndex: win.z }}
-      className={`absolute ${minimized ? "hidden" : "flex"} flex-col overflow-hidden ${maximized ? "rounded-none" : "rounded-window"} border border-border bg-surface text-ink shadow-(--clay-shadow-window)`}
+      className={`@container absolute ${minimized ? "hidden" : "flex"} flex-col overflow-hidden ${maximized ? "rounded-none" : "rounded-window"} border border-border bg-surface text-ink shadow-(--clay-shadow-window)`}
     >
       {accent ? (
         <div

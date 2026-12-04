@@ -227,7 +227,11 @@ export function EvolutionLab(props: EvolutionLabProps) {
                         schemas: props.schemas ?? [],
                         drawSeed: props.drawSeed,
                         now,
-                        onBorn: props.onBornHybrid,
+                        onBorn: (proposal: HybridProposal) => {
+                          props.onBornHybrid?.(proposal);
+                          setSpecies(proposal.hybrid.species);
+                          setSelectedId(proposal.hybrid.id);
+                        },
                       },
                     }
                   : {})}
@@ -244,7 +248,20 @@ export function EvolutionLab(props: EvolutionLabProps) {
       </div>
       {demoWeek.active ? (
         <div className="mt-6">
-          <TimeSlider week={week} species={species} t={t} />
+          <TimeSlider
+            week={week}
+            species={species}
+            t={t}
+            onPlay={() => {
+              const id = week.events.find((e) => e.kind === "extinction")?.ids[0];
+              if (!id) return;
+              const spec = week.records.specimens.find((r) => (r as Record<string, unknown>).id === id) as
+                | Record<string, unknown>
+                | undefined;
+              setSpecies(typeof spec?.species === "string" ? spec.species : id);
+              setSelectedId(undefined);
+            }}
+          />
         </div>
       ) : null}
     </div>

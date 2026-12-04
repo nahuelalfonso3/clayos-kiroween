@@ -165,6 +165,21 @@ describe("EvolutionLab Time_Slider (clayos-judges 13.1, 14.1)", () => {
     expect(screen.getByText("Simulated week: the real engine, run on simulated use.")).toBeTruthy();
   });
 
+  it("Play selects the Family that goes extinct in the week (clayos-os-layer 23.4)", async () => {
+    const base = await buildFixtureWeek();
+    const week = {
+      ...base,
+      events: [
+        { at: base.start, kind: "extinction", ids: ["spending"], key: "evolution.extinct.title", values: {} },
+      ],
+    };
+    withWeek(active, { week: week as unknown as EvolutionLabProps["week"], species: "workout" });
+    const picker = screen.getByLabelText(t("lab.family-picker")) as HTMLSelectElement;
+    expect(picker.value).toBe("workout");
+    fireEvent.click(within(screen.getByTestId("time-slider")).getByRole("button", { name: t("slider.play") }));
+    expect(picker.value).toBe("spending");
+  });
+
   it("labels the Specimen_Card only for a Simulated_Specimen (14.2)", () => {
     const seed = (genomeIds: string[]) => ({
       id: "week-seed" as const,

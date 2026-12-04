@@ -100,7 +100,7 @@ export function NotificationCenter({ notifications, onDismiss, onUndo }: Notific
       <div
         role="region"
         aria-label={t("notification.region")}
-        className="pointer-events-none absolute top-3 right-3 z-[10000] w-[min(360px,calc(100%-24px))]"
+        className="pointer-events-none absolute top-[60px] right-3 z-[10000] w-[min(360px,calc(100%-24px))]"
       >
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {shown.map((n) => (

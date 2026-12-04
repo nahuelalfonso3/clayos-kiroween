@@ -20,6 +20,13 @@ export function hybridSpecies(a: string, b: string, population: readonly { speci
   return name;
 }
 
+/** "list, chart and form": separator between items, `hybrid.list-last` before the last one. */
+export function joinWords(items: readonly string[], t: Translate): string {
+  if (items.length < 2) return items.join("");
+  const head = items.slice(0, -1).join(`${t("hybrid.list-separator")} `);
+  return `${head} ${t("hybrid.list-last")} ${items[items.length - 1]}`;
+}
+
 export interface HybridReasonValues {
   a: string;
   b: string;
@@ -35,13 +42,12 @@ export function hybridReasonValues(
   blocks: readonly Block[],
   t: Translate,
 ): HybridReasonValues {
-  const separator = `${t("hybrid.list-separator")} `;
   const words = (from: "a" | "b"): string => {
     const types: string[] = [];
     blocks.forEach((block, i) => {
       if (origins[i] === from && !types.includes(block.type)) types.push(block.type);
     });
-    return types.map((type) => t(`hybrid.type.${type}`)).join(separator);
+    return joinWords(types.map((type) => t(`hybrid.type.${type}`)), t);
   };
   return { a: appTitle(a.species), b: appTitle(b.species), aTypes: words("a"), bTypes: words("b") };
 }

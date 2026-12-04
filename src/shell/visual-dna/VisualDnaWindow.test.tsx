@@ -51,8 +51,8 @@ describe("VisualDnaWindow", () => {
     const parts = [
       screen.getByTestId("live-preview"),
       screen.getByTestId("visual-why"),
-      screen.getByTestId(`generation-${DEFAULT_VISUAL_GENOME.id}`),
       screen.getByLabelText(t("visual.ask.field")),
+      screen.getByTestId(`generation-${DEFAULT_VISUAL_GENOME.id}`),
       screen.getByTestId("gene-tile-ground"),
     ];
     for (let i = 0; i < parts.length - 1; i++) {

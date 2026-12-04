@@ -44,7 +44,7 @@ export const EnvironmentChip = forwardRef<HTMLButtonElement, EnvironmentChipProp
     >
       <span data-testid="environment-dot" aria-hidden="true" className={`size-2 rounded-full ${DOT[environment]}`} />
       <span>{name}</span>
-      <span className="font-mono text-[12px] text-muted">{since}</span>
+      <span className="font-mono text-[12px] text-muted max-[479px]:hidden">{since}</span>
       {pinned ? (
         <svg
           role="img"

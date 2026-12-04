@@ -11,6 +11,7 @@ import {
   type VisualLineage,
   type VisualOrigin,
 } from "../../core/visual";
+import en from "../../i18n/en.json";
 import type { Translator } from "../../i18n/translate";
 import { geneLabel } from "./rejection-text";
 
@@ -63,6 +64,24 @@ export interface VisualDnaModel {
   tiles: GeneTileModel[];
 }
 
+const SHIPPED_LOOKS = ["arcilla-viva", "dusk", "library"];
+
+/**
+ * The shipped looks carry English text in their JSON; show the catalog's wording instead,
+ * while the genome still holds that shipped text (an edited name or reason is shown as written).
+ */
+function shippedText(t: Translator, genome: VisualGenome, field: "name" | "reason"): string | undefined {
+  const id = genome.id.replace(/^visual-/, "");
+  if (!SHIPPED_LOOKS.includes(id)) return undefined;
+  const key = `visual.shipped.${id}.${field}`;
+  const own = field === "name" ? genome.name : genome.reason;
+  return own === (en as Record<string, string>)[key] ? t(key) : undefined;
+}
+
+function lookName(t: Translator, genome: VisualGenome): string {
+  return shippedText(t, genome, "name") ?? genome.name ?? genome.id;
+}
+
 function wellFormed(draft: unknown): VisualGenome | null {
   if (draft === null || draft === undefined) return null;
   const parsed = parseVisualGenome(draft);
@@ -81,14 +100,14 @@ export function buildVisualDnaModel(lineage: VisualLineage, input: VisualDnaMode
       genLabel: t("visual.card.gen", { gen: genome.gen }),
       originLabel: t(`visual.origin.${g.origin}`),
       origin: g.origin,
-      name: genome.name ?? genome.id,
-      reason: genome.reason,
+      name: lookName(t, genome),
+      reason: shippedText(t, genome, "reason") ?? genome.reason,
       variant: g.status === "current" ? "current" : g.status === "fossil" ? "fossil" : "plain",
     };
     const parent = lineage.generations.find((p) => p.genome.id === genome.parents[0]);
     if (parent) {
       card.parentLine = t("visual.card.parent", {
-        name: parent.genome.name ?? parent.genome.id,
+        name: lookName(t, parent.genome),
         gen: parent.genome.gen,
       });
     }
@@ -142,5 +161,5 @@ export function buildVisualDnaModel(lineage: VisualLineage, input: VisualDnaMode
     return model;
   });
 
-  return { cards, previewed, why: previewed.reason, tiles };
+  return { cards, previewed, why: shippedText(t, previewed, "reason") ?? previewed.reason, tiles };
 }

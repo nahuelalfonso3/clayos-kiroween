@@ -57,11 +57,13 @@ export const MIN_WIDTH = 320;
 export const MIN_HEIGHT = 200;
 export const CASCADE = 32;
 export const NARROW = 640;
+/** Left edge of the first window on wide work areas: clear of the Desktop_Icons column. */
+export const ICON_COLUMN = 120;
 /** Gap kept above and below a window opened at the full Work_Area height. */
 export const EDGE_MARGIN = 16;
 
 const DEFAULT_WIDTH = 560;
-const DEFAULT_HEIGHT = 480;
+const DEFAULT_HEIGHT = 640;
 
 /** Finite number or the fallback; keeps the reducer total on bad input. */
 function num(value: unknown, fallback: number): number {
@@ -160,9 +162,14 @@ function open(
     (best, w) => (!best || w.openOrder > best.openOrder ? w : best),
     undefined,
   );
-  const x = latest ? latest.x + CASCADE : CASCADE;
-  const y = fullHeight ? EDGE_MARGIN : latest ? latest.y + CASCADE : CASCADE;
-  const height = fullHeight ? Math.max(MIN_HEIGHT, work.height - 2 * EDGE_MARGIN) : DEFAULT_HEIGHT;
+  const originX = work.width < NARROW ? 0 : ICON_COLUMN;
+  const x = latest ? latest.x + CASCADE : originX;
+  const full = fullHeight || work.width < NARROW;
+  const y = full ? EDGE_MARGIN : latest ? latest.y + CASCADE : CASCADE;
+  const height = Math.max(
+    MIN_HEIGHT,
+    full ? work.height - 2 * EDGE_MARGIN : Math.min(DEFAULT_HEIGHT, work.height - 2 * EDGE_MARGIN),
+  );
   const width = work.width < NARROW ? work.width : (preferredWidth ?? DEFAULT_WIDTH);
 
   const win: ManagedWindow = {

@@ -87,7 +87,7 @@ export function Dock({
       className="pointer-events-none fixed bottom-4 left-0 z-[1000] flex w-full justify-center px-3"
     >
       <div
-        className="pointer-events-auto flex max-w-full items-start gap-3 overflow-x-auto rounded-3xl border border-(--clay-color-border) bg-(--clay-surface-translucent) px-3 pt-2 pb-1 shadow-(--clay-shadow-window) backdrop-blur-md"
+        className="pointer-events-auto flex max-w-full items-start gap-3 overflow-x-auto rounded-3xl border border-(--clay-color-border) bg-(--clay-surface-translucent) px-3 max-[479px]:gap-[6px] max-[479px]:px-2 pt-2 pb-1 shadow-(--clay-shadow-window) backdrop-blur-md"
       >
         {apps.map((app) => {
           const title = appTitle(app.species);

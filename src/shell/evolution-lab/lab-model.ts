@@ -1,6 +1,7 @@
 import { FITNESS_CONFIG, type FitnessConfig } from "../../core/evolution/fitness-config";
 import { summarize } from "../../core/evolution/fitness";
 import { latinName } from "../../core/evolution/latin-name";
+import { joinWords } from "../../core/evolution/hybrid-text";
 import { lockablePaths } from "../../core/evolution/paths";
 import { incumbentOf, runningTrial, trialTasks } from "../../core/evolution/trials";
 import { isForgotten, type EvolutionState, type SelectionEntry, type Specimen, type Translate } from "../../core/evolution/types";
@@ -153,7 +154,7 @@ function hybridReasonLine(record: HybridRecordLike | undefined, t: Translate): s
   const v = record.reasonValues;
   const words = (types: unknown): string =>
     Array.isArray(types)
-      ? types.map((type) => t(`hybrid.type.${String(type)}`)).join(`${t("hybrid.list-separator")} `)
+      ? joinWords(types.map((type) => t(`hybrid.type.${String(type)}`)), t)
       : String(types ?? "");
   const reason = t("hybrid.reason", {
     a: String(v.a ?? ""),
@@ -212,8 +213,8 @@ function buildCard(
 
   let survived: LabCard["survived"] = null;
   const sel = latestSurvival(state, s.id);
-  if (sel && isForgotten(sel)) {
-    // Forgotten: the stored sentence only, no fitness numbers.
+  if (sel && (isForgotten(sel) || sel.incumbentSummary.taskCount === 0 || sel.candidateSummary.taskCount === 0)) {
+    // Forgotten, or a side with no tasks: the stored sentence only, no numbers.
     survived = { label: t("lab.card.why-survived"), sentence: sel.sentence, fitness: "", changes: [] };
   } else if (sel) {
     const mine = sel.incumbentId === s.id ? sel.incumbentSummary : sel.candidateSummary;

@@ -1203,6 +1203,207 @@
         "chatSessionId": "sess_eb31bab9-0101-41fd-9d89-cb4972bc2004",
         "timestamp": 1796352761541
       }
+    ],
+    "23.1 Keep the title bar's title and buttons inside the window": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373211
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400383204
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400430089
+      }
+    ],
+    "23.2 Stop the judge tour card covering icons and new windows": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373307
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400461391
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400482233
+      }
+    ],
+    "23.3 Open new windows to the right of the icon column": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373352
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400513199
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400552913
+      }
+    ],
+    "23.4 Make the simulated week show its extinction where the presenter looks": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373385
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400583694
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400638038
+      }
+    ],
+    "23.5 Spanish fixes that a judge sees in the language shot": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373419
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400668881
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400818950
+      }
+    ],
+    "23.6 Checkpoint - demo path fixes": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373454
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400852652
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400904638
+      }
+    ],
+    "24.1 Windows and their menu": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373489
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400938608
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401034144
+      }
+    ],
+    "24.2 Evolution lab wording and selection": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373527
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401069630
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401347336
+      }
+    ],
+    "24.3 Visual DNA, Launcher and sketch pad": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373579
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401386406
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401631038
+      }
+    ],
+    "24.4 Phone width and small fixes": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373644
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401677108
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401778391
+      }
+    ],
+    "24.5 Checkpoint - polish": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400373685
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401778963
+      },
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401866974
+      }
+    ],
+    "23. Fix what a full QA pass of the live site found in the demo-video path": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796400904689
+      }
+    ],
+    "24. Polish what the QA pass found around the demo path": [
+      {
+        "executionId": "793d7824-991c-43d1-9292-c751511ac21e",
+        "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
+        "timestamp": 1796401867043
+      }
     ]
   }
 }

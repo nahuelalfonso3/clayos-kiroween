@@ -9,7 +9,8 @@ import { animateBlockIn, currentMotionDurationMs } from "../motion/motion";
  * is pressed until `onDismiss`. The parent decides visibility and wires the handlers.
  * It sits in the Work_Area above windows (z 9000) and below the Notifications (z 10000).
  * Below 640px it spans the Work_Area minus 16px per side, pinned to the top so the
- * Request_Bar and the Dock stay clear.
+ * Request_Bar and the Dock stay clear. From 640px up it anchors bottom-right above the
+ * Dock, so it never covers the Desktop_Icon column or where windows spawn.
  */
 export interface JudgeTourCardProps {
   readonly onAsk: () => void;
@@ -56,7 +57,7 @@ export function JudgeTourCard({ onAsk, onMutate, onVisual, onDismiss, needsApp =
       ref={ref}
       role="region"
       aria-labelledby="judge-tour-title"
-      className="absolute top-3 right-4 left-4 z-[9000] rounded-[14px] border border-border bg-surface p-3 shadow-(--clay-shadow-window) min-[640px]:right-auto min-[640px]:left-3 min-[640px]:w-[340px]"
+      className="absolute top-3 right-4 left-4 z-[9000] rounded-[14px] border border-border bg-surface p-3 shadow-(--clay-shadow-window) min-[640px]:top-auto min-[640px]:right-4 min-[640px]:bottom-[104px] min-[640px]:left-auto min-[640px]:w-[340px]"
     >
       <div className="flex items-center gap-2">
         <h2 id="judge-tour-title" className="m-0 min-w-0 flex-1 pl-1 font-display text-[20px] leading-tight text-ink">

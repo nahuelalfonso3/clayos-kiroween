@@ -11,9 +11,14 @@ export function regretCount(records: readonly TaskRecord[]): number {
   return records.reduce((sum, r) => sum + (r.undos > 0 ? 1 : 0) + (r.reopened ? 1 : 0) + (r.searched ? 1 : 0), 0);
 }
 
-/** "6 sec" with `Intl`, rounded to whole seconds. */
+/** "6 sec" with `Intl`: one decimal under 10 seconds ("4.6 sec"), whole seconds from 10. */
 export function formatSeconds(seconds: number, locale?: string): string {
-  return new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "short", maximumFractionDigits: 0 }).format(
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: "second",
+    unitDisplay: "short",
+    maximumFractionDigits: seconds < 10 ? 1 : 0,
+  }).format(
     seconds,
   );
 }

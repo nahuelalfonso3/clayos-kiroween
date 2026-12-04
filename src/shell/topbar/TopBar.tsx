@@ -39,7 +39,11 @@ export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZ
   const chipRef = useRef<HTMLButtonElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const current: EnvironmentId = environment?.state.current ?? "everyday";
-  const sinceDate = environment ? new Date(environment.state.since) : (startedAt ?? clock.now());
+  const sessionStart = startedAt ?? clock.now();
+  const envSince = environment ? new Date(environment.state.since) : null;
+  // A seeded `since` older than a day would read as "Night since 9:00" at 0:46: show the session start.
+  const sinceDate =
+    envSince && clock.now().getTime() - envSince.getTime() <= 24 * 3_600_000 ? envSince : sessionStart;
   const pin = environment?.state.pin ?? null;
   const name = t(`environment.name.${current}`);
   const sinceTime = formatTime(sinceDate, timeZone, locale);
@@ -115,7 +119,7 @@ export function TopBar({ clock, t, environment, onPin, onUnpin, startedAt, timeZ
             </svg>
           </button>
         ) : null}
-        <span>{formatDate(now, timeZone, locale)}</span>
+        <span className="max-[479px]:hidden">{formatDate(now, timeZone, locale)}</span>
         <span className="font-mono">{formatTime(now, timeZone, locale)}</span>
       </div>
     </header>

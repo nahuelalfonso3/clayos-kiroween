@@ -84,15 +84,15 @@ export function VisualDnaWindow({ host, t, locale, narrow }: VisualDnaWindowProp
         <div className="flex flex-col gap-6">
           {preview}
           {why}
-          {generations}
           {ask}
+          {generations}
           {genes}
         </div>
       ) : (
         <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-start gap-8">
           <div className="flex flex-col gap-6">
-            {generations}
             {ask}
+            {generations}
           </div>
           <div className="flex flex-col gap-6">
             {preview}

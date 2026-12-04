@@ -9,6 +9,9 @@
  * an opaque origin, so "*" is the only possible target).
  */
 export const PIECE_BOOTSTRAP_SCRIPT = `(function () {
+  var fonts = document.createElement("style");
+  fonts.textContent = ":root{font-family:var(--clay-font-ui, system-ui)} h1,h2,h3{font-family:var(--clay-font-display, Georgia, serif);font-weight:400}";
+  document.head.appendChild(fonts);
   var callbacks = [];
   var lastRecords = null;
   function post(msg) { parent.postMessage(msg, "*"); }

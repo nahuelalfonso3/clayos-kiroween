@@ -119,6 +119,9 @@ export async function growUnborn(record: StoreRecord, deps: GrowPieceDeps): Prom
   deps.evolve({ kind: "addNewborn", genome, nickname: latinName(species, 1), at });
   deps.addApp({ id: genome.id, species, gen: genome.gen, born: at, genome });
   deps.openWindow(genome.id);
+  // The "I can't grow that one yet" card lives in birth-<n>; the record id is unborn-<time>-<n>.
+  const birthN = /^unborn-\d+-(\d+)$/.exec(record.id)?.[1];
+  if (birthN !== undefined) deps.closeWindow(`birth-${birthN}`);
 
   let undone = false;
   const undo = async (): Promise<void> => {

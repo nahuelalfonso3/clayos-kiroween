@@ -301,6 +301,14 @@ export function ProfileDesktop({
       return null;
     });
   }, []);
+  // Opening the Evolution lab, Visual DNA or Settings dismisses the card (it would cover them).
+  const systemWindowsKey = state.windows
+    .filter((w) => w.id === "evolution-lab" || w.id === "visual-dna" || w.id === "settings")
+    .map((w) => w.id)
+    .join(",");
+  useEffect(() => {
+    if (systemWindowsKey !== "") dismissEarlyResult();
+  }, [systemWindowsKey, dismissEarlyResult]);
   useEffect(() => {
     if (earlyResult === null) return;
     setDismissedResult(null);
@@ -795,7 +803,7 @@ export function ProfileDesktop({
             id: w.id,
             kind: w.kind,
             width: w.width,
-            fullHeight: w.id === "settings" || w.id === "visual-dna",
+            fullHeight: w.id === "settings" || w.id === "visual-dna" || w.id === "evolution-lab",
             state: w.state,
             restoreRect: w.restoreRect !== null,
           })),
@@ -921,7 +929,7 @@ export function ProfileDesktop({
       }
       setLabSpecies(focusedSpecies ?? apps[0]?.species ?? "");
       setLabScroll(feature === "fossil-record" ? { nonce: Date.now(), to: "fossils" } : null);
-      dispatch({ type: "open", id: "evolution-lab", kind: "placeholder", width: 880 });
+      dispatch({ type: "open", id: "evolution-lab", kind: "placeholder", width: 880, fullHeight: true });
     },
     [dispatch],
   );
@@ -933,7 +941,7 @@ export function ProfileDesktop({
       evoRef.current.specimens.find((s) => s.id === focused)?.species ?? apps.find((a) => a.id === focused)?.species;
     setLabSpecies(focusedSpecies ?? apps[0]?.species ?? "");
     setLabScroll({ nonce: Date.now(), to: "unborn" });
-    dispatch({ type: "open", id: "evolution-lab", kind: "placeholder", width: 880 });
+    dispatch({ type: "open", id: "evolution-lab", kind: "placeholder", width: 880, fullHeight: true });
   }, [dispatch]);
   /** Opens, or focuses, one of the three system windows. */
   const openSystemWindow = useCallback(
@@ -1383,6 +1391,8 @@ export function ProfileDesktop({
                         override={settings.appModes[species] ?? null}
                         t={t}
                         onPick={settingsHost.setAppMode}
+                        windowState={win.state}
+                        onToggleMaximize={() => dispatch({ type: "toggleMaximize", id: win.id })}
                       />
                     ) : null}
                   </>

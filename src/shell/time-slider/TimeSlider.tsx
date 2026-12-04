@@ -27,6 +27,8 @@ export interface TimeSliderProps {
   t?: Translator;
   /** Shipped generations used to resolve a generation id; defaults to `genomes/visual/`. */
   shipped?: readonly VisualGenome[];
+  /** Called when Play starts, so the host can show the Family that goes extinct. */
+  onPlay?: () => void;
 }
 
 const ICON_PATHS: Record<WeekEvent["kind"], string[]> = {
@@ -109,7 +111,8 @@ function statusWord(status: SpecimenStatus, t: Translator): string {
  * The Time_Slider (Requirement 13): a read-only replay of the Simulated_Week. It writes no
  * store record, emits no Kit_Event, opens no window and never changes the theme.
  */
-export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATIONS }: TimeSliderProps) {
+export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATIONS, onPlay }: TimeSliderProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const i18n = useI18n();
   const t = tProp ?? i18n.t;
   const reduced = useMemo(() => prefersReducedMotion(), []);
@@ -141,6 +144,8 @@ export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATI
       return;
     }
     setPlaying(true);
+    onPlay?.();
+    sectionRef.current?.scrollIntoView?.({ block: "start", behavior: reduced ? "auto" : "smooth" });
     controller.play((at) => {
       setInstantMs(at.getTime());
       if (at.getTime() >= endMs) setPlaying(false);
@@ -227,7 +232,7 @@ export function TimeSlider({ week, species, t: tProp, shipped = SHIPPED_GENERATI
   const ticks = controller.dayTicks();
 
   return (
-    <section aria-labelledby={titleId} data-testid="time-slider" className="flex min-w-0 flex-col gap-4">
+    <section ref={sectionRef} aria-labelledby={titleId} data-testid="time-slider" className="flex min-w-0 flex-col gap-4">
       <header className="flex flex-col gap-1">
         <h3 className="m-0 flex items-center gap-3 font-display text-[26px] text-ink">
           <span id={titleId}>{t("slider.title")}</span>
