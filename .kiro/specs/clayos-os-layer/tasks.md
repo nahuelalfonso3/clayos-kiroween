@@ -404,6 +404,17 @@ A few points fixed here because the existing code and the build order need them:
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 4.3, 8.3_
 
+- [x] 22. Remove the second focus ring in the Launcher field
+  - [x] 22.1 Move the global focus ring into the base layer
+    - On the live site the Launcher field still draws a 2px accent rectangle around the input, inside the card and above the accent divider. The global `:focus-visible` rule in `src/styles/global.css` is unlayered, so it beats the input's `focus-visible:outline-none` utility: Tailwind utilities live in a cascade layer, and unlayered styles always win over layered ones
+    - Wrap that rule in `@layer base { … }` so a utility can override it; nothing else changes. The Launcher input is the only `outline-none` in `src/`, so every other control keeps the ring
+    - Add a small test that reads `src/styles/global.css` and checks that the `:focus-visible` rule sits inside `@layer base`
+    - _Requirements: 4.2, 7.3_
+  - [x] 22.2 Checkpoint - one focus indicator
+    - `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set.
+    - Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 8.3_
+
 ## Notes
 
 - Every task is required, tests included, matching Specs 4 to 8: no task carries the optional `*` marker.
@@ -461,7 +472,9 @@ A few points fixed here because the existing code and the build order need them:
     { "id": 40, "tasks": ["20"] },
     { "id": 41, "tasks": ["21.1"] },
     { "id": 42, "tasks": ["21.2"] },
-    { "id": 43, "tasks": ["21.3"] }
+    { "id": 43, "tasks": ["21.3"] },
+    { "id": 44, "tasks": ["22.1"] },
+    { "id": 45, "tasks": ["22.2"] }
   ]
 }
 ```

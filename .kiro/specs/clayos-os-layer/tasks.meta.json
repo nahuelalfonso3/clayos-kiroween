@@ -1162,6 +1162,47 @@
         "chatSessionId": "sess_c2446bdf-a185-4d99-a1f1-b831b2395854",
         "timestamp": 1796347142398
       }
+    ],
+    "22.1 Move the global focus ring into the base layer": [
+      {
+        "executionId": "8e4af685-51df-44ea-b2c8-1ba882a2fd9f",
+        "chatSessionId": "sess_eb31bab9-0101-41fd-9d89-cb4972bc2004",
+        "timestamp": 1796352494106
+      },
+      {
+        "executionId": "8e4af685-51df-44ea-b2c8-1ba882a2fd9f",
+        "chatSessionId": "sess_eb31bab9-0101-41fd-9d89-cb4972bc2004",
+        "timestamp": 1796352503290
+      },
+      {
+        "executionId": "8e4af685-51df-44ea-b2c8-1ba882a2fd9f",
+        "chatSessionId": "sess_eb31bab9-0101-41fd-9d89-cb4972bc2004",
+        "timestamp": 1796352601891
+      }
+    ],
+    "22.2 Checkpoint - one focus indicator": [
+      {
+        "executionId": "8e4af685-51df-44ea-b2c8-1ba882a2fd9f",
+        "chatSessionId": "sess_eb31bab9-0101-41fd-9d89-cb4972bc2004",
+        "timestamp": 1796352494268
+      },
+      {
+        "executionId": "8e4af685-51df-44ea-b2c8-1ba882a2fd9f",
+        "chatSessionId": "sess_eb31bab9-0101-41fd-9d89-cb4972bc2004",
+        "timestamp": 1796352602517
+      },
+      {
+        "executionId": "8e4af685-51df-44ea-b2c8-1ba882a2fd9f",
+        "chatSessionId": "sess_eb31bab9-0101-41fd-9d89-cb4972bc2004",
+        "timestamp": 1796352761473
+      }
+    ],
+    "22. Remove the second focus ring in the Launcher field": [
+      {
+        "executionId": "8e4af685-51df-44ea-b2c8-1ba882a2fd9f",
+        "chatSessionId": "sess_eb31bab9-0101-41fd-9d89-cb4972bc2004",
+        "timestamp": 1796352761541
+      }
     ]
   }
 }
