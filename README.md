@@ -8,6 +8,27 @@ Built for Kiroween 2026 (Frankenstein category) with [Kiro](https://kiro.dev): a
 
 > Work in progress. Live demo, video and full write-up coming before December 4, 2026.
 
+## The desktop
+
+You ask for things through the Launcher, and the desktop stays free for your apps.
+
+### Desktop icons
+Every app you own has an icon on the desktop, laid out on a grid. Drag an icon to rearrange it. Double-click it, or tap it on a touch screen, to open the app. With the keyboard, move between icons with the arrow keys and press Enter to open one. System apps such as Settings have no icon.
+
+### Window controls
+- **Minimize** sends a window to the Dock. Pick it there to bring it back.
+- **Maximize**: double-press the title bar, or use the **…** menu. The same gesture, or **Restore** in the menu, returns the window to its old size.
+- **Move**: drag the title bar with a mouse, a finger or a pen. Dragging a maximized window pulls it out of maximized.
+
+### The Launcher
+The Launcher is where requests go. Open it with the **+** tile in the Dock, with Cmd+K (Mac) or Ctrl+K (Windows and Linux), or by typing in the search field in the Top Bar. It has a request field, suggestion chips and a microphone where the browser supports one. It also searches your apps. A request about looks (a color, a wallpaper, a mood) goes to Visual DNA instead of creating an app.
+
+### Wallpapers
+The wallpaper is part of Visual DNA, so it is a gene like the rest. Edit it by hand in the Visual DNA tile, or ask for one: "a forest at night wallpaper". Every change comes with a reason and Undo. If a wallpaper would make desktop text hard to read, ClayOS says so and doesn't apply it.
+
+### The clock
+The clock is a kit piece. Ask for one in the Launcher, for example "a clock for Montevideo and New York", and it shows the time in each place.
+
 ## Run locally
 ```bash
 cp .env.example .env   # add your Anthropic API key
@@ -75,10 +96,10 @@ Open the Evolution lab, pick an app and press **Cross with…**, then choose a s
 Open Settings and change the **Language** setting: Match my system, English or Español. The whole UI switches without a reload, and your open windows stay as they are. Only ClayOS's own strings are translated. What you or the model wrote stays as written, and the landing page stays in English.
 
 ### Voice requests
-Press the microphone in the request bar and say what you need. It shows only where the browser supports speech recognition (Chrome and Edge, for example). Typing always works. ClayOS keeps no audio and sends none, but the browser's own speech service may process it.
+Open the Launcher (the **+** tile in the Dock, or Cmd+K / Ctrl+K), press the microphone and say what you need. It shows only where the browser supports speech recognition (Chrome and Edge, for example). Typing always works. ClayOS keeps no audio and sends none, but the browser's own speech service may process it.
 
 ### Pieces written by the model
-When no kit piece fits, the model can write a new one. In the request bar, pick the chip "A sketch pad I can draw on with my finger". ClayOS says it can't grow that one yet and saves it as an unborn species. Open the Evolution lab and press **Try growing it**. The app is born with a piece the model wrote. **Remove this piece** deletes it in one click, with Undo.
+When no kit piece fits, the model can write a new one. In the Launcher, pick the chip "A sketch pad I can draw on with my finger". ClayOS says it can't grow that one yet and saves it as an unborn species. Open the Evolution lab and press **Try growing it**. The app is born with a piece the model wrote. **Remove this piece** deletes it in one click, with Undo.
 
 A piece is one HTML document of at most 64 KB. It is checked before it is shown, then runs in an iframe with `sandbox="allow-scripts"` (never `allow-same-origin`) and a Content-Security-Policy with no network. It has no cookies, no page storage and no store access, and it talks to ClayOS only through `postMessage`.
 

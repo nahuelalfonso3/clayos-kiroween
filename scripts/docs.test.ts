@@ -149,6 +149,34 @@ describe("README.md landing, week and install sections", () => {
   });
 });
 
+// The desktop section (clayos-os-layer task 18, Requirements 4.6, 8.1).
+describe("README.md desktop section", () => {
+  const readme = read("README.md");
+  const s = readme.indexOf("## The desktop");
+  const e = readme.indexOf("\n## ", s + 1);
+  const desktop = s === -1 ? "" : readme.slice(s, e === -1 ? undefined : e);
+
+  it("names icons, window controls, Launcher, wallpapers and the clock", () => {
+    expect(desktop).toContain("### Desktop icons");
+    expect(desktop).toContain("Double-click");
+    expect(desktop).toContain("### Window controls");
+    for (const word of ["Minimize", "Maximize", "Restore"]) expect(desktop, word).toContain(word);
+    expect(desktop).toContain("### The Launcher");
+    expect(desktop).toContain("Cmd+K");
+    expect(desktop).toContain("Ctrl+K");
+    expect(desktop).toContain("Visual DNA");
+    expect(desktop).toContain("### Wallpapers");
+    expect(desktop).toContain("a forest at night wallpaper");
+    expect(desktop).toContain("### The clock");
+    expect(desktop).toContain("a clock for Montevideo and New York");
+  });
+
+  it("no longer says the request bar is in the middle", () => {
+    expect(readme).not.toMatch(/request bar[^.\n]*(middle|center|centre)/i);
+    expect(readme).not.toMatch(/Press the microphone in the request bar/);
+  });
+});
+
 // Guard tests for the extras sections (clayos-extras task 18.2, Requirements 18.1, 18.2).
 describe("README.md extras sections", () => {
   const readme = read("README.md");

@@ -29,7 +29,7 @@ Check, in this order, and report each as PASS or FAIL with the evidence:
 5. The visual cache is complete. `src/demo/cache/visual/` must hold one Visual_Cache_Entry that answers the Visual_Demo_Request ("make it feel like a library at night").
    - Match it by Cache_Key (same rule as the birth cache) against the entry's `requests` list.
    - The entry must pass `npm run validate`, carry a non-empty `recordedWith`, and carry a `recordedAt` that is an ISO 8601 UTC instant.
-   - Its Gene_Changes applied to `DEFAULT_VISUAL_GENOME` must be accepted by Visual_Acceptance: AA for every Required_Text_Pair and no Locked_Gene touched. This is what makes the third wow moment work from cache alone.
+   - Its Gene_Changes applied to `DEFAULT_VISUAL_GENOME` must be accepted by Visual_Acceptance, including the wallpaper check: AA for every Required_Text_Pair and no Locked_Gene touched. This is what makes the third wow moment work from cache alone.
    - `npm run validate` checks only files that exist, so a missing entry passes it. This check is what catches a missing entry before the video is recorded.
    - Report FAIL naming the missing or rejected entry. The fix is `npm run record-cache -- --only=visual`.
    The piece cache is complete. `src/demo/cache/pieces/` must hold one Piece_Cache entry that answers the Piece_Demo_Request ("A sketch pad I can draw on with my finger"), and `src/demo/cache/birth/` must hold its Not_Yet birth entry.
@@ -50,5 +50,8 @@ Check, in this order, and report each as PASS or FAIL with the evidence:
    - "What I know about you" lists facts with their source, and deleting one removes it.
 7. `/api/health` reports the model, the fallback and cache-only mode correctly.
 8. No custom cursor, no third-party logos, no API keys in the repo.
+9. The demo profile shows its user apps as Desktop_Icons. `npm test -- src/shell/desktop/Desktop.icons.test.tsx` passes: one Desktop_Icon per Dock user app, none for system apps. Report FAIL with the failing test names.
+10. The Judge_Tour opens the Launcher. `npm test -- src/shell/desktop/Desktop.tour.test.tsx` passes, including "Ask for an app opens the Launcher with the field focused". Report FAIL with the failing test names.
+11. The default wallpaper passes AA. `wallpaperLegibility(DEFAULT_VISUAL_GENOME)` is `bare` (covered by `src/core/visual/wallpaper.test.ts`, run `npm test -- src/core/visual/wallpaper.test.ts`), and `npm run validate` reports no `ink/wallpaper` failure. Report FAIL with the offending pair.
 
 Finish with the list of FAILs, most severe first, and the smallest fix for each.

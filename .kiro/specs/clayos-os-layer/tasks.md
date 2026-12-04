@@ -374,7 +374,7 @@ A few points fixed here because the existing code and the build order need them:
   - The existing visual-cache check reads "accepted by Visual_Acceptance, including the wallpaper check"
   - _Requirements: 8.2_
 
-- [-] 20. Final checkpoint - Demo_Keeper and clean build
+- [x] 20. Final checkpoint - Demo_Keeper and clean build
   - Run the Demo_Keeper and fix every FAIL until all its checks pass; then `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set (no `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` or `ANTHROPIC_FALLBACK_MODEL`).
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 1.2, 1.3, 8.2, 8.3_
