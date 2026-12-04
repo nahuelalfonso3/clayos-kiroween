@@ -21,7 +21,7 @@ Every app you own has an icon on the desktop, laid out on a grid. Drag an icon t
 - **Move**: drag the title bar with a mouse, a finger or a pen. Dragging a maximized window pulls it out of maximized.
 
 ### The Launcher
-The Launcher is where requests go. Open it with the **+** tile in the Dock, with Cmd+K (Mac) or Ctrl+K (Windows and Linux), or by typing in the search field in the Top Bar. It has a request field, suggestion chips and a microphone where the browser supports one. It also searches your apps. A request about looks (a color, a wallpaper, a mood) goes to Visual DNA instead of creating an app.
+The Launcher is where requests go. Open it with the **+** tile in the Dock, with Cmd+K (Mac) or Ctrl+K (Windows and Linux), or by typing in the search field in the Top Bar. It has a request field, suggestion chips and a microphone where the browser supports one. It also searches your apps. A request about looks (a color, a wallpaper, a mood) goes to Visual DNA instead of creating an app. You can also ask ClayOS a question, and turn any answer into an app with **Make it an app**.
 
 ### Wallpapers
 The wallpaper is part of Visual DNA, so it is a gene like the rest. Edit it by hand in the Visual DNA tile, or ask for one: "a forest at night wallpaper". Every change comes with a reason and Undo. If a wallpaper would make desktop text hard to read, ClayOS says so and doesn't apply it.

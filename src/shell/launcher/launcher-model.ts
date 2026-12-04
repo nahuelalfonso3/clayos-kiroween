@@ -18,7 +18,8 @@ export type LauncherRoute = "birth" | "look";
 export type LauncherItem =
   | { readonly kind: "app"; readonly app: LauncherApp }
   | { readonly kind: "unborn"; readonly unborn: LauncherUnborn }
-  | { readonly kind: "grow"; readonly text: string; readonly route: LauncherRoute };
+  | { readonly kind: "grow"; readonly text: string; readonly route: LauncherRoute }
+  | { readonly kind: "ask"; readonly text: string };
 
 export const MAX_APP_RESULTS = 5;
 export const MAX_UNBORN_RESULTS = 3;
@@ -61,11 +62,43 @@ export function launcherResults(
     .slice(0, MAX_UNBORN_RESULTS)
     .map((u) => ({ kind: "unborn", unborn: u }));
 
-  return [
-    ...appItems,
-    ...unbornItems,
-    { kind: "grow", text, route: detectLookIntent(text, lang) === "look" ? "look" : "birth" },
-  ];
+  const grow: LauncherItem = {
+    kind: "grow",
+    text,
+    route: detectLookIntent(text, lang) === "look" ? "look" : "birth",
+  };
+  const ask: LauncherItem = { kind: "ask", text };
+  const actions = detectChatIntent(text, lang) === "chat" ? [ask, grow] : [grow, ask];
+  return [...appItems, ...unbornItems, ...actions];
+}
+
+const CHAT_STARTS: Record<UiLanguage, readonly string[]> = {
+  en: [
+    "what", "why", "how", "who", "when", "where", "which", "can", "could", "should", "is", "are", "do", "does",
+    "explain", "tell me", "help me",
+  ],
+  es: [
+    "que", "por que", "como", "quien", "cuando", "donde", "cual", "puedo", "podes", "deberias", "es", "son",
+    "explicame", "contame", "ayudame", "hola",
+  ],
+};
+
+/** "chat" puts Ask first: the text ends with "?" or starts with a question or conversation word. */
+export function detectChatIntent(text: string, lang: UiLanguage): "chat" | "app" {
+  const trimmed = text.trim();
+  if (trimmed === "") return "app";
+  if (/[?？]$/.test(trimmed)) return "chat";
+  const ws = words(trimmed);
+  const starts = CHAT_STARTS[lang].some((phrase) => {
+    const parts = phrase.split(" ");
+    return parts.every((part, i) => ws[i] === part);
+  });
+  return starts ? "chat" : "app";
+}
+
+/** The action row Enter activates when no row is active: the first action row, if any. */
+export function firstActionRow<T extends { readonly kind: string }>(rows: readonly T[]): T | undefined {
+  return rows.find((row) => row.kind === "ask" || row.kind === "grow");
 }
 
 /** Suggestion_Chips always go to birth; typed or voice text with look intent goes to the Look_Host. */

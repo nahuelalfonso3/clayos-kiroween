@@ -1,0 +1,33 @@
+import type { APIRoute } from "astro";
+import { systemClock } from "../../core/time/clock";
+import { createAnthropicAdapter } from "./_ai/anthropic-adapter";
+import { consoleSink } from "./_ai/log";
+import { readServerEnv } from "./_ai/server-env";
+import { handleChat } from "./_chat/handle-chat";
+import { instanceUsage } from "./_guard/instance";
+
+export const prerender = false;
+
+export const POST: APIRoute = ({ request, clientAddress }) => {
+  const env = readServerEnv();
+  let ip = "unknown";
+  try {
+    ip = clientAddress || ip;
+  } catch {
+    // No client address available (for example under a local preview): share one bucket.
+  }
+  return handleChat(request, {
+    env,
+    clock: systemClock,
+    usage: instanceUsage,
+    ai: createAnthropicAdapter({ env }),
+    log: consoleSink,
+    ip,
+  });
+};
+
+export const ALL: APIRoute = () =>
+  new Response(JSON.stringify({ code: "method_not_allowed", message: "Chat uses POST." }), {
+    status: 405,
+    headers: { "content-type": "application/json; charset=utf-8", allow: "POST" },
+  });

@@ -174,12 +174,14 @@ describe("the Launcher component", () => {
     expect(options.map((o) => o.querySelector("span.truncate")?.textContent)).toEqual([
       "Spending",
       t("launcher.grow", { text: "s" }),
+      t("launcher.ask", { text: "s" }),
     ]);
     type("mess");
     const unbornOptions = within(screen.getByRole("listbox")).getAllByRole("option");
     expect(unbornOptions.map((o) => o.querySelector("span.truncate")?.textContent)).toEqual([
       t("launcher.unborn", { request: "A messaging app for my team" }),
       t("launcher.grow", { text: "mess" }),
+      t("launcher.ask", { text: "mess" }),
     ]);
   });
 
@@ -242,6 +244,64 @@ describe("the Launcher component", () => {
     fireEvent.click(screen.getByRole("button", { name: t("request-bar.submit") }));
     expect((await screen.findByRole("alert")).textContent).toContain(t("visual.error.failed.title"));
     expect(props.onClose).not.toHaveBeenCalled();
+  });
+
+  describe("conversation", () => {
+    const replyFor = (reply: string) => ({ reply, suggestApp: true });
+    const stub = (...replies: string[]) => {
+      const requestChat = vi.fn(async () => replyFor(replies.shift() ?? "..."));
+      return { requestChat, chat: { client: { requestChat }, profileId: "own-0123456789abcdef" } };
+    };
+
+    it("shows the person's message and the reply from the client", async () => {
+      const { requestChat, chat } = stub("Clay is soft.");
+      setup({ chat });
+      type("what is clay?");
+      fireEvent.keyDown(field(), { key: "Enter" });
+      fireEvent.submit(field().closest("form")!);
+      expect(await screen.findByText("Clay is soft.")).not.toBeNull();
+      expect(screen.getByText("what is clay?")).not.toBeNull();
+      expect(requestChat).toHaveBeenCalledTimes(1);
+      expect(requestChat).toHaveBeenCalledWith(
+        expect.objectContaining({ lang: "en", messages: [{ role: "user", content: "what is clay?" }] }),
+      );
+    });
+
+    it("keeps the thread on a follow-up", async () => {
+      const { requestChat, chat } = stub("First answer.", "Second answer.");
+      setup({ chat });
+      type("what is clay?");
+      fireEvent.submit(field().closest("form")!);
+      await screen.findByText("First answer.");
+      type("and why?");
+      fireEvent.submit(field().closest("form")!);
+      await screen.findByText("Second answer.");
+      expect(screen.getByText("what is clay?")).not.toBeNull();
+      expect(screen.getByText("First answer.")).not.toBeNull();
+      expect(screen.getByText("and why?")).not.toBeNull();
+      expect(requestChat).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          messages: [
+            { role: "user", content: "what is clay?" },
+            { role: "assistant", content: "First answer." },
+            { role: "user", content: "and why?" },
+          ],
+        }),
+      );
+    });
+
+    it("sends the last message to birth with Make it an app and closes", async () => {
+      const { chat } = stub("Try a tracker.");
+      const { props } = setup({ chat });
+      type("how do I track water?");
+      fireEvent.submit(field().closest("form")!);
+      await screen.findByText("Try a tracker.");
+      fireEvent.click(screen.getByRole("button", { name: t("launcher.make-app") }));
+      expect(props.onRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ text: "how do I track water?", source: "typed" }),
+      );
+      expect(props.onClose).toHaveBeenCalledTimes(1);
+    });
   });
 
   it(`lays out as a bottom sheet below ${NARROW}px`, () => {

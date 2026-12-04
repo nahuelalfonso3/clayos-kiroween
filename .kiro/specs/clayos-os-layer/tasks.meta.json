@@ -1404,6 +1404,81 @@
         "chatSessionId": "sess_e5392e98-b107-4664-8010-88d245264593",
         "timestamp": 1796401867043
       }
+    ],
+    "25.1 Add the `/api/chat` route": [
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415377916
+      },
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415384615
+      },
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415439582
+      }
+    ],
+    "25.2 Add the client and the Launcher conversation": [
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415378036
+      },
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415440206
+      },
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415621199
+      }
+    ],
+    "25.3 Tests and README": [
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415378083
+      },
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415621800
+      },
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415732435
+      }
+    ],
+    "25.4 Checkpoint - conversation": [
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415378144
+      },
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415733160
+      },
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415820205
+      }
+    ],
+    "25. Talk with ClayOS in the Launcher (a user test asked to talk with the AI, not only ask for apps)": [
+      {
+        "executionId": "fcd99c34-6c83-48ed-95b9-505d1146f2e2",
+        "chatSessionId": "sess_497a1c12-7b45-4fd9-8c49-5bc1b9a6ec41",
+        "timestamp": 1796415820248
+      }
     ]
   }
 }

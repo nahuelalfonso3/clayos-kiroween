@@ -595,6 +595,12 @@
   "launcher.hint.move": "move",
   "launcher.hint.open": "open",
   "launcher.hint.close": "close",
+  "launcher.ask": "Ask ClayOS: “{text}”",
+  "launcher.thinking": "Thinking…",
+  "launcher.make-app": "Make it an app",
+  "launcher.chat.error": "I can't talk right now. Try again in a moment.",
+  "launcher.chat.retry": "Retry",
+  "launcher.section.conversation": "Conversation",
   "clock.zone": "{label}: {time}",
   "clock.empty": "No clock to show yet."
 }

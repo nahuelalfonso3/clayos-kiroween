@@ -52,6 +52,7 @@ import type { RequestEvent } from "../request-bar/RequestBar";
 import { Launcher } from "../launcher/Launcher";
 import { LookSignalSchema, loadLineage, type LookSignal } from "../../core/visual";
 import { createVisualClient } from "../../ai/visual-client";
+import { createChatClient } from "../../ai/chat-client";
 import { BUNDLED_VISUALS } from "../../ai/bundled-cache";
 import { createLookHost, type LookHost } from "../visual-dna/look-host";
 import { SHIPPED_GENERATIONS } from "../visual-dna/shipped-generations";
@@ -998,6 +999,7 @@ export function ProfileDesktop({
     },
     [store, profileId, clock, dispatch, currentEvo],
   );
+  const chatClient = useMemo(() => createChatClient({ fetch: (...args) => globalThis.fetch(...args) }), []);
   const pieceClient = useMemo(
     () => createPieceClient({ fetch: (...args) => globalThis.fetch(...args), bundled: BUNDLED_CACHE }),
     [],
@@ -1574,6 +1576,7 @@ export function ProfileDesktop({
           openUnborn={openUnborn}
           onRequest={handleRequest}
           lookHost={lookHost ?? NO_LOOK_HOST}
+          chat={{ client: chatClient, profileId }}
           onClose={closeLauncher}
         />
       ) : null}

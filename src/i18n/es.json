@@ -595,6 +595,12 @@
   "launcher.hint.move": "moverse",
   "launcher.hint.open": "abrir",
   "launcher.hint.close": "cerrar",
+  "launcher.ask": "Preguntarle a ClayOS: “{text}”",
+  "launcher.thinking": "Pensando…",
+  "launcher.make-app": "Hacelo una app",
+  "launcher.chat.error": "Ahora no puedo conversar. Probá de nuevo en un momento.",
+  "launcher.chat.retry": "Reintentar",
+  "launcher.section.conversation": "Conversación",
   "clock.zone": "{label}: {time}",
   "clock.empty": "Aún no hay un reloj que mostrar."
 }

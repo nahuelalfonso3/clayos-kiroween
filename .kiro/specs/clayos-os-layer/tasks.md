@@ -474,28 +474,28 @@ A few points fixed here because the existing code and the build order need them:
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 8.3_
 
-- [ ] 25. Talk with ClayOS in the Launcher (a user test asked to talk with the AI, not only ask for apps)
+- [x] 25. Talk with ClayOS in the Launcher (a user test asked to talk with the AI, not only ask for apps)
   - Today the Launcher only grows apps and changes looks. Add a small conversation mode: a question gets a short answer right in the Launcher card, and any answer can become an app. Keep it small; no new window, no persistence
-  - [ ] 25.1 Add the `/api/chat` route
+  - [x] 25.1 Add the `/api/chat` route
     - `src/pages/api/chat.ts` + `src/pages/api/_chat/handle-chat.ts`, wired exactly like `src/pages/api/visual.ts` / `_visual/handle-visual.ts` (same `readServerEnv`, `createAnthropicAdapter`, `instanceUsage` rate limits and daily caps, demo ceiling, `consoleSink`, method-not-allowed `ALL`)
     - Request (Zod): `{ profileId, lang: "en" | "es", messages: [{ role: "user" | "assistant", content }] }`, 1 to 8 messages, each content trimmed 1 to 1,000 characters, the last one from the user
     - Model call: per-call `timeoutMs: 20_000`, `maxTokens: 700`; system prompt: ClayOS is an operating system made of clay that molds itself to the person; answer in the person's language (`lang`), warmly and briefly (at most about 120 words), plain text with no markdown headings; when the person describes a need an app could serve, end with one short sentence suggesting they make it an app; never claim to have done something on the device
     - Response: `{ reply: string, suggestApp: boolean }` (`suggestApp` true when the reply suggests an app); typed errors reuse the existing `TypedError` shape and codes (no key or cache-only mode → a friendly "can't talk right now" code; caps reached → the existing cap codes)
     - Never log message content, only lengths
     - _Requirements: 4.3_
-  - [ ] 25.2 Add the client and the Launcher conversation
+  - [x] 25.2 Add the client and the Launcher conversation
     - `src/ai/chat-client.ts` like `visual-client.ts` (POST `/api/chat`, 30 s timeout, returns reply or typed error)
     - `src/shell/launcher/launcher-model.ts`: when the field holds text, the action rows are "Ask ClayOS: “{text}”" and "Grow “{text}” as a new app" (or the look action when look intent wins). A pure `detectChatIntent(text, lang)` puts "Ask" first when the text ends with "?" or starts with a question or conversation word (en: what, why, how, who, when, where, which, can, could, should, is, are, do, does, explain, tell me, help me; es: qué, por qué, cómo, quién, cuándo, dónde, cuál, puedo, podés, deberías, es, son, explicame, contame, ayudame, hola), otherwise "Grow" stays first. Enter activates the first action row when no row is active. Suggestion rows keep going to birth
     - `src/shell/launcher/Launcher.tsx`: choosing Ask switches the card body to a conversation: the person's message (right-aligned, `bg-accent-soft`), then "Thinking…" and the reply (left-aligned, `bg-field`, 15px, `whitespace-pre-wrap`), up to the last 8 messages, scrolled to the newest; the field stays focused for a follow-up, which continues the same conversation (kept only in component state, gone when the Launcher closes). Under each reply, a small "Make it an app" button sends the person's last message to the existing birth handler (`source: "typed"`) and closes the Launcher. Errors show as a reply-sized line in ClayOS's voice with Retry. Same row styles, tokens and focus rules as the rest of the card
     - New strings in both catalogs: `launcher.ask` ("Ask ClayOS: “{text}”" / "Preguntarle a ClayOS: “{text}”"), `launcher.thinking` ("Thinking…" / "Pensando…"), `launcher.make-app` ("Make it an app" / "Hacelo una app"), `launcher.chat.error` ("I can't talk right now. Try again in a moment." / "Ahora no puedo conversar. Probá de nuevo en un momento."), `launcher.chat.retry` ("Retry" / "Reintentar"), `launcher.section.conversation` ("Conversation" / "Conversación")
     - _Requirements: 4.3, 4.4, 7.1_
-  - [ ] 25.3 Tests and README
+  - [x] 25.3 Tests and README
     - `handle-chat.test.ts` with the existing `FakeAiProvider`: valid request → reply; invalid body → 400; no key → typed error; caps respected; message content never logged
     - `launcher-model.test.ts`: `detectChatIntent` for the listed words in both languages and for plain app requests ("a tracker for my daily water" stays Grow)
     - `Launcher.test.tsx`: Ask shows the person's message and the reply from a stubbed client, a follow-up keeps the thread, "Make it an app" calls the birth handler with the last message
     - README "The Launcher": one sentence that you can also ask ClayOS a question and turn an answer into an app
     - _Requirements: 4.3, 8.1_
-  - [ ] 25.4 Checkpoint - conversation
+  - [x] 25.4 Checkpoint - conversation
     - `npm test`, `npm run validate` and `npm run build` all exit 0 with no environment variables set.
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 8.3_

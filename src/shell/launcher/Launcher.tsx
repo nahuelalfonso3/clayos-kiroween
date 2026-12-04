@@ -8,7 +8,9 @@ import type { RequestEvent } from "../request-bar/RequestBar";
 import type { SpeechAdapter } from "../request-bar/voice-session";
 import { askOutcomeText, type Outcome } from "../visual-dna/ask-outcome";
 import type { LookHost } from "../visual-dna/look-host";
+import { isChatAnswer, type ChatClient, type ChatTurn } from "../../ai/chat-client";
 import {
+  detectChatIntent,
   launcherResults,
   routeRequest,
   type LauncherApp,
@@ -31,6 +33,8 @@ export interface LauncherProps {
   readonly lookHost: Pick<LookHost, "ask">;
   readonly onClose: () => void;
   readonly speech?: SpeechAdapter | null;
+  /** The conversation backend. Without it, Ask shows the error line. */
+  readonly chat?: { readonly client: Pick<ChatClient, "requestChat">; readonly profileId: string };
 }
 
 const OPTION_CLASS =
@@ -39,6 +43,8 @@ const SECTION_CLASS =
   "px-3 pt-2 pb-1 font-mono text-[12px] uppercase tracking-[0.06em] text-muted";
 const BADGE_CLASS = "grid size-7 shrink-0 place-items-center rounded-control text-[13px]";
 const MAX_EMPTY_APPS = 6;
+const MAX_CHAT_MESSAGES = 8;
+const MAX_CHAT_CONTENT = 1000;
 
 type Row =
   | { readonly kind: "suggestion"; readonly key: string; readonly label: string; readonly text: string }
@@ -81,6 +87,11 @@ const SeedIcon = () => (
     <path d="M12 8v6" />
   </Icon>
 );
+const ChatIcon = () => (
+  <Icon>
+    <path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.2A8 8 0 1 1 21 12Z" />
+  </Icon>
+);
 const PaletteIcon = () => (
   <Icon>
     <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.8-.4-1.2-.3-.4-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.4-4-8.4-9-8.4Z" />
@@ -93,14 +104,14 @@ const PaletteIcon = () => (
 function itemKey(item: LauncherItem): string {
   if (item.kind === "app") return `app-${item.app.id}`;
   if (item.kind === "unborn") return `unborn-${item.unborn.id}`;
-  return "grow";
+  return item.kind === "ask" ? "ask" : "grow";
 }
 
 /**
  * The Launcher (Requirements 4.2 to 4.5, 4.7, 5.6): a modal overlay around the Request_Bar
  * with matching apps, unborn species and one action under it.
  */
-export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, lookHost, onClose, speech }: LauncherProps) {
+export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, lookHost, onClose, speech, chat }: LauncherProps) {
   const { t, lang, locale } = useI18n();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
@@ -108,6 +119,12 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
   const [pending, setPending] = useState<{ text: string; route: "birth" | "look" } | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [shown, setShown] = useState(false);
+  const [thread, setThread] = useState<readonly ChatTurn[] | null>(null);
+  const [chatState, setChatState] = useState<"idle" | "thinking" | "error">("idle");
+  const [fieldKey, setFieldKey] = useState(0);
+  const threadRef = useRef<readonly ChatTurn[] | null>(null);
+  const callRef = useRef(0);
+  const logRef = useRef<HTMLDivElement>(null);
   const [opener] = useState<Element | null>(() =>
     typeof document === "undefined" ? null : document.activeElement,
   );
@@ -162,6 +179,50 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
     [openApp, openUnborn, close],
   );
 
+  const runChat = useCallback(
+    async (messages: readonly ChatTurn[]) => {
+      const call = ++callRef.current;
+      setChatState("thinking");
+      const recent = messages
+        .slice(-MAX_CHAT_MESSAGES)
+        .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHAT_CONTENT) }));
+      const result = chat
+        ? await chat.client.requestChat({ profileId: chat.profileId, lang, messages: recent }).catch(() => null)
+        : null;
+      if (call !== callRef.current || closedRef.current) return;
+      if (result && isChatAnswer(result)) {
+        const next: readonly ChatTurn[] = [...messages, { role: "assistant", content: result.reply }];
+        threadRef.current = next;
+        setThread(next);
+        setChatState("idle");
+      } else {
+        setChatState("error");
+      }
+    },
+    [chat, lang],
+  );
+
+  const sendChat = (text: string) => {
+    if (chatState === "thinking") return;
+    const next: readonly ChatTurn[] = [...(threadRef.current ?? []), { role: "user", content: text }];
+    threadRef.current = next;
+    setThread(next);
+    setOutcome(null);
+    void runChat(next);
+  };
+
+  const makeApp = () => {
+    const last = [...(threadRef.current ?? [])].reverse().find((m) => m.role === "user");
+    if (!last) return;
+    onRequest({ text: last.content, source: "typed", at: clock.now() });
+    close();
+  };
+
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [thread, chatState]);
+
   const handleQuery = useCallback((text: string) => {
     setQuery(text);
     setActive(-1);
@@ -170,11 +231,15 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
 
   const activate = (row: Row) => {
     if (row.kind === "suggestion") handleRequest({ text: row.text, source: "suggestion", at: clock.now() });
-    else if (row.kind === "grow") handleRequest({ text: row.text, source: "typed", at: clock.now() });
+    else if (row.kind === "ask") {
+      sendChat(row.text);
+      setFieldKey((k) => k + 1);
+    } else if (row.kind === "grow") grow(row.text, row.route);
     else choose(row);
   };
 
   const handleKeyNav = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (thread !== null) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (rows.length === 0) return;
       event.preventDefault();
@@ -183,25 +248,37 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
       return;
     }
     const row = active >= 0 ? rows[active] : undefined;
-    // Enter on a row activates it; on the action (or nothing) the form submits.
-    if (event.key === "Enter" && row && row.kind !== "grow") {
+    // Enter on a row activates it; with no row active the form submits, which runs the first action row.
+    if (event.key === "Enter" && row) {
       event.preventDefault();
       activate(row);
     }
   };
 
   const handleRequest = (event: RequestEvent) => {
-    if (routeRequest(event, lang) === "birth") {
-      setPending({ text: event.text, route: "birth" });
-      onRequest(event);
+    if (event.source === "suggestion") {
+      grow(event.text, "birth", event);
+      return;
+    }
+    if (thread !== null || detectChatIntent(event.text, lang) === "chat") {
+      sendChat(event.text);
+      return;
+    }
+    grow(event.text, routeRequest(event, lang), event);
+  };
+
+  const grow = (text: string, route: "birth" | "look", event?: RequestEvent) => {
+    if (route === "birth") {
+      setPending({ text, route: "birth" });
+      onRequest(event ?? { text, source: "typed", at: clock.now() });
       close();
       return;
     }
-    setPending({ text: event.text, route: "look" });
+    setPending({ text, route: "look" });
     setLooking(true);
     setOutcome(null);
     lookHost
-      .ask(event.text)
+      .ask(text)
       .then((result) => {
         setLooking(false);
         setPending(null);
@@ -215,7 +292,7 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
       });
   };
 
-  const hasList = rows.length > 0 && pending === null;
+  const hasList = rows.length > 0 && pending === null && thread === null;
   const kbd = "rounded-[4px] border border-border px-1";
 
   return (
@@ -238,6 +315,7 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
         className={`flex w-[min(640px,calc(100vw-32px))] flex-col overflow-hidden rounded-window border border-border bg-surface font-ui text-ink shadow-(--clay-shadow-window) transition-[opacity,transform] duration-[160ms] motion-reduce:scale-100 max-[639px]:w-full max-[639px]:rounded-b-none max-[639px]:pb-[env(safe-area-inset-bottom)] ${shown ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"}`}
       >
         <RequestBar
+          key={fieldKey}
           variant="launcher"
           clock={clock}
           onRequest={handleRequest}
@@ -246,7 +324,7 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
           onKeyNav={handleKeyNav}
           {...(speech !== undefined ? { speech } : {})}
         />
-        {pending || looking || outcome || hasList ? (
+        {pending || looking || outcome || hasList || thread ? (
           <div className="flex max-h-[min(60vh,480px)] flex-col gap-1 overflow-y-auto p-2">
             {pending ? (
               <div role="status" className="flex min-h-11 flex-col justify-center rounded-control px-3 py-2">
@@ -254,6 +332,58 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
                 <p className="text-[14px] text-muted">
                   {pending.route === "look" ? t("launcher.looking") : t("launcher.growing")}
                 </p>
+              </div>
+            ) : null}
+            {thread ? (
+              <div
+                ref={logRef}
+                role="log"
+                aria-label={t("launcher.section.conversation")}
+                className="flex max-h-[min(50vh,380px)] flex-col gap-2 overflow-y-auto px-1"
+              >
+                <div role="presentation" className={SECTION_CLASS}>
+                  {t("launcher.section.conversation")}
+                </div>
+                {thread.slice(-MAX_CHAT_MESSAGES).map((m, i) =>
+                  m.role === "user" ? (
+                    <p
+                      key={i}
+                      className="max-w-[85%] self-end whitespace-pre-wrap rounded-control bg-accent-soft px-3 py-2 text-[15px] text-ink"
+                    >
+                      {m.content}
+                    </p>
+                  ) : (
+                    <div key={i} className="flex max-w-[85%] flex-col items-start gap-1 self-start">
+                      <p className="whitespace-pre-wrap rounded-control bg-field px-3 py-2 text-[15px] text-ink">
+                        {m.content}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={makeApp}
+                        className="min-h-11 rounded-control border border-border px-3 text-[13px] text-ink"
+                      >
+                        {t("launcher.make-app")}
+                      </button>
+                    </div>
+                  ),
+                )}
+                {chatState === "thinking" ? (
+                  <p role="status" className="self-start px-3 py-2 text-[15px] text-muted">
+                    {t("launcher.thinking")}
+                  </p>
+                ) : null}
+                {chatState === "error" ? (
+                  <div role="alert" className="flex max-w-[85%] flex-col items-start gap-1 self-start">
+                    <p className="rounded-control bg-field px-3 py-2 text-[15px] text-ink">{t("launcher.chat.error")}</p>
+                    <button
+                      type="button"
+                      onClick={() => threadRef.current && void runChat(threadRef.current)}
+                      className="min-h-11 rounded-control border border-border px-3 text-[13px] text-ink"
+                    >
+                      {t("launcher.chat.retry")}
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
             {outcome ? (
@@ -282,7 +412,9 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
                         ? row.app.title
                         : row.kind === "unborn"
                           ? t("launcher.unborn", { request: row.unborn.request })
-                          : t(row.route === "look" ? "launcher.look" : "launcher.grow", { text: row.text });
+                          : row.kind === "ask"
+                            ? t("launcher.ask", { text: row.text })
+                            : t(row.route === "look" ? "launcher.look" : "launcher.grow", { text: row.text });
                   return (
                     <li key={key} role="presentation" className="flex flex-col">
                       {section && section !== prev ? (
@@ -307,7 +439,7 @@ export function Launcher({ clock, apps, unborn, openApp, openUnborn, onRequest, 
                           <span aria-hidden="true" className={`${BADGE_CLASS} border border-dashed border-fossil`} />
                         ) : (
                           <span aria-hidden="true" className={`${BADGE_CLASS} bg-accent-soft text-accent`}>
-                            {row.kind === "grow" && row.route === "look" ? <PaletteIcon /> : <SeedIcon />}
+                            {row.kind === "ask" ? <ChatIcon /> : row.kind === "grow" && row.route === "look" ? <PaletteIcon /> : <SeedIcon />}
                           </span>
                         )}
                         <span className="min-w-0 truncate">{label}</span>
